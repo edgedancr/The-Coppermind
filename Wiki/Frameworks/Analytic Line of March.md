@@ -1,6 +1,6 @@
 ---
 type: framework
-status: draft
+status: verified
 aliases:
   - Five Focal Questions
   - Line of March
@@ -22,11 +22,9 @@ developed_by: []
 related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-19
-verified_on: 2026-11-19
+verified_on: 2026-11-29
 requires:
   - "[[Indicators and Signposts]]"
-changes_since_verified:
-  - "2026-11-28: added typed link requires → Indicators and Signposts (typing pass, Intelligence Writing, batch 1)"
 ---
 > [!summary]
 > Before outlining, Kaiser and Pherson set a paper's analytic direction with five focal questions: "what?", "why now?", impact so far, outlook, and implications. ==Writers should keep that order in most cases==, because it builds the knowledge readers need to take in the later sections.[^1] A paper need not answer all five.[^2]

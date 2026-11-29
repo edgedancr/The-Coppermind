@@ -2,8 +2,8 @@
 type: schema
 status: verified
 owner: Harrison Nickles
-updated: 2026-11-28
-verified_on: 2026-11-28
+updated: 2026-11-29
+verified_on: 2026-11-29
 ---
 How to write a page in `Wiki/`, a source card, or (for me) a perspective: what to name it, what goes in its properties, how it links, how it cites, whose voice it is in, and how it reads. Any agent drafting or editing a page reads the sections the edit touches.
 
@@ -76,7 +76,7 @@ Read each one as a sentence: "this page ___ the target." The types are listed in
 ### Linking rules
 
 1. **Store a relationship once, on the page the sentence starts with.** "ACH counters Confirmation Bias" goes on the ACH page. Never also store the reverse, as `related` or as any other type; Obsidian's backlinks show it.
-2. **If that page is verified,** the agent still adds the link there, in an ingest or a typing pass ([[#The typing pass]]), by the standing edit in [[SCHEMA - Ingest#4. Reconcile with what's there]]; outside an ingest it proposes it as a before/after ([[SCHEMA - Review]]). It never puts a `related` link on the other page instead.
+2. **If that page is verified,** the agent still adds the link there: in an ingest, by the standing edit in [[SCHEMA - Ingest#4. Reconcile with what's there]]; in a typing pass ([[#The typing pass]]), once I approve it; otherwise it proposes it as a before/after ([[SCHEMA - Review]]). It never puts a `related` link on the other page instead.
 3. **Typed links say how two ideas relate; plain links in the text say "see also."** A link that only means "see also" or "compare" stays in the page text ("Used in:", "See", "Compare") and does not also go in `related`.
 4. **Choose the type in table order.** Try each type from the top, and use `related` only when none fits. Every proposed `related` link names the closest type and says why it doesn't fit.
 5. **When a "Sources disagree" callout sets a claim on one page against a claim on another page,** the agent also proposes a `contradicts` link between the two pages.
@@ -96,9 +96,9 @@ A typing pass goes back over existing pages, one atlas topic at a time, to give 
 
 - **Candidates come from the script.** `python Tools/health-check/coppermind_check.py --untyped "<topic>"` lists them with the sentence each rests on. The agent judges about 25 to 50 in a batch and reads only the pages in that batch.
 - **The linking rules above apply unchanged:** table order, `related` last, each relationship stored once on the page the sentence starts with, and every link marked stated or inferred (rule 9) with the exact sentence it rests on. A link only in a "Used in:", "See" or "Compare" line stays plain unless a type clearly fits (rule 3).
-- **Stated links are written directly. Inferred links and new connections are proposed**, and written only once I approve them.
+- **Every link is proposed, and written only once I approve it**, stated links as well as inferred links and new connections. Each is marked stated or inferred so I can see how strong its evidence is.
 - **A new connection needs the strongest evidence:** both pages must say enough to show the relation without outside knowledge. At most **3** new connections per page per pass.
-- **Verified pages: a standing edit, like the ingest one** ([[SCHEMA - Ingest#4. Reconcile with what's there]]). Only the typed-link properties change, never the text. In the same edit the page goes to `status: draft`, keeps `verified_on`, and gets **one** `changes_since_verified` line per page per pass naming each link, for example: `"2026-11-29: added typed link applies_to → Director of National Intelligence; retyped related → part_of → National Intelligence Program (typing pass, IC Structure & Law)"`. I review these on the typing pass's batch-review screen in [[Nicrosil]], which shows each page's links before and after. **A link I approve is the exception:** approving a proposed link on that screen counts as my verification of it, so the page stays `verified`, with no draft and no note for it. The standing edit above applies to the stated links, which are written without my approval.
+- **Verified pages: my approval is the verification.** Only the typed-link properties change, never the text, and only for a link I have approved: on the typing pass's batch-review screen in [[Nicrosil]], which shows each page's links before and after, or, outside it, from the agent's list of proposed links. Approving a link counts as my verification of it, so a verified page stays `verified`, with no draft and no `changes_since_verified` line for it.
 - **Never touched:** `Ingestion/Raw/`, `The Tinmind/`, `Perspectives/`, `_index.md`, and any page text.
 - **Records:** one log entry per batch (operation: `typing`), with links I reject listed under **Verify** as usual. The health-check counts are compared before and after each batch.
 

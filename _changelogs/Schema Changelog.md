@@ -1,11 +1,13 @@
 ---
 type: changelog
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 The history of every version of the Coppermind's rules (`_AGENTS.md` and the files in `SCHEMAS/`), newest first. Lines before 7.0 name sections of the single `SCHEMA.md` the rules used to be, and they record what was true then. The current version is in the `version` property of [[SCHEMA]]. How changes are made: [[SCHEMA - Changes]].
 
 ## Changelog
 
+- **14.3 (2026-11-29):** In a typing pass, no link is written until I approve it, stated links included; approving counts as my verification, so a verified page stays verified with no draft and no note. Files: `SCHEMA - Writing Pages` (The typing pass, and linking rule 2).
+- **14.2 (2026-11-29):** CGS and TGS also name a menu style: when I use them for a menu, card, popup or dialog, the agent reads the rules written beside their definitions in the plugin's CSS and builds with the shared `--cm-menu-*` variables. Files: `SCHEMA - Changes` (Nicrosil and other tools).
 - **14.1 (2026-11-28):** Typing-pass batches may hold about 25 to 50 candidates. A link I approve on the batch-review screen counts as my verification, so a verified page stays verified with no note. Files: `SCHEMA - Writing Pages` (The typing pass), `SCHEMA - Review` (Changing a verified page).
 - **14.0 (2026-11-28):** The typing pass: a standing edit to retype and add typed links across existing pages, one atlas topic at a time. Stated links are written, inferred links and new connections proposed, at most 3 new per page; verified pages go to draft with one note per pass. New log operation `typing`. Files: `SCHEMA - Writing Pages` (Linking rule 2, The typing pass), `_AGENTS.md` (rule-file table, log operations).
 - **13.0 (2026-11-28):** More typed links. Ingests add them directly, on verified pages too (a standing edit like the backfill), including links the pages imply; the report and Nicrosil mark each stated or inferred. New types `threatens`, `requires`, `summarizes`; `developed_by` may name an organization. Files: `SCHEMA - Writing Pages` (Page properties, Relationship types, Linking rules 2 and 9), `SCHEMA - Ingest` (steps 2, 4, 5, Verify, report D); templates.

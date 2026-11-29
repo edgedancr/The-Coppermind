@@ -1,6 +1,6 @@
 ---
 type: glossary
-status: draft
+status: verified
 aliases:
   - Key Judgements
 courses:
@@ -16,9 +16,7 @@ part_of:
   - "[[Inverted Triangle]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-11
-verified_on: 2026-11-19
-changes_since_verified:
-  - "2026-11-28: added typed link part_of → National Intelligence Estimate (typing pass, Intelligence Writing, batch 1)"
+verified_on: 2026-11-29
 ---
 > [!summary]
 > **Key judgments:** the 30-second summary of a report's takeaways, the "so what," which can also be called the executive summary.[^1] The Grammar Summaries define them as the central conclusions in a [[National Intelligence Estimate|national intelligence estimate]].[^2] Kaiser and Pherson, as the Grammar Summaries give them, call key judgments a paper's core conclusions, one step deeper than its title but less detailed than its full analysis;[^3] in their message-driven paper, the key judgments come first.[^4]

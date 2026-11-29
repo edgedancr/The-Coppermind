@@ -1,6 +1,6 @@
 ---
 type: glossary
-status: draft
+status: verified
 aliases: []
 courses:
   - Intro to Intelligence
@@ -20,9 +20,7 @@ developed_by: []
 related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-18
-verified_on: 2026-11-24
-changes_since_verified:
-  - "2026-11-28: added typed link causes → National Security Council (typing pass, IC Structure & Law, batch 2)"
+verified_on: 2026-11-29
 ---
 > [!summary]
 > **National Security Act of 1947:** the law that created the modern U.S. national security apparatus: the National Security Council, the Joint Chiefs of Staff, and a CIA chartered to "perform such other functions" as directed.[^1] The 9/11 Commission Report notes that FBI lobbying and fears of creating a U.S. Gestapo led to the FBI's being given internal security and counterespionage, while the CIA was accorded "no police, subpoena, or law enforcement powers or internal security functions".[^2]

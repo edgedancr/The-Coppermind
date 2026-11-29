@@ -3,10 +3,9 @@
  * The typing pass (SCHEMA - Writing Pages, The typing pass) goes back over existing pages one atlas topic at a time and gives their
  * links the right types. Nicrosil asks the health-check script for the candidates (`--untyped --json`), so the tab, the script and
  * the atlas agree on what is in each topic. I pick a topic and press Run: Claude Code judges one batch read-only (it has no tools that
- * write) and answers with a decision for each candidate. Nicrosil, not Claude, writes the links: stated ones at once, inferred links and
- * new connections only when I approve them, at most 3 new connections per page in a batch. A verified page that changes through a stated
- * link goes back to draft with one `changes_since_verified` line for the batch; a link I approve counts as my verification, so it leaves a
- * verified page verified. Under the decisions, the before-and-after screen shows each changed page's
+ * write) and answers with a decision for each candidate. Nicrosil, not Claude, writes the links, and only when I approve them: every link
+ * waits on the list, stated ones too (at most 3 new connections per page in a batch). A link I approve counts as my verification, so it
+ * leaves a verified page verified, with no draft and no note. Under the decisions, the before-and-after screen shows each changed page's
  * typed links. Finish logs the batch (operation `typing`). Desktop only.
  */
 const TYPING_VIEW_TYPE = "nicrosil-typing";
@@ -109,7 +108,7 @@ function parseTypingReply(text) {
 }
 
 /**
- * What Nicrosil does with each decision: "write" (now), "propose" (waits for me), "keep" (no change), "none", or "drop" (with the reason:
+ * What Nicrosil does with each decision: "propose" (waits for my Approve; stated links too), "write" (no longer produced; kept so the old path still reads), "keep" (no change), "none", or "drop" (with the reason:
  * an unknown id or type, a page outside the pair, or past the cap on new connections). Retyping keeps the old link's place in `old`.
  */
 function planTyping(batch, decisions, cap = TYPING_NEW_CAP) {
@@ -137,7 +136,7 @@ function planTyping(batch, decisions, cap = TYPING_NEW_CAP) {
       newOn.set(k, n);
     }
     const old = c.from ? { from: c.from, type: c.type, to: c.to } : null;
-    out.push({ d, c, isNew, old, act: !isNew && d.basis === "stated" ? "write" : "propose" });
+    out.push({ d, c, isNew, old, act: "propose" });
   }
   for (const c of batch) if (!seen.has(c.id)) out.push({ d: { id: c.id, action: "", why: "" }, c, act: "drop", note: "Claude gave no decision for it" });
   return out;
@@ -186,10 +185,10 @@ function typedSnap(fm) {
   return { status: String(fm.status || ""), links };
 }
 
-function typingLogEntry({ date, topic, n, size, written, proposed, pages, reset, model, summary }) {
+function typingLogEntry({ date, topic, n, size, written, proposed, stated, pages, reset, model, summary }) {
   return [`### [${date}] typing | ${oneLine(topic)}, batch ${n}`, "",
     `- **Think:** Typing pass over ${oneLine(topic)}, batch ${n} (${size} candidates), by SCHEMA - Writing Pages (The typing pass); judged by ${model}.`,
-    `- **Calculate:** Wrote ${written} stated link${written === 1 ? "" : "s"} on ${pages} page${pages === 1 ? "" : "s"} (${reset} verified → draft); proposed ${proposed} inferred or new.${summary ? " " + oneLine(summary) : ""}`,
+    `- **Calculate:** Proposed ${proposed} link${proposed === 1 ? "" : "s"} for approval (${stated || 0} stated, ${proposed - (stated || 0)} inferred or new); none written until approved.${summary ? " " + oneLine(summary) : ""}`,
     "- **Verify:**", "  - Pending: Harrison's review of the batch"].join("\n");
 }
 
@@ -348,7 +347,7 @@ class TypingView extends QueryView {
     const sz = side.createEl("input", { cls: "cm-tri-input", attr: { id: "cm-typ-size", type: "number", min: "5", max: "60" } });
     sz.value = String(size);
     sz.addEventListener("change", async () => { const v = Math.max(5, Math.min(60, Math.round(Number(sz.value) || TYPING_BATCH))); st.typingBatch = v; await this.plugin.persist(); this.drawPicker(); });
-    side.createDiv({ cls: "cm-tri-note", text: "Stated links are written at once. Inferred links and new connections wait for your Approve. A verified page that a stated link changes goes back to draft with one note for the batch; a link you approve counts as your verification, so the page stays verified." });
+    side.createDiv({ cls: "cm-tri-note", text: "Every link waits for your Approve, stated ones too; nothing is written until you click it. An approved link counts as your verification, so a verified page stays verified, with no draft and no note." });
     const grow = side.createDiv({ cls: "cm-tri-grow" });
     mountUsageButton(this, grow, { up: true });
     const go = side.createEl("button", { cls: "cm-tri-go", text: next.length ? `Run a batch of ${next.length}` : "Nothing left in this topic" });
@@ -379,7 +378,7 @@ class TypingView extends QueryView {
   }
 
   ui() {
-    return { label: "Typing pass", working: "Reading the pages and judging the links…", sub: "Claude only judges. Nicrosil writes the links afterwards, and only the stated ones until you approve the rest.", foot: "The bar is an estimate: pages read against the batch", cancel: "Cancel batch", cap: Math.max(10, this.batch ? this.batch.length * 1.5 : 30) };
+    return { label: "Typing pass", working: "Reading the pages and judging the links…", sub: "Claude only judges. Nicrosil writes a link only after you approve it.", foot: "The bar is an estimate: pages read against the batch", cancel: "Cancel batch", cap: Math.max(10, this.batch ? this.batch.length * 1.5 : 30) };
   }
 
   argsFor({ model, effort, sessionId, resume }) {
@@ -440,9 +439,9 @@ class TypingView extends QueryView {
     const reset = this.plan.filter((p) => p.state === "written" && p.reset).map((p) => p.d.from);
     try {
       await this.plugin.appendLog(typingLogEntry({ date: today(), topic: this.topic, n: this.batchNo, size: this.batch.length,
-        written: this.plan.filter((p) => p.state === "written").length, proposed: this.plan.filter((p) => p.act === "propose").length,
+        written: this.plan.filter((p) => p.state === "written").length, proposed: this.plan.filter((p) => p.act === "propose").length, stated: this.plan.filter((p) => p.act === "propose" && p.d.basis === "stated").length,
         pages: pages.size, reset: new Set(reset).size, model: this.modelId || this.q.model, summary: r.summary }));
-    } catch (e) { new Notice("The links were written, but Nicrosil couldn't add the log entry: " + e.message, 8000); }
+    } catch (e) { new Notice("The batch was judged, but Nicrosil couldn't add the log entry: " + e.message, 8000); }
     const after = await this.load();
     const t = after && after.topics.find((x) => x.name === this.topic);
     this.countsAfter = after ? { typed: after.typed, related: after.related, left: t ? t.items.length : 0 } : null;
@@ -478,7 +477,7 @@ class TypingView extends QueryView {
     w.empty();
     const layout = w.createDiv({ cls: "cm-query-layout" });
     const main = layout.createDiv({ cls: "cm-query-main" });
-    this.drawHeader(main, this.finished ? "Batch reviewed and logged" : "Batch judged · links written, proposals waiting");
+    this.drawHeader(main, this.finished ? "Batch reviewed and logged" : "Batch judged · links waiting for your approval");
     if (this.reply && this.reply.note) {
       const n = main.createDiv({ cls: "cm-query-answer markdown-rendered cm-typ-note" });
       MarkdownRenderer.render(this.app, this.reply.note, n, "", this);
@@ -603,7 +602,7 @@ class TypingView extends QueryView {
     next.addEventListener("click", () => { this.batch = null; this.q = null; this.plan = null; this.before = new Map(); this.after = new Map(); this.drawPicker(); });
     const queue = row.createEl("button", { text: "Review queue" });
     queue.addEventListener("click", () => this.plugin.activateView());
-    side.createDiv({ cls: "cm-query-hint", text: this.finished ? "The batch is in the log. Pages that went back to draft are in the review queue, each with one note for this batch." : "Finish writes the review to the log: links you approved, removed (with your reason) or didn't approve. Proposals you leave are not written." });
+    side.createDiv({ cls: "cm-query-hint", text: this.finished ? "The batch is in the log. Links you approved are written; pages you changed this way stay as they were (a verified page stays verified)." : "Finish writes the review to the log: links you approved, removed (with your reason) or didn't approve. Proposals you leave are not written." });
   }
 }
 

@@ -38,6 +38,62 @@ body {
   filter: var(--cm-tin-gradient-glow);
 }
 
+/* ===== CGS and TGS menu style (4.13.2): the look of every menu, dropdown, card, popup, dialog, button and input. =====
+   When Harrison names CGS or TGS for something that is not a title, he means this. Build it from the --cm-menu-* variables below and never hard-code its colors, so the Tinmind follows. (CGS = copper to teal; TGS = grey to lilac, the same style with the --cm-tin-menu-* values.)
+   RULES
+   1. Corners are sharp: border-radius 0 on boxes, buttons, inputs and popups.
+   2. Lines are hairlines: 1px solid var(--cm-menu-rule) at rest; on hover the border turns --cm-menu-accent-dim; when open or active it turns --cm-menu-accent and gains box-shadow var(--cm-menu-glow).
+   3. Controls are see-through: background transparent, no Obsidian gray, no shadow at rest. Obsidian's own button rule outranks bare classes, so name the container and the button (.modal.x button) and set background and box-shadow with !important.
+   4. Panels (cards, popups, dialogs) carry a glowing top line: a 2px ::before at left, right and top -1px, background var(--cm-menu-line), box-shadow var(--cm-menu-glow). Panel fills are dark (--cm-menu-panel, or a faint --cm-menu-rgb tint gradient), with a soft outer glow.
+   5. The chosen item is lit: text --cm-menu-bright, a --cm-menu-rgb tint at 0.16 to 0.2, and either the glow outline (tabs, segments, buttons) or a 2px glowing left bar in var(--cm-menu-line) (rows, options).
+   6. Buttons: the main action has a gradient outline (border: 1px solid transparent; border-image: var(--cm-menu-line) 1), a tinted fill, bright text and --cm-menu-glow-soft, brighter on hover (--cm-menu-glow-hi). Other buttons are plain hairlines. A destructive button is rust, not gradient: border rgba(200, 96, 74, 0.6), text #e8806a, a rust glow on hover.
+   7. Section labels are 11px, uppercase, letter-spacing 0.08 to 0.12em, --cm-menu-mute, followed by a fading rule (a ::after line from --cm-menu-rgb-hi at 0.55 to --cm-menu-rgb-2 at 0.2 to transparent).
+   8. Titles use the CGS or TGS gradient font and glow (cm-gradient-style or cm-tin-gradient-style); a card's title may too.
+   9. Status boxes are flat dark boxes (rgba(12, 10, 8, 0.45)) with a 2px left line and a matching glow (box-shadow: -6px 0 12px -8px): teal ok, amber caution, copper todo, rust warning or breakage. Status colors stay the same in TGS.
+   10. Inputs are dark and sharp with a hairline; on focus the border is --cm-menu-accent with --cm-menu-glow. Keyboard focus is a 1px solid --cm-menu-accent outline with offset -3px.
+   11. Folding headers: a caret that turns teal and glows when folded, plus a count.
+   Examples to copy: the Review Queue's sort menu (.cm-qmenu) and Reviewing card (.cm-queue .cm-card), the Verify and Reject dialogs (.modal.nicrosil-modal), the Triage tabs (.cm-tri-tab).
+   TGS: Tinmind mode (body.cm-tin-mode) and Tinmind pages (.cm-tin-leaf) point every --cm-menu-* at its --cm-tin-menu-* twin on their own. To force one element: add cm-tin-menu-style for TGS, or cm-menu-style for CGS inside the Tinmind. */
+body {
+  --cm-menu-line: linear-gradient(90deg, #d99a62, #86d2c1);
+  --cm-menu-glow: 0 0 12px rgba(217, 138, 74, 0.5), 0 0 18px rgba(95, 174, 158, 0.35);
+  --cm-menu-glow-soft: 0 0 8px rgba(217, 138, 74, 0.35), 0 0 12px rgba(95, 174, 158, 0.28);
+  --cm-menu-glow-hi: 0 0 10px rgba(232, 154, 90, 0.5), 0 0 16px rgba(120, 210, 192, 0.4);
+  --cm-menu-rule: rgba(184, 115, 51, 0.45);
+  --cm-menu-accent: #d99a62; --cm-menu-accent-dim: #b87333; --cm-menu-accent-2: #86d2c1; --cm-menu-bright: #f6d3a8;
+  --cm-menu-ink: #f0e3d0; --cm-menu-mute: #c9b59a;
+  --cm-menu-rgb: 184, 115, 51; --cm-menu-rgb-hi: 217, 154, 98; --cm-menu-rgb-2: 134, 210, 193; --cm-menu-rgb-bright: 246, 211, 168;
+  --cm-menu-panel: #1c1815; --cm-menu-panel-hi: #241e19; --cm-menu-panel-lo: #171310;
+  /* TGS values */
+  --cm-tin-menu-line: linear-gradient(90deg, #b0b0bd, #b8a3f2);
+  --cm-tin-menu-glow: 0 0 12px rgba(175, 170, 200, 0.5), 0 0 18px rgba(170, 135, 240, 0.35);
+  --cm-tin-menu-glow-soft: 0 0 8px rgba(175, 170, 200, 0.35), 0 0 12px rgba(170, 135, 240, 0.28);
+  --cm-tin-menu-glow-hi: 0 0 10px rgba(205, 200, 225, 0.5), 0 0 16px rgba(184, 163, 242, 0.4);
+  --cm-tin-menu-rule: rgba(176, 176, 189, 0.45);
+  --cm-tin-menu-accent: #b0b0bd; --cm-tin-menu-accent-dim: #8e8ea2; --cm-tin-menu-accent-2: #b8a3f2; --cm-tin-menu-bright: #f1f0f8;
+  --cm-tin-menu-ink: #ebe9f2; --cm-tin-menu-mute: #b4b2c2;
+  --cm-tin-menu-rgb: 150, 146, 170; --cm-tin-menu-rgb-hi: 176, 176, 189; --cm-tin-menu-rgb-2: 184, 163, 242; --cm-tin-menu-rgb-bright: 241, 240, 248;
+  --cm-tin-menu-panel: #1a1920; --cm-tin-menu-panel-hi: #24232c; --cm-tin-menu-panel-lo: #15141a;
+}
+body.cm-tin-mode, .cm-tin-leaf, .cm-tin-menu-style {
+  --cm-menu-line: var(--cm-tin-menu-line); --cm-menu-glow: var(--cm-tin-menu-glow); --cm-menu-glow-soft: var(--cm-tin-menu-glow-soft); --cm-menu-glow-hi: var(--cm-tin-menu-glow-hi); --cm-menu-rule: var(--cm-tin-menu-rule);
+  --cm-menu-accent: var(--cm-tin-menu-accent); --cm-menu-accent-dim: var(--cm-tin-menu-accent-dim); --cm-menu-accent-2: var(--cm-tin-menu-accent-2); --cm-menu-bright: var(--cm-tin-menu-bright);
+  --cm-menu-ink: var(--cm-tin-menu-ink); --cm-menu-mute: var(--cm-tin-menu-mute);
+  --cm-menu-rgb: var(--cm-tin-menu-rgb); --cm-menu-rgb-hi: var(--cm-tin-menu-rgb-hi); --cm-menu-rgb-2: var(--cm-tin-menu-rgb-2); --cm-menu-rgb-bright: var(--cm-tin-menu-rgb-bright);
+  --cm-menu-panel: var(--cm-tin-menu-panel); --cm-menu-panel-hi: var(--cm-tin-menu-panel-hi); --cm-menu-panel-lo: var(--cm-tin-menu-panel-lo);
+}
+body .cm-menu-style {
+  --cm-menu-line: linear-gradient(90deg, #d99a62, #86d2c1);
+  --cm-menu-glow: 0 0 12px rgba(217, 138, 74, 0.5), 0 0 18px rgba(95, 174, 158, 0.35);
+  --cm-menu-glow-soft: 0 0 8px rgba(217, 138, 74, 0.35), 0 0 12px rgba(95, 174, 158, 0.28);
+  --cm-menu-glow-hi: 0 0 10px rgba(232, 154, 90, 0.5), 0 0 16px rgba(120, 210, 192, 0.4);
+  --cm-menu-rule: rgba(184, 115, 51, 0.45);
+  --cm-menu-accent: #d99a62; --cm-menu-accent-dim: #b87333; --cm-menu-accent-2: #86d2c1; --cm-menu-bright: #f6d3a8;
+  --cm-menu-ink: #f0e3d0; --cm-menu-mute: #c9b59a;
+  --cm-menu-rgb: 184, 115, 51; --cm-menu-rgb-hi: 217, 154, 98; --cm-menu-rgb-2: 134, 210, 193; --cm-menu-rgb-bright: 246, 211, 168;
+  --cm-menu-panel: #1c1815; --cm-menu-panel-hi: #241e19; --cm-menu-panel-lo: #171310;
+}
+
 /* status bar */
 .cm-status { display: inline-flex; align-items: center; gap: 2px; }
 .cm-status-icon svg { width: 13px; height: 13px; color: var(--cm-copper); }

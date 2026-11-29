@@ -1,6 +1,6 @@
 ---
 type: framework
-status: draft
+status: verified
 aliases:
   - EO 12333
 courses:
@@ -11,14 +11,12 @@ sources:
 related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-11
-verified_on: 2026-11-28
+verified_on: 2026-11-29
 applies_to:
   - "[[Intelligence Community Elements and Missions]]"
   - "[[Director of National Intelligence]]"
   - "[[United States Intelligence Community]]"
   - "[[Covert Action]]"
-changes_since_verified:
-  - "2026-11-28: added typed link applies_to → United States Intelligence Community; added typed link applies_to → Covert Action (typing pass, IC Structure & Law, batch 2)"
 ---
 > [!summary]
 > Executive Order 12333, signed by President Reagan in 1981, defines the powers, restraints, and structure of the modern U.S. Intelligence Community.[^1] Intro to Intelligence taught it in two parts: definitions and roles, and the parameters that restrain intelligence activity.[^1]

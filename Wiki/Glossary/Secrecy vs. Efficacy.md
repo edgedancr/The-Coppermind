@@ -1,6 +1,6 @@
 ---
 type: glossary
-status: draft
+status: verified
 aliases:
   - Secrecy-Efficacy Conflict
 courses:
@@ -21,9 +21,7 @@ developed_by:
 related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-19
-verified_on: 2026-11-28
-changes_since_verified:
-  - "2026-11-28: added typed link developed_by → Rob Johnston (typing pass, Counterintelligence & Secrecy, batch 1)"
+verified_on: 2026-11-29
 threatens:
   - "[[Performance Improvement Infrastructure]]"
 ---

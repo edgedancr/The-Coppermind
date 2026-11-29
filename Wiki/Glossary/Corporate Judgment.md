@@ -1,6 +1,6 @@
 ---
 type: glossary
-status: draft
+status: verified
 aliases:
   - Corporate Product Line
   - Analytic Line
@@ -22,9 +22,7 @@ developed_by: []
 related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-19
-verified_on: 2026-11-20
-changes_since_verified:
-  - "2026-11-28: added typed link causes → Confirmation Bias (typing pass, Analysis & Analytic Culture, batch 3)"
+verified_on: 2026-11-29
 ---
 > [!summary]
 > **Corporate judgment:** an agency's official position on an issue. Rob Johnston found its maintenance to be "a pervasive and often-unstated norm," with a taboo against reversing it once given to policymakers, for fear of losing status, trust, or access;[^1] analysts are therefore inclined "to work the product line rather than change it".[^2] He judged this the main driver of [[Confirmation Bias|confirmation bias]] in analysis.[^1]
