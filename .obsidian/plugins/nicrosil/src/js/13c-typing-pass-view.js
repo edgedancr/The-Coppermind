@@ -239,7 +239,17 @@ class TypingView extends QueryView {
     return this.data;
   }
 
-  doneFor(topic) { return ((this.plugin.settings.typingDone || {})[topic]) || []; }
+  /** The candidates to skip in a topic: the ones already judged there, and every link the pass has written (it would come back as an "older link to check"). */
+  doneFor(topic) { const st = this.plugin.settings; return [...(((st.typingDone || {})[topic]) || []), ...(st.typingWritten || [])]; }
+  /** Notes that a link the pass wrote is already judged, so the script's next run doesn't offer it again as an older typed link. */
+  markWritten(p) {
+    if (!p.c || !p.d) return;
+    const pair = p.c.from ? [p.c.from, p.c.to] : [p.c.a, p.c.b];
+    const name = (n) => pair.find((x) => x.toLowerCase() === String(n).toLowerCase()) || n;
+    const id = `existing|${name(p.d.from)}|${p.d.type}|${name(p.d.to)}`;
+    const st = this.plugin.settings;
+    st.typingWritten = [...new Set([...(st.typingWritten || []), id])];
+  }
 
   drawPicker() {
     const w = this.wrap;
@@ -309,7 +319,7 @@ class TypingView extends QueryView {
     const t = d.topics.find((x) => x.name === this.topic);
     const size = Number(st.typingBatch) || TYPING_BATCH;
     const next = t ? typingBatch(t, this.doneFor(t.name), size) : [];
-    const doneN = t ? this.doneFor(t.name).length : 0;
+    const doneN = t ? (((st.typingDone || {})[t.name]) || []).length : 0;
     if (t) {
       const q = side.createDiv({ cls: "cm-tri-queue" });
       TYPING_KIND_ORDER.forEach((k, i) => {
@@ -425,6 +435,7 @@ class TypingView extends QueryView {
     st.typingBatchNo[this.topic] = this.batchNo;
     await this.plugin.persist();
     for (const p of this.plan.filter((x) => x.act === "write")) await this.apply(p);
+    await this.plugin.persist();
     const pages = new Set(this.plan.filter((p) => p.state === "written").map((p) => p.d.from));
     const reset = this.plan.filter((p) => p.state === "written" && p.reset).map((p) => p.d.from);
     try {
@@ -445,6 +456,7 @@ class TypingView extends QueryView {
       p.state = out.outcome === "written" ? "written" : "failed";
       p.reset = out.reset;
       p.kept = out.kept;
+      if (p.state === "written") this.markWritten(p);
       p.note = out.note || p.note;
     } catch (e) {
       console.error("Nicrosil: couldn't write the typed link", e);
@@ -527,7 +539,7 @@ class TypingView extends QueryView {
       });
     } else if (p.state === "propose") {
       const ok = tags.createEl("button", { cls: "cm-mini cm-typ-ok", text: "Approve", attr: { type: "button" } });
-      ok.addEventListener("click", async () => { await this.apply(p, true); if (p.state === "written") p.approved = true; this.drawAnswer(); });
+      ok.addEventListener("click", async () => { await this.apply(p, true); if (p.state === "written") { p.approved = true; await this.plugin.persist(); } this.drawAnswer(); });
       const no = tags.createEl("button", { cls: "cm-mini cm-ing-typed-rm", text: "Reject", attr: { type: "button" } });
       no.addEventListener("click", () => { p.state = "declined"; this.drawAnswer(); });
     }

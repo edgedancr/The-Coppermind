@@ -42,6 +42,20 @@
     try { return require("@electron/remote"); } catch (err) { return null; }
   }
 
+  /** A line in the console and in _exports/export-log.txt, so a stalled export can be traced without opening the console. */
+  exportLog(msg) {
+    console.log("Nicrosil export:", msg);
+    (async () => {
+      try {
+        const a = this.app.vault.adapter;
+        if (!(await a.exists(EXPORT_DIR))) await a.mkdir(EXPORT_DIR);
+        const file = `${EXPORT_DIR}/export-log.txt`;
+        const line = `${new Date().toISOString()}  ${msg}\n`;
+        if (await a.exists(file)) await a.append(file, line); else await a.write(file, line);
+      } catch (e) { /* the log is a convenience */ }
+    })();
+  }
+
   /** Asks where to save. Returns { abs } (a file on the computer), { vault } (a file in _exports/, when there is no save dialog), or null when cancelled. */
   async chooseExportPath(name, ext) {
     const remote = this.electronRemote();
@@ -72,7 +86,8 @@
   }
 
   /** Renders one page into a hidden block, the way Reading view does, and waits until its embeds, diagrams and pictures are in. */
-  async renderExportPage(file) {
+  async renderExportPage(file, say) {
+    say = say || (() => {});
     const md = stripForExport(await this.app.vault.cachedRead(file));
     const host = document.body.createDiv({ cls: "cm-export-host" });
     const comp = new Component();
@@ -81,10 +96,15 @@
     const swap = /^\s*(`{3,}|~{3,})\s*mermaid/m.test(md) && document.body.classList.contains("theme-dark");
     try {
       if (swap) document.body.classList.replace("theme-dark", "theme-light");
-      if (typeof MarkdownRenderer.render === "function") await MarkdownRenderer.render(this.app, md, host, file.path, comp);
-      else await MarkdownRenderer.renderMarkdown(md, host, file.path, comp);
-      if (typeof finishRenderMath === "function") { try { await finishRenderMath(); } catch (e) { /* math is best effort */ } }
+      say("rendering the page");
+      this.exportLog(`rendering ${file.path}`);
+      const job = typeof MarkdownRenderer.render === "function" ? MarkdownRenderer.render(this.app, md, host, file.path, comp) : MarkdownRenderer.renderMarkdown(md, host, file.path, comp);
+      const r = await exportWait(job, 20000, "Obsidian rendering " + file.path);
+      if (r.timedOut) throw new Error(`Obsidian didn't finish rendering “${file.basename}” in 20 seconds`);
+      if (typeof finishRenderMath === "function") { say("waiting for math"); try { await exportWait(finishRenderMath(), 3000, "finishRenderMath"); } catch (e) { /* math is best effort */ } }
+      say("waiting for diagrams and embeds");
       await this.waitForExportRender(host);
+      this.exportLog(`rendered ${file.path} (${host.innerHTML.length} characters)`);
     } catch (e) {
       try { comp.unload(); } catch (err) { /* ignore */ }
       host.remove();
@@ -134,12 +154,15 @@
     fs.writeFileSync(tmp, html, "utf8");
     const win = new remote.BrowserWindow({ show: false, width: 960, height: 1280, webPreferences: { backgroundThrottling: false } });
     try {
-      await win.loadFile(tmp);
-      await win.webContents.executeJavaScript("Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 5000))]).then(() => true)");
+      this.exportLog("loading the print window");
+      if ((await exportWait(win.loadFile(tmp), 30000, "loading the print window")).timedOut) throw new Error("the print window didn't load in 30 seconds");
+      await exportWait(win.webContents.executeJavaScript("Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 5000))]).then(() => true)"), 10000, "fonts");
+      this.exportLog("printing");
       const hf = exportHeaderFooter(m);
       const base = { pageSize: m.size === "a4" ? "A4" : "Letter", printBackground: true, displayHeaderFooter: true, headerTemplate: hf.header, footerTemplate: hf.footer, margins: { top: 0.9, bottom: 0.9, left: 0.9, right: 0.9 } };
-      try { return await win.webContents.printToPDF(Object.assign({ generateTaggedPDF: true, generateDocumentOutline: true }, base)); } // bookmarks and tags, where this Obsidian's Electron knows them
-      catch (e) { return await win.webContents.printToPDF(base); }
+      const print = async (o) => { const r = await exportWait(win.webContents.printToPDF(o), 90000, "printToPDF"); if (r.timedOut) throw new Error("printing didn't finish in 90 seconds"); return r.value; };
+      try { return await print(Object.assign({ generateTaggedPDF: true, generateDocumentOutline: true }, base)); } // bookmarks and tags, where this Obsidian's Electron knows them
+      catch (e) { if (/90 seconds/.test(String(e.message))) throw e; return await print(base); }
     } finally {
       try { win.destroy(); } catch (e) { /* already closed */ }
       try { fs.unlinkSync(tmp); } catch (e) { /* already gone */ }
@@ -174,6 +197,8 @@
     if (!dest) return;
     const note = new Notice("Exporting…", 0);
     const hosts = [];
+    exportWait.log = (m) => this.exportLog(m);
+    this.exportLog(`start: ${files.length} page(s), ${ext}, Nicrosil ${(this.manifest && this.manifest.version) || "?"}`);
     try {
       const items = files.map((f) => ({ file: f, path: f.path, props: this.fm(f) }));
       const groups = groupForExport(items, report ? o.group : "none");
@@ -188,13 +213,15 @@
       for (let i = 0; i < ordered.length; i++) {
         const it = ordered[i];
         note.setMessage(`Exporting… ${i + 1} of ${ordered.length}: ${it.file.basename}`);
-        const r = await this.renderExportPage(it.file);
+        const r = await this.renderExportPage(it.file, (s) => note.setMessage(`Exporting… ${i + 1} of ${ordered.length}: ${it.file.basename} (${s})`));
         hosts.push(r);
         it.host = r.host;
         transformExportPage(r.host, { pageId: ids.get(it.path), title: it.file.basename, sourcePath: it.path, tin: exportIsTin(it.path), shift: report && grouped ? 2 : 1, opts: o, pageIds: ids, allIds, resolve, info, cites });
       }
+      this.exportLog("pages rebuilt; finishing links");
       for (const it of ordered) finishExportLinks(it.host, allIds);
       note.setMessage("Exporting… adding pictures");
+      this.exportLog("adding pictures");
       for (const it of ordered) await inlineExportImages(it.host, it.path, (lt, from) => this.readExportImage(lt, from), (src) => this.fetchDataUri(src));
 
       const model = {
@@ -207,6 +234,7 @@
         saved = await this.saveExport(dest, exportDocument(model), true);
       } else {
         note.setMessage("Exporting… making the PDF");
+        this.exportLog("making the PDF");
         let data = null;
         try {
           data = await this.printPdf(exportDocument(model), model);
@@ -228,6 +256,7 @@
         }
         if (data && !saved) saved = await this.saveExport(dest, data, false);
       }
+      this.exportLog(`saved to ${saved.where}`);
       new Notice(`Exported ${ordered.length} page${ordered.length === 1 ? "" : "s"} to ${saved.where}.`, 8000);
       if (o.open && saved.abs) {
         const remote = this.electronRemote();
@@ -235,6 +264,7 @@
       }
     } catch (e) {
       console.error("Nicrosil: export failed", e);
+      this.exportLog(`FAILED: ${e && e.stack ? e.stack : e}`);
       new Notice(`Export failed: ${e.message || e}`, 10000);
     } finally {
       note.hide();

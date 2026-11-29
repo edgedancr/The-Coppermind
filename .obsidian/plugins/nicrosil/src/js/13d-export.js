@@ -27,6 +27,13 @@ function exportable(path) {
 
 const exportIsTin = (path) => String(path).startsWith(NOTES_DIR);
 
+/** Waits for a promise, but never longer than ms: resolves to { timedOut: true } instead, and logs which step it was. Steps that go through Obsidian or Electron can stall, and a stalled step must not freeze the export. */
+function exportWait(promise, ms, label) {
+  let timer;
+  const limit = new Promise((resolve) => { timer = setTimeout(() => { console.warn(`Nicrosil export: "${label}" took longer than ${ms / 1000}s`); if (exportWait.log) exportWait.log(`"${label}" took longer than ${ms / 1000}s`); resolve({ timedOut: true }); }, ms); });
+  return Promise.race([Promise.resolve(promise).then((v) => ({ value: v }), (e) => { throw e; }), limit]).finally(() => clearTimeout(timer));
+}
+
 function escapeHtml(s) {
   return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -395,7 +402,7 @@ function exportCss(kind, forPdf, size) {
     : { ink: "#2b231c", muted: "#6b5d4f", accent: "#9a5a24", deep: "#7f4818", second: "#2f7d70", tintA: "154, 90, 36", tintB: "47, 125, 112", rule: "linear-gradient(90deg,#b87333,#d99a62 45%,#2f7d70 80%,rgba(47,125,112,0))" };
   const page = forPdf ? "" : `@page { size: ${size === "a4" ? "A4" : "Letter"}; margin: 0.8in 0.9in; }\nbody { max-width: 46rem; margin: 2rem auto; padding: 0 1.2rem; }\n@media print { body { max-width: none; margin: 0; padding: 0; } }\n@media screen { .page, .sources { margin-top: 3.2rem; padding-top: 1.6rem; border-top: 1px solid rgba(${pal.tintA}, 0.3); } .page.solo { margin-top: 0; padding-top: 0; border-top: 0; } }`;
   return `
-@import url('https://fonts.googleapis.com/css2?family=Almendra+SC&display=swap');
+@font-face { font-family: 'Almendra SC'; font-style: normal; font-weight: 400; src: url(${CM_FONT_ALMENDRA_SC}) format('truetype'); }
 :root { --ink: ${pal.ink}; --muted: ${pal.muted}; --accent: ${pal.accent}; --deep: ${pal.deep}; --second: ${pal.second}; --tint-a: ${pal.tintA}; --tint-b: ${pal.tintB}; }
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
