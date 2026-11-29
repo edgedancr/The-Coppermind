@@ -1,13 +1,19 @@
 ---
 type: concept
 status: draft
-aliases: ["Chip Wars"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - Intro to Intelligence Class Notes (Fall 2026)]]"]
-related: ["[[AI in Warfighting]]", "[[Future Strategic Threats]]"]
+aliases:
+  - Chip Wars
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - Intro to Intelligence Class Notes (Fall 2026)]]"
+related:
+  - "[[Future Strategic Threats]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-11
 verified_on:
+causes:
+  - "[[AI in Warfighting]]"
 ---
 > [!summary]
 > In an Intro to Intelligence guest lecture titled "Chip Wars," CDR Blocker argued that semiconductors are "the oil of the 21st century" and ==the most strategically important technology of our time==, because the Internet of Things, cyber, AI, and every advanced weapon system depend on them.[^1]

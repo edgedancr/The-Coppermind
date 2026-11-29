@@ -1,6 +1,6 @@
 ---
 type: framework
-status: verified
+status: draft
 aliases:
   - Intelligence Community Directive 203
   - IC Analytic Standards
@@ -16,8 +16,13 @@ type_of:
 part_of: []
 example_of: []
 causes: []
-counters: []
-applies_to: []
+counters:
+  - "[[Undesired Bias]]"
+  - "[[Politicized Intelligence]]"
+applies_to:
+  - "[[United States Intelligence Community]]"
+  - "[[Analytic Assumption]]"
+  - "[[Analytic Confidence]]"
 supports: []
 contradicts: []
 developed_by: []
@@ -25,6 +30,13 @@ related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-19
 verified_on: 2026-11-23
+requires:
+  - "[[Estimative Language]]"
+  - "[[Bottom Line Up Front]]"
+  - "[[All-Source Intelligence]]"
+changes_since_verified:
+  - "2026-11-28: retyped part_of → requires → Estimative Language (moved from Estimative Language) (typing pass, Analysis & Analytic Culture, batch 1)"
+  - "2026-11-28: added typed link requires → Bottom Line Up Front (typing pass, Analysis & Analytic Culture, batch 2)"
 ---
 > [!summary]
 > ICD 203 is the [[Intelligence Community Directive]] that sets the IC Analytic Standards, which "govern the production and evaluation of analytic products".[^1] [[Director of National Intelligence|DNI]] James Clapper signed the current version in January 2015.[^2] ==All IC analytic products "shall be consistent with" five analytic standards, the fifth of which contains nine analytic tradecraft standards==.[^3]

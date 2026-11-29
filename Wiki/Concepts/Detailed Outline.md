@@ -1,13 +1,17 @@
 ---
 type: concept
 status: draft
-aliases: ["Analytic Outline"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - Analytic Writing Guide (Kaiser and Pherson)]]"]
+aliases:
+  - Analytic Outline
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - Analytic Writing Guide (Kaiser and Pherson)]]"
 type_of: []
 part_of: []
 example_of: []
-causes: []
+causes:
+  - "[[Topic Sentence]]"
 counters: []
 applies_to: []
 supports: []
@@ -17,6 +21,8 @@ related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-19
 verified_on:
+requires:
+  - "[[Analytic Title]]"
 ---
 > [!summary]
 > Kaiser and Pherson treat outlining as part of thinking, not only writing: the more detailed the outline, the better the odds of insightful and accurate analysis.[^1] ==The goal is a roadmap down to the paragraph level==, whose main points become the paper's [[Topic Sentence|topic sentences]].[^2]

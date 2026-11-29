@@ -5,12 +5,12 @@ courses:
   - Intro to Intelligence
 sources:
   - "[[SRC - SEE-IT Checklist for Critical Thinking]]"
-related:
-  - "[[SEE-It Framework]]"
-  - "[[Elements and Standards of Critical Thinking]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+summarizes:
+  - "[[Elements and Standards of Critical Thinking]]"
+  - "[[SEE-It Framework]]"
 ---
 ## Executive Summary
 This Intro to Intelligence handout teaches SEE-IT, a four-step method for making an idea clear in your own mind and to others: state it, elaborate it, exemplify it, and illustrate it.[^1] It suggests using the method to develop each main idea in a paper and to show a firm grasp of concepts on tests.[^2] It works an example on critical thinking, defined with CriticalThinking.org as disciplined, comprehensive, standards-based thought.[^3] It then lists Gerald Nosich's elements of critical thinking, from purpose to point of view,[^4] and a table of intellectual standards with questions.[^5] A final section adapts the method to best-case and worst-case scenarios.[^6]

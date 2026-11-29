@@ -17,7 +17,7 @@ drafted_on: 2026-11-11
 changes_since_verified:
   - "2026-11-28: replaced the Lens sections and mentions with Connections (Nicrosil 4.9.2)"
   - "2026-11-28: added the Send to Raw button to The Tinmind section (Nicrosil 4.10.0)"
-  - "2026-11-28: the Connections map is now grouped by link type, with no zoom or pan (Nicrosil 4.11.0)"
+  - "2026-11-28: the Connections map is now a summary card that opens a flowing tile map (Nicrosil 4.11.0)"
 <<<<<<< HEAD
 verified_on: 2026-11-28
 =======
@@ -89,7 +89,7 @@ My class notes in `The Tinmind/`, kept apart from the wiki. **The Tinmind** butt
 - **Log:** verify and reject entries go at the top of the month's file in `_logs/` (`_log MM-YY`), which Nicrosil creates the first time Obsidian opens in a new month.[^5] The log opens folded (needs Obsidian's **Fold heading** option).
 
 ## Connections
-`Alt+L` opens or folds it on every page. A folding section at the bottom of each wiki page, perspective and source card, just above its Footnotes heading, drawn by Nicrosil from the page's links; it changes no file. Folded, it shows the link counts and the page's two biggest typed-link groups. Open, it shows a map (pages linking in on the left, out on the right, grouped by link type, each group showing its busiest pages with a **+ more** toggle and joined to the open page by a band; plain links dashed), then folded lists of pages two steps away that aren't linked yet (worth checking, not auto-adding), the pages it links to, and the pages linking to it, by type.[^3]
+`Alt+L` opens or folds it on every page. A folding section at the bottom of each wiki page, perspective and source card, just above its Footnotes heading, drawn by Nicrosil from the page's links; it changes no file. Folded, it shows the link counts and the page's two biggest typed-link groups. Open, it shows a small summary card (**Open map** opens the full map), then folded lists of pages two steps away that aren't linked yet (worth checking, not auto-adding), the pages it links to, and the pages linking to it, by type.[^3]
 
 ## The atlas
 `Alt+M`. A map of the wiki by the topics in [[_topics]]; changes nothing. Each topic's anchors are pinned and other pages join the topic they link to most; unconnected pages sit in **No topic yet**. Click a topic or page to see its links; scroll zooms, drag pans, `Esc` goes up. **Edit topics** opens `_topics.md`. The topic list is mine; the agent checks it at each ingest ([[SCHEMA - Ingest#6. Check the topic list]]).
@@ -183,7 +183,7 @@ The Dashboard's **Search / Query** switch (computer only) makes the search bar a
 ## Connections
 `Alt+L` opens or folds it on every page; a setting turns it off. It sits just above the Footnotes heading of each wiki page, perspective and source card (at the end of a page with none), in Reading view and Live Preview, and is drawn from the links; it changes no file.
 - **Folded:** the link counts and the page's two biggest typed-link groups.
-- **Map:** the page, the pages linking to it, and the pages it links to, all of them, typed links first. Pages are grouped by link type, typed links colored by relationship type; plain links (in text or in properties such as `sources`) are "see also". A group shows its first four pages, or all if there are five or fewer, and **+ N more** opens the rest in place. Hovering a group lights its band. Click opens a page; `Ctrl+click` a new tab.
+- **Map:** a summary card with the groups flowing into and out of the page. **Open map** opens a window with the page as a tile, the pages linking in as tiles on the left and the pages it links to on the right, each group under its link type with lines in that type's color. Plain links start as one bundle on each side, and the **Plain links** button opens them into tiles. Click opens a page; `Ctrl+click` a new tab.
 - **Two steps away, not linked yet:** up to six pages that at least two of this page's neighbors link with but this page doesn't, best first (summaries, guides and prompts excluded). Links worth checking, not to add unread.
 - **Two lists:** outgoing ("This page links to") and incoming ("Pointing at this page", worked out from other pages since each relationship is stored once),[^3] grouped by type, with plain links last.
 

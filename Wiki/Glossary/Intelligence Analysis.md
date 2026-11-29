@@ -15,7 +15,8 @@ counters: []
 applies_to: []
 supports: []
 contradicts: []
-developed_by: []
+developed_by:
+  - "[[Sherman Kent]]"
 related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-19

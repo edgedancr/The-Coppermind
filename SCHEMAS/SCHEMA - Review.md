@@ -2,8 +2,8 @@
 type: schema
 status: verified
 owner: Harrison Nickles
-updated: 2026-11-19
-verified_on: 2026-11-19
+updated: 2026-11-28
+verified_on: 2026-11-28
 ---
 How a page goes from draft to verified, what happens when the agent changes a verified page, and how much I review at once. Applies to every page in `Wiki/`, every source card, every perspective, and the rule files in `SCHEMAS/`.
 
@@ -26,6 +26,7 @@ How a page goes from draft to verified, what happens when the agent changes a ve
    - When I verify the page, the field is deleted; the log keeps the history.
    - A draft with `verified_on` and this field is a re-review: I check only the listed changes. A draft without the field is new.
    - The rule files in `SCHEMAS/` follow this rule too; see [[SCHEMA - Changes#Changing the rules]].
+   - **Exception, a typing pass:** a link I approve on its batch-review screen counts as my verification of that link, so the page stays `verified` with no note; see [[SCHEMA - Writing Pages#The typing pass]].
 
 ## Review size
 

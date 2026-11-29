@@ -1,15 +1,22 @@
 ---
 type: concept
 status: draft
-aliases: ["Final Review", "Self-Edit"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - Analytic Writing Guide (Kaiser and Pherson)]]", "[[SRC - How to Write an Intelligence Product in BLUF Format]]"]
+aliases:
+  - Final Review
+  - Self-Edit
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - Analytic Writing Guide (Kaiser and Pherson)]]"
+  - "[[SRC - How to Write an Intelligence Product in BLUF Format]]"
 type_of: []
 part_of: []
 example_of: []
 causes: []
 counters: []
-applies_to: []
+applies_to:
+  - "[[Analytic Title]]"
+  - "[[Topic Sentence]]"
 supports: []
 contradicts: []
 developed_by: []

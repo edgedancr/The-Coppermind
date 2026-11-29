@@ -8,7 +8,8 @@ courses:
 sources:
   - "[[SRC - Grammar Summaries, Weeks 2-7]]"
 type_of: []
-part_of: []
+part_of:
+  - "[[Counterintelligence]]"
 example_of: []
 causes: []
 counters: []

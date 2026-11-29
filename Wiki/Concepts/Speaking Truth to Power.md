@@ -1,16 +1,24 @@
 ---
 type: concept
 status: draft
-aliases: ["Telling Truth to Power", "Speaking Honesty to Power", "Calling It as You See It"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - Intelligence Is NOT About Telling Truth to Power]]", "[[SRC - Analytic Objectivity and Science]]"]
+aliases:
+  - Telling Truth to Power
+  - Speaking Honesty to Power
+  - Calling It as You See It
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - Intelligence Is NOT About Telling Truth to Power]]"
+  - "[[SRC - Analytic Objectivity and Science]]"
 type_of: []
 part_of: []
 example_of: []
 causes: []
 counters: []
 applies_to: []
-supports: []
+supports:
+  - "[[Intelligence (National Security)]]"
+  - "[[Estimative Language]]"
 contradicts: []
 developed_by: []
 related: []

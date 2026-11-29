@@ -1,18 +1,25 @@
 ---
 type: framework
 status: draft
-aliases: ["Performance Improvement Process"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - Analytic Culture in the US Intelligence Community (Johnston)]]"]
+aliases:
+  - Performance Improvement Process
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - Analytic Culture in the US Intelligence Community (Johnston)]]"
 type_of: []
-part_of: ["[[Johnston's Analytic Culture Recommendations]]"]
+part_of:
+  - "[[Johnston's Analytic Culture Recommendations]]"
 example_of: []
 causes: []
-counters: []
-applies_to: []
+counters:
+  - "[[Analytic Culture]]"
+applies_to:
+  - "[[Intelligence Analysis]]"
 supports: []
 contradicts: []
-developed_by: ["[[Rob Johnston]]"]
+developed_by:
+  - "[[Rob Johnston]]"
 related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-19

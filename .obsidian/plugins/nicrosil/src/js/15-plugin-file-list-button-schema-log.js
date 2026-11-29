@@ -223,6 +223,17 @@
         view.__cmRawBtn.remove();
         view.__cmRawBtn = null;
       }
+      // the Export button, on any page the export can take (4.13.0)
+      const canExport = !!view.file && exportable(view.file.path);
+      const hasE = view.__cmExportBtn && view.__cmExportBtn.isConnected;
+      if (canExport && !hasE) {
+        const btn = view.addAction("file-output", "Export this page (Alt+X)", () => { if (view.file) this.openExport([view.file], { from: view.file }); });
+        btn.addClass("cm-export-btn");
+        view.__cmExportBtn = btn;
+      } else if (!canExport && view.__cmExportBtn) {
+        view.__cmExportBtn.remove();
+        view.__cmExportBtn = null;
+      }
     });
   }
 

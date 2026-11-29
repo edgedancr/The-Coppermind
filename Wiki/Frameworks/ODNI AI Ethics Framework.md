@@ -1,6 +1,6 @@
 ---
 type: framework
-status: verified
+status: draft
 aliases:
   - ODNI AI Ethics Framework for the Intelligence Community
   - ODNI AI Ethics Principles
@@ -18,9 +18,14 @@ applies_to:
 requires:
   - "[[Explainable AI]]"
   - "[[Human Decision Point]]"
+  - "[[Algorithmic Transparency]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-11
 verified_on: 2026-11-28
+related:
+  - "[[Three-Ps Risk Framework]]"
+changes_since_verified:
+  - "2026-11-28: added typed link related → Three-Ps Risk Framework (typing pass, IC Structure & Law, batch 2)"
 ---
 > [!summary]
 > SAIL introduced the Office of the [[Director of National Intelligence]] (ODNI) AI Ethics Framework for the [[United States Intelligence Community|Intelligence Community]] by first correcting two common misconceptions about AI.[^1] SAIL also described it as the kind of multi-dimensional framework that complements the [[Three-Ps Risk Framework]].[^2] The framework itself (v1.0, June 2020) is ODNI's ethics guide for IC personnel who procure, design, build, use, or manage AI: ten principles for how AI should be used, each paired with questions to work through across the AI's lifecycle.[^3]

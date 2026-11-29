@@ -13,7 +13,8 @@ part_of:
   - "[[ICD 203 Analytic Standards]]"
 example_of: []
 causes: []
-counters: []
+counters:
+  - "[[Politicized Intelligence]]"
 applies_to: []
 supports: []
 contradicts: []

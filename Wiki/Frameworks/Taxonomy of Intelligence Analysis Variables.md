@@ -1,25 +1,31 @@
 ---
 type: framework
 status: draft
-aliases: ["Intelligence Taxonomy", "Johnston's Taxonomy"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - Analytic Culture in the US Intelligence Community (Johnston)]]"]
+aliases:
+  - Intelligence Taxonomy
+  - Johnston's Taxonomy
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - Analytic Culture in the US Intelligence Community (Johnston)]]"
 type_of: []
 part_of: []
 example_of: []
 causes: []
 counters: []
-applies_to: []
+applies_to:
+  - "[[Intelligence Analysis]]"
 supports: []
 contradicts: []
-developed_by: ["[[Rob Johnston]]"]
+developed_by:
+  - "[[Rob Johnston]]"
 related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-19
 verified_on:
 ---
 > [!summary]
-> Finding no taxonomy of the variables that affect intelligence analysis, Rob Johnston built one, first published in *Studies in Intelligence* in 2003.[^1] It sorts the variables into four groups: systemic, systematic, idiosyncratic, and communicative.[^2] ==The taxonomy "is purely descriptive"==: it does not weigh the variables or predict their effects, but offers a framework for gathering existing research and planning experiments.[^3]
+> First published in *Studies in Intelligence* in 2003, [[Rob Johnston]] built a taxonomy of the variables that affect intelligence analysis.[^1] It sorts the variables into four groups: systemic, systematic, idiosyncratic, and communicative.[^2] ==The taxonomy "is purely descriptive"==: it does not weigh the variables or predict their effects, but offers a framework for gathering existing research and planning experiments.[^3]
 
 ## Key Points
 **How he built it**[^4]

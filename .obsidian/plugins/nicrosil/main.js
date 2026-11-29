@@ -64,6 +64,7 @@ const {
   Plugin, Modal, Notice, MarkdownView, TFile, ItemView, FuzzySuggestModal,
   PluginSettingTab, Setting, MarkdownRenderChild, MarkdownRenderer, setIcon, addIcon, debounce, parseYaml, Menu, TFolder,
   Platform, normalizePath, requestUrl, editorInfoField, editorLivePreviewField,
+  Component, finishRenderMath, loadPdfJs, // the export (4.13.0); the last two are missing in older Obsidian, and the export checks for them
 } = require("obsidian");
 
 const INDEX_PATH = "_index.md";
@@ -2964,6 +2965,149 @@ function wrapWords(s, n) {
 const FOOTNOTES_HEADING = /^#{1,6}\s+Footnotes\s*$/i;
 
 /**
+ * The Connections map (4.11): a summary card in the page opens this window. The open page is a tile in the middle, the pages
+ * linking in are tiles on the left and the pages it links to are tiles on the right, each group of one link type under its
+ * own heading, with a line from every tile into or out of the page's tile, in the color of the type. Plain links start as
+ * one bundle tile per side and open into small tiles with the Plain links button.
+ */
+function linkGroups(lens, list, dir, key) {
+  const groups = [];
+  for (const t of Object.keys(LINK_TYPES)) {
+    const items = lens.neighbors(list.filter((e) => e.type === t), key);
+    if (items.length) groups.push({ t, label: LINK_TYPES[t][dir], color: LINK_TYPES[t].color, plain: t === "see", items });
+  }
+  return groups;
+}
+
+/** A page title split into at most `max` lines of about `chars` letters, ending in an ellipsis when it doesn't all fit. */
+function wrapTitle(name, chars, max) {
+  const lines = []; let cur = "", used = 0;
+  const words = name.split(/\s+/);
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    if (cur && (cur + " " + w).length > chars) {
+      if (lines.length === max - 1) { cur = clip(words.slice(i - (cur.split(" ").length)).join(" "), chars); used = words.length; break; }
+      lines.push(cur); cur = w;
+    } else cur = cur ? cur + " " + w : w;
+    used = i + 1;
+  }
+  if (cur) lines.push(clip(cur, chars));
+  return lines.slice(0, max);
+}
+
+class LinkMapModal extends Modal {
+  constructor(app, lens, file, groups) { super(app); this.lens = lens; this.file = file; this.groups = groups; }
+  onOpen() {
+    const { lens, groups, file } = this;
+    this.modalEl.addClass("cm-mmodal");
+    const el = this.contentEl; el.empty();
+    el.createEl("h2", { text: file.basename });
+    const bar = el.createDiv({ cls: "cm-mm-bar" });
+    bar.createSpan({ cls: "cm-sub", text: "Click a page to open it; Ctrl+click opens it in a new tab." });
+    const hasPlain = [...groups.inn, ...groups.out].some((g) => g.plain);
+    const key = "map:plain";
+    let all = lens.plugin.pageLensLists.has(key);
+    const tg = hasPlain ? bar.createEl("button", { cls: "cm-mm-toggle" }) : null;
+    const host = el.createDiv({ cls: "cm-mm-host" });
+    const render = () => {
+      host.empty();
+      if (tg) tg.setText(`Plain links: ${all ? "all" : "bundled"}`);
+      const W = Math.max(640, host.clientWidth - 6);
+      const CW = 150, TW = Math.max(180, Math.min(300, Math.floor((W - CW - 240 - 40) / 2)));
+      const cx0 = Math.round((W - CW) / 2), cx1 = cx0 + CW, chars = Math.floor((TW - 30) / 6.4);
+      const sides = {};
+      for (const d of ["inn", "out"]) {
+        let y = 20; const rows = [];
+        for (const g of groups[d]) {
+          if (g.plain && !all) { rows.push({ g, bundle: true, y, h: 38 }); y += 50; continue; }
+          rows.push({ g, head: true, y }); y += 18;
+          const th = g.plain ? 22 : 30, gp = g.plain ? 4 : 6;
+          for (const it of g.items) { rows.push({ g, it, y, h: th }); y += th + gp; }
+          y += 12;
+        }
+        sides[d] = { rows, h: y };
+      }
+      const H = Math.max(sides.inn.h, sides.out.h, 160) + 10, cy = H / 2;
+      const svg = svgEl(host, "svg", { class: "cm-mm-svg", width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Links of ${file.basename}` });
+      const defs = svgEl(svg, "defs");
+      const og = svgEl(defs, "linearGradient", { id: "cm-mm-og", x1: 0, y1: 0, x2: 1, y2: 1 });
+      svgEl(og, "stop", { offset: "0%", style: "stop-color: #e89a5a" });
+      svgEl(og, "stop", { offset: "100%", style: "stop-color: #86d2c1" });
+      const lineLayer = svgEl(svg, "g");
+      const lines = [];
+      const tiles = [];
+      for (const d of ["inn", "out"]) {
+        const S = sides[d], left = d === "inn", off = (H - 10 - S.h) / 2;
+        const tx = left ? 20 : W - 20 - TW;
+        const items = S.rows.filter((r) => !r.head);
+        items.forEach((r, k) => {
+          r.y += off;
+          const my = r.y + r.h / 2, x0 = left ? tx + TW : tx, x1 = left ? cx0 : cx1, mx = (x0 + x1) / 2;
+          const ay = cy - 30 + (k + 0.5) * (60 / items.length);
+          const w = r.bundle ? Math.min(16, 4 + r.g.items.length * 0.3) : r.g.plain ? 1 : 1.9;
+          const o = r.bundle ? 0.32 : r.g.plain ? 0.28 : 0.85;
+          const p = svgEl(lineLayer, "path", { class: "cm-mm-line", d: `M${x0},${my} C${mx},${my} ${mx},${ay} ${x1},${ay}`, "stroke-width": w, "stroke-opacity": o });
+          p.style.stroke = r.g.color;
+          lines.push({ r, p, w, o });
+        });
+        S.rows.filter((r) => r.head).forEach((r) => {
+          r.y += off;
+          const t = svgEl(svg, "text", { class: "cm-mm-head", x: left ? tx + TW : tx, y: r.y + 12, "text-anchor": left ? "end" : "start" }, `${r.g.label} · ${r.g.items.length}`);
+          t.style.fill = r.g.plain ? "#a99a85" : r.g.color;
+        });
+        items.forEach((r) => {
+          const gEl = svgEl(svg, "g", { class: "cm-mm-tile" + (r.bundle ? " is-bundle" : ""), tabindex: "0", role: "button" });
+          const rect = svgEl(gEl, "rect", { x: tx, y: r.y, width: TW, height: r.h, rx: r.bundle ? 8 : 5 });
+          rect.style.stroke = r.g.color;
+          if (!r.bundle) {
+            const edge = svgEl(gEl, "rect", { x: left ? tx + TW - 4 : tx, y: r.y, width: 4, height: r.h, class: "cm-mm-edge" });
+            edge.style.fill = r.g.color;
+            const st = lens.stateOf(r.it.path);
+            svgEl(gEl, "circle", { cx: left ? tx + 14 : tx + 16, cy: r.y + r.h / 2, r: 3.2, class: `cm-mm-dot${st ? " is-" + st : ""}` });
+            svgEl(gEl, "text", { x: left ? tx + 24 : tx + 26, y: r.y + r.h / 2 + 4, class: r.g.plain ? "is-small" : "" }, clip(r.it.name, chars));
+            svgEl(gEl, "title", {}, `${r.it.name} (${r.it.types.map(linkLabel).join(", ")})`);
+            const open = (e) => { this.close(); lens.go(r.it.path, e.ctrlKey || e.metaKey); };
+            gEl.addEventListener("click", open);
+            gEl.addEventListener("keydown", (e) => { if (e.key === "Enter") open(e); });
+          } else {
+            svgEl(gEl, "text", { x: tx + TW / 2, y: r.y + r.h / 2 - 2, "text-anchor": "middle" }, `${r.g.items.length} plain links`);
+            svgEl(gEl, "text", { x: tx + TW / 2, y: r.y + r.h / 2 + 13, "text-anchor": "middle", class: "is-small" }, "Click to show");
+            const flip = () => { all = true; lens.plugin.pageLensLists.add(key); render(); };
+            gEl.addEventListener("click", flip);
+            gEl.addEventListener("keydown", (e) => { if (e.key === "Enter") flip(); });
+          }
+          const hot = (on) => {
+            svg.classList.toggle("is-hovering", on);
+            lines.forEach((o) => {
+              const me = o.r === r;
+              o.p.setAttribute("stroke-opacity", on ? (me ? 1 : 0.07) : o.o);
+              o.p.setAttribute("stroke-width", on && me ? o.w + 1.2 : o.w);
+            });
+          };
+          gEl.addEventListener("mouseenter", () => hot(true)); gEl.addEventListener("mouseleave", () => hot(false));
+          gEl.addEventListener("focus", () => hot(true)); gEl.addEventListener("blur", () => hot(false));
+          tiles.push(gEl);
+        });
+      }
+      const c = svgEl(svg, "g", { class: "cm-mm-centre" });
+      svgEl(c, "rect", { x: cx0, y: cy - 48, width: CW, height: 96, rx: 11 });
+      const shown = wrapTitle(file.basename, 17, 3);
+      shown.forEach((ln, i) => svgEl(c, "text", { x: cx0 + CW / 2, y: cy - 28 + i * 16, "text-anchor": "middle" }, ln));
+      svgEl(c, "text", { x: cx0 + CW / 2, y: cy + 36, "text-anchor": "middle", class: "is-small" }, `${new Set(this.lens.lastInn.map((e) => e.from)).size} in · ${new Set(this.lens.lastOut.map((e) => e.to)).size} out`);
+      svgEl(c, "title", {}, file.basename);
+    };
+    if (tg) tg.addEventListener("click", () => { all = !all; if (all) lens.plugin.pageLensLists.add(key); else lens.plugin.pageLensLists.delete(key); render(); });
+    window.requestAnimationFrame(render);
+    if (typeof ResizeObserver !== "undefined") {
+      let last = 0;
+      this.ro = new ResizeObserver(() => { const w = host.clientWidth; if (Math.abs(w - last) > 40 && last) { last = w; render(); } else if (!last) last = w; });
+      this.ro.observe(host);
+    }
+  }
+  onClose() { if (this.ro) this.ro.disconnect(); this.contentEl.empty(); }
+}
+
+/**
  * Connections (4.9.0): the page's links drawn inside the page, above its Footnotes heading. Folded, it is
  * one line with the link counts and the page's biggest typed-link groups. Open, it shows the legend, the map and Enlarge,
  * then three folded lists: pages two steps away, the pages this one links to and the pages that link to it. Nicrosil
@@ -2979,7 +3123,7 @@ class PageLens extends MarkdownRenderChild {
     this.path = path;
     this.token = 0;
     this.sig = null;
-    this.cleanups = []; // stops the map's zoom watcher and animation when the section is redrawn or removed
+    this.cleanups = []; // stops anything the section left running when it is redrawn or removed
     this.rerender = debounce(() => this.render(), 600, true);
   }
   onload() {
@@ -3055,7 +3199,7 @@ class PageLens extends MarkdownRenderChild {
 
     const body = root.createDiv({ cls: "cm-plens-body cm-rel" });
     if (!out.length && !inn.length) body.createDiv({ cls: "cm-sub cm-rel-empty", text: "No links to or from this page yet." });
-    else { this.drawMap(body, file, out, inn); }
+    else { this.drawSummary(body, file, out, inn); }
 
     if (inAtlasScope(file.path)) {
       const s = this.section(body, "Two steps away, not linked yet", null);
@@ -3105,96 +3249,59 @@ class PageLens extends MarkdownRenderChild {
     return [...map.values()].sort((a, b) => typed(b) - typed(a) || (this.inDeg.get(b.path) || 0) - (this.inDeg.get(a.path) || 0) || a.name.localeCompare(b.name));
   }
 
-  /**
-   * The map (4.11): the pages linking in on the left and the pages this one links to on the right, grouped by link type. Each
-   * group shows its busiest pages and folds the rest behind "+ N more", and a band as thick as the group runs to the open page.
-   */
-  drawMap(root, file, out, inn) {
-    const wrap = root.createDiv({ cls: "cm-rb" });
-    const svg = svgEl(wrap, "svg", { class: "cm-rb-svg", "aria-hidden": "true" });
-    const bands = svgEl(svg, "g");
-    const cols = wrap.createDiv({ cls: "cm-rb-cols" });
-    const bandData = [];
-    const column = (cls, list, dir, key) => {
-      const col = cols.createDiv({ cls: `cm-rb-col ${cls}` });
-      for (const t of Object.keys(LINK_TYPES)) {
-        const items = this.neighbors(list.filter((e) => e.type === t), key);
-        if (!items.length) continue;
-        const info = LINK_TYPES[t];
-        const grp = col.createDiv({ cls: "cm-rb-group" });
-        grp.style.setProperty("--c", info.color);
-        const h = grp.createDiv({ cls: "cm-rb-head" });
-        const sw = h.createSpan({ cls: "cm-rel-swatch" });
-        sw.style.background = info.color; sw.style.setProperty("--c", info.color);
-        if (info.dash) sw.addClass("is-dashed");
-        h.createSpan({ cls: "cm-rb-label", text: info[dir] });
-        h.createSpan({ cls: "cm-rel-count", text: String(items.length) });
-        const rows = grp.createDiv({ cls: "cm-rb-rows" });
-        const key2 = `bundle:${dir}:${t}`;
-        const lim = items.length <= 5 ? items.length : 4;
-        const rowEls = items.map((it, i) => {
-          const row = rows.createDiv({ cls: "cm-rb-row", attr: { role: "button", tabindex: "0", title: it.name } });
-          const st = this.stateOf(it.path);
-          row.createSpan({ cls: `cm-rel-dot ${st ? "cm-rel-dot-" + st : ""}` }).setAttr("aria-label", STATE_LABELS[st]);
-          row.createSpan({ cls: "cm-rel-name", text: it.name });
-          row.addEventListener("click", (e) => this.go(it.path, e.ctrlKey || e.metaKey));
-          row.addEventListener("keydown", (e) => { if (e.key === "Enter") this.go(it.path, e.ctrlKey || e.metaKey); });
-          return row;
+  /** The summary card in the page: the groups flowing into and out of the page, and a button that opens the full map. */
+  drawSummary(root, file, out, inn) {
+    this.lastOut = out; this.lastInn = inn;
+    const groups = { inn: linkGroups(this, inn, "inn", (e) => e.from), out: linkGroups(this, out, "out", (e) => e.to) };
+    const card = root.createDiv({ cls: "cm-sm" });
+    const open = () => new LinkMapModal(this.app, this, file, groups).open();
+    const btn = card.createEl("button", { cls: "cm-sm-open", attr: { "aria-label": "Open the Connections map" } });
+    setIcon(btn.createSpan({ cls: "cm-sm-icon" }), "maximize-2");
+    btn.appendText("Open map");
+    btn.addEventListener("click", (e) => { e.stopPropagation(); open(); });
+    const svg = svgEl(card, "svg", { class: "cm-sm-svg", role: "img", "aria-label": `Summary of the links of ${file.basename}` });
+    const defs = svgEl(svg, "defs");
+    const og = svgEl(defs, "linearGradient", { id: "cm-sm-og", x1: 0, y1: 0, x2: 1, y2: 1 });
+    svgEl(og, "stop", { offset: "0%", style: "stop-color: #e89a5a" });
+    svgEl(og, "stop", { offset: "100%", style: "stop-color: #86d2c1" });
+    const layer = svgEl(svg, "g");
+    const nIn = new Set(inn.map((e) => e.from)).size, nOut = new Set(out.map((e) => e.to)).size;
+    const draw = () => {
+      const W = Math.max(360, Math.round(svg.getBoundingClientRect().width)), H = 92, cy = 46;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      layer.replaceChildren();
+      const TW = Math.min(190, Math.round(W * 0.3)), cx0 = Math.round((W - TW) / 2), cx1 = cx0 + TW;
+      for (const d of ["inn", "out"]) {
+        const gs = groups[d], left = d === "inn";
+        gs.forEach((g, i) => {
+          const y = 10 + (i + 0.5) * (72 / gs.length), ay = cy - 18 + (i + 0.5) * (36 / gs.length);
+          const x0 = left ? 30 : W - 30, x1 = left ? cx0 : cx1, mx = (x0 + x1) / 2;
+          const p = svgEl(layer, "path", { class: "cm-mm-line", d: `M${x0},${y} C${mx},${y} ${mx},${ay} ${x1},${ay}`, "stroke-width": g.plain ? Math.min(14, 2 + g.items.length * 0.25) : 1.4 + Math.min(5, g.items.length * 0.5), "stroke-opacity": g.plain ? 0.3 : 0.8 });
+          p.style.stroke = g.color;
         });
-        if (items.length > lim) {
-          const more = grp.createEl("button", { cls: "cm-rb-more" });
-          const sync = () => {
-            const open = this.plugin.pageLensLists.has(key2);
-            rowEls.forEach((r, i) => r.toggleClass("is-hidden", !open && i >= lim));
-            rows.toggleClass("is-open", open);
-            more.setText(open ? "Show fewer" : `+ ${items.length - lim} more`);
-          };
-          more.addEventListener("click", (e) => {
-            e.stopPropagation();
-            if (this.plugin.pageLensLists.has(key2)) this.plugin.pageLensLists.delete(key2); else this.plugin.pageLensLists.add(key2);
-            sync(); layout();
-          });
-          sync();
-        }
-        const band = svgEl(bands, "path", { fill: "none", stroke: info.color, "stroke-linecap": "round", class: "cm-rb-band" });
-        band.setAttribute("stroke-width", String(Math.min(14, 2 + items.length * 0.45)));
-        if (info.dash) band.setAttribute("stroke-dasharray", "6 5");
-        grp.addEventListener("mouseenter", () => band.classList.add("is-hl"));
-        grp.addEventListener("mouseleave", () => band.classList.remove("is-hl"));
-        bandData.push({ grp, band, dir });
       }
-      return col;
+      svgEl(layer, "rect", { class: "cm-sm-tile", x: cx0, y: cy - 34, width: TW, height: 68, rx: 10 });
+      const shown = wrapTitle(file.basename, Math.floor((TW - 20) / 7.4), 2);
+      const top = cy - 8 - (shown.length - 1) * 8;
+      shown.forEach((ln, i) => svgEl(layer, "text", { class: "cm-sm-name", x: W / 2, y: top + i * 16, "text-anchor": "middle" }, ln));
+      svgEl(layer, "text", { class: "cm-sm-sub", x: W / 2, y: cy + 24, "text-anchor": "middle" }, `${nIn} in · ${nOut} out`);
+      svgEl(layer, "title", {}, file.basename);
     };
-    column("is-in", inn, "inn", (e) => e.from);
-    const mid = cols.createDiv({ cls: "cm-rb-mid" });
-    column("is-out", out, "out", (e) => e.to);
-    const centre = mid.createDiv({ cls: "cm-rb-centre", attr: { title: file.basename } });
-    centre.createDiv({ cls: "cm-rb-centre-name", text: file.basename });
-    centre.createDiv({ cls: "cm-rb-centre-sub", text: `${new Set(inn.map((e) => e.from)).size} in · ${new Set(out.map((e) => e.to)).size} out` });
-
-    const layout = () => {
-      const w = wrap.getBoundingClientRect();
-      if (!w.width) return;
-      svg.setAttribute("width", String(w.width)); svg.setAttribute("height", String(w.height));
-      svg.setAttribute("viewBox", `0 0 ${w.width} ${w.height}`);
-      const c = centre.getBoundingClientRect();
-      const cy = c.top - w.top + c.height / 2;
-      for (const b of bandData) {
-        const g = b.grp.getBoundingClientRect();
-        const y = g.top - w.top + g.height / 2;
-        const x1 = b.dir === "inn" ? g.right - w.left : g.left - w.left;
-        const x2 = b.dir === "inn" ? c.left - w.left : c.right - w.left;
-        const mx = (x1 + x2) / 2;
-        b.band.setAttribute("d", `M${x1},${y} C${mx},${y} ${mx},${cy} ${x2},${cy}`);
-      }
-    };
+    draw();
+    window.requestAnimationFrame(draw);
     if (typeof ResizeObserver !== "undefined") {
-      const ro = new ResizeObserver(() => layout());
-      ro.observe(wrap);
+      let last = 0;
+      const ro = new ResizeObserver(() => { const w = Math.round(svg.getBoundingClientRect().width); if (w && w !== last) { last = w; draw(); } });
+      ro.observe(svg);
       this.cleanups.push(() => ro.disconnect());
     }
-    layout();
-    requestAnimationFrame(layout);
+    const chips = card.createDiv({ cls: "cm-sm-chips" });
+    for (const d of ["inn", "out"]) for (const g of groups[d]) {
+      if (g.plain) continue;
+      const c = chips.createSpan({ cls: "cm-plens-chip", text: `${g.label} ${g.items.length}` });
+      c.style.setProperty("--c", g.color);
+    }
+    card.addEventListener("click", open);
   }
 
   /** Pages two steps away that this page doesn't link with: each is linked with at least two of its neighbors. */
@@ -3465,6 +3572,8 @@ class WikiMapView extends ItemView {
       const b = seg.createEl("button", { text: label, cls: this.st.color === id ? "is-active" : "" });
       b.addEventListener("click", () => { this.st.color = id; seg.querySelectorAll("button").forEach((x) => x.toggleClass("is-active", x === b)); this.paintDots(); this.drawKey(); });
     });
+    const typing = bar.createEl("button", { cls: "cm-at-edit", text: "Typing pass" }); // 4.12.0
+    typing.addEventListener("click", () => this.plugin.activateTyping());
     const edit = bar.createEl("button", { cls: "cm-at-edit", text: "Edit topics" });
     edit.addEventListener("click", async (e) => {
       let f = this.app.vault.getAbstractFileByPath(TOPICS_PATH);
@@ -6313,6 +6422,1287 @@ class IngestView extends QueryView {
   }
 }
 
+/* ---------- The typing pass tab (4.12.0) ---------- */
+/*
+ * The typing pass (SCHEMA - Writing Pages, The typing pass) goes back over existing pages one atlas topic at a time and gives their
+ * links the right types. Nicrosil asks the health-check script for the candidates (`--untyped --json`), so the tab, the script and
+ * the atlas agree on what is in each topic. I pick a topic and press Run: Claude Code judges one batch read-only (it has no tools that
+ * write) and answers with a decision for each candidate. Nicrosil, not Claude, writes the links: stated ones at once, inferred links and
+ * new connections only when I approve them, at most 3 new connections per page in a batch. A verified page that changes through a stated
+ * link goes back to draft with one `changes_since_verified` line for the batch; a link I approve counts as my verification, so it leaves a
+ * verified page verified. Under the decisions, the before-and-after screen shows each changed page's
+ * typed links. Finish logs the batch (operation `typing`). Desktop only.
+ */
+const TYPING_VIEW_TYPE = "nicrosil-typing";
+const TYPING_SCRIPT = "Tools/health-check/coppermind_check.py";
+const TYPING_BATCH = 35;
+const TYPING_NEW_CAP = 3; // new connections per page per batch (SCHEMA - Writing Pages, The typing pass)
+const TYPING_KINDS = { related: "retype", existing: "check", untyped: "untyped", new: "new" }; // the script's kinds → the jobs Claude sees
+const TYPING_KIND_ORDER = ["related", "existing", "untyped", "new"];
+const TYPING_JOB_LABEL = { related: "`related` to retype", existing: "older typed link to check", untyped: "linked, no typed link", new: "two steps away" };
+const TYPING_DENY = ["Read(./Ingestion/Raw/**)", "Read(./The Tinmind/**)", "Read(./Perspectives/**)", "Read(./.obsidian/**)", "Read(./.git/**)"];
+
+/** A candidate's id, the same every time the script lists it, so a judged candidate isn't sent again. */
+function typingId(c) {
+  return c.kind === "related" || c.kind === "existing" ? `${c.kind}|${c.from}|${c.type}|${c.to}` : `${c.kind}|${c.a}|${c.b}`;
+}
+
+/** The script's JSON rows, per topic: { topics: [{ name, counts: {related, existing, untyped, new}, items }], typed, related }. */
+function typingTopics(rows) {
+  const by = new Map();
+  let typed = 0, related = 0;
+  for (const r of Array.isArray(rows) ? rows : []) {
+    if (!TYPING_KINDS[r.kind]) continue;
+    const c = Object.assign({}, r, { id: typingId(r) });
+    if (!by.has(r.topic)) by.set(r.topic, { name: r.topic, counts: { related: 0, existing: 0, untyped: 0, new: 0 }, items: [] });
+    const t = by.get(r.topic);
+    t.counts[r.kind]++;
+    t.items.push(c);
+    if (r.kind === "related" || r.kind === "existing") typed++;
+    if (r.kind === "related") related++;
+  }
+  return { topics: [...by.values()], typed, related };
+}
+
+/** The next batch in a topic: candidates not judged yet, `related` first, then older links, untyped pairs, and new connections last. */
+function typingBatch(topic, done, size) {
+  const skip = new Set(done || []);
+  const left = topic.items.filter((c) => !skip.has(c.id));
+  left.sort((x, y) => TYPING_KIND_ORDER.indexOf(x.kind) - TYPING_KIND_ORDER.indexOf(y.kind));
+  return left.slice(0, Math.max(1, size || TYPING_BATCH));
+}
+
+/** What Claude is sent for one candidate: short keys, the evidence sentences, nothing it can't check in the pages. */
+function typingCandidateLine(c) {
+  const o = { id: c.id, job: TYPING_KINDS[c.kind] };
+  if (c.from) Object.assign(o, { from: c.from, type: c.type, to: c.to });
+  else Object.assign(o, { pages: [c.a, c.b] });
+  if (c.hint && c.kind !== "related") o.hint = c.hint;
+  if (c.via) o.both_link_to = c.via;
+  if (c.see_only) o.see_also_only = true;
+  if (c.evidence && c.evidence.length) o.evidence = c.evidence.map((e) => (e.sentence ? `${e.page} (line ${e.line}${e.where === "text" ? "" : ", " + e.where}): ${e.sentence}` : `${e.page}: only in ${e.where}`));
+  return JSON.stringify(o);
+}
+
+function buildTypingPrompt({ topic, n, batch }) {
+  return [
+    "This is a typing pass from Nicrosil's Typing pass tab. Harrison picked the topic and pressed Run.",
+    "",
+    "First read `_AGENTS.md`, then the Typed links section of `SCHEMAS/SCHEMA - Writing Pages.md` (Relationship types, Linking rules, The typing pass), and judge by those rules.",
+    "",
+    `Topic: ${topic}. Batch ${n}: ${batch.length} candidates, one JSON object per line below. The pages are in Wiki/; find one by name with Glob (\`Wiki/**/<name>.md\`) and read what you need: the summary callout, the lines the evidence names, and anything else that bears on the relation. Never read Ingestion/Raw, The Tinmind, or Perspectives.`,
+    "",
+    "You only judge. You have no tools that write, and you change no file: Nicrosil writes the links you decide on, and adds the change notes and the log entry.",
+    "",
+    "For each candidate, by its job:",
+    "- `retype`: an existing `related` link. Give the type that fits, trying the table in order; keep `related` only when none fits, and then say which type came closest and why it doesn't fit.",
+    "- `check`: an older typed link. Keep it, or retype it if a 13.0 type fits better (`threatens`, `requires`, `summarizes`); the `hint` says why it was flagged.",
+    "- `untyped`: two pages linked with no typed link. Add one if a type fits; otherwise none. A link that only means see also stays plain (rule 3); `see_also_only` marks pairs linked only by Used in / See / Compare lines.",
+    "- `new`: pages never linked, both linked with the pages in `both_link_to`. Add a link only when both pages say enough to show the relation without outside knowledge; otherwise none. At most 3 new links on any one page.",
+    "",
+    "Every link you add or retype: put it on the page the sentence starts with (rule 1), which may mean moving a retyped link to the other page; mark it `stated` (a page says the relation in so many words) or `inferred` (it follows from what the two pages say, rule 9; never from outside knowledge); and quote, word for word from one of the two pages, the sentence it rests on.",
+    "",
+    "Candidates:",
+    ...batch.map(typingCandidateLine),
+    "",
+    "Reply with a short note in Markdown (a few lines: what you saw, anything Harrison should look at; no `# Title` line), then this block and nothing after it (valid JSON, one decision per candidate, every id copied exactly):",
+    "```nicrosil-typing",
+    '{"decisions": [{"id": "the candidate id", "action": "retype|keep|add|none", "from": "Page the link goes on", "type": "part_of", "to": "Target page", "basis": "stated|inferred", "sentence": "The exact sentence, from one of the two pages", "why": "One line. For related: the closest type and why it does not fit"}], "summary": "One line on the batch"}',
+    "```",
+    "For `keep` and `none`, leave from, type, to, basis and sentence empty and give the reason in `why`.",
+  ].join("\n");
+}
+
+/** The decisions block from Claude's reply: { note, decisions, summary, ok }. */
+function parseTypingReply(text) {
+  const s = String(text || "");
+  const m = /```nicrosil-typing\s*\n([\s\S]*?)\n```/.exec(s);
+  const note = (m ? s.slice(0, m.index) : s).trim();
+  if (!m) return { note, decisions: [], summary: "", ok: false };
+  try {
+    const j = JSON.parse(m[1]);
+    const str = (v) => (v == null ? "" : String(v).trim());
+    const decisions = (Array.isArray(j.decisions) ? j.decisions : []).map((d) => ({
+      id: str(d && d.id), action: str(d && d.action).toLowerCase(), from: bareLink(str(d && d.from)), type: str(d && d.type).toLowerCase(),
+      to: bareLink(str(d && d.to)), basis: str(d && d.basis).toLowerCase() === "stated" ? "stated" : "inferred", sentence: str(d && d.sentence), why: str(d && d.why),
+    })).filter((d) => d.id);
+    return { note, decisions, summary: str(j.summary), ok: true };
+  } catch (e) {
+    return { note, decisions: [], summary: "", ok: false };
+  }
+}
+
+/**
+ * What Nicrosil does with each decision: "write" (now), "propose" (waits for me), "keep" (no change), "none", or "drop" (with the reason:
+ * an unknown id or type, a page outside the pair, or past the cap on new connections). Retyping keeps the old link's place in `old`.
+ */
+function planTyping(batch, decisions, cap = TYPING_NEW_CAP) {
+  const byId = new Map(batch.map((c) => [c.id, c]));
+  const newOn = new Map();
+  const seen = new Set();
+  const out = [];
+  for (const d of decisions) {
+    const c = byId.get(d.id);
+    if (!c) { out.push({ d, c: null, act: "drop", note: "no candidate with this id in the batch" }); continue; }
+    if (seen.has(d.id)) { out.push({ d, c, act: "drop", note: "a second decision for the same candidate" }); continue; }
+    seen.add(d.id);
+    if (d.action === "keep" || d.action === "none") { out.push({ d, c, act: d.action }); continue; }
+    const pair = c.from ? [c.from, c.to] : [c.a, c.b];
+    const lower = pair.map((p) => p.toLowerCase());
+    if (!REL_TYPES[d.type]) { out.push({ d, c, act: "drop", note: `"${d.type}" isn't a typed-link type` }); continue; }
+    if (!lower.includes(d.from.toLowerCase()) || !lower.includes(d.to.toLowerCase()) || d.from.toLowerCase() === d.to.toLowerCase()) { out.push({ d, c, act: "drop", note: "the link must join the candidate's two pages" }); continue; }
+    if (c.from && d.type === c.type && d.from.toLowerCase() === c.from.toLowerCase()) { out.push({ d, c, act: "keep" }); continue; }
+    if (!d.sentence) { out.push({ d, c, act: "drop", note: "no sentence quoted" }); continue; }
+    const isNew = c.kind === "new";
+    if (isNew) {
+      const k = d.from.toLowerCase();
+      const n = (newOn.get(k) || 0) + 1;
+      if (n > cap) { out.push({ d, c, act: "drop", note: `past the cap of ${cap} new connections on ${d.from} in a batch` }); continue; }
+      newOn.set(k, n);
+    }
+    const old = c.from ? { from: c.from, type: c.type, to: c.to } : null;
+    out.push({ d, c, isNew, old, act: !isNew && d.basis === "stated" ? "write" : "propose" });
+  }
+  for (const c of batch) if (!seen.has(c.id)) out.push({ d: { id: c.id, action: "", why: "" }, c, act: "drop", note: "Claude gave no decision for it" });
+  return out;
+}
+
+/** One change in a page's note: "added part_of → X", or "retyped related → part_of → X". */
+function typingSegment(p) {
+  return p.old ? `retyped ${p.old.type} → ${p.d.type} → ${p.d.to}${p.old.from.toLowerCase() !== p.d.from.toLowerCase() ? ` (moved from ${p.old.from})` : ""}` : `added typed link ${p.d.type} → ${p.d.to}`;
+}
+
+/** The note's tag for one batch, so a page gets one line per batch: "(typing pass, IC Structure & Law, batch 2, inferred)". */
+function typingTag(topic, n) { return `(typing pass, ${topic}, batch ${n})`; }
+
+/** Adds a segment to the batch's line in `changes_since_verified`, or starts the line. Returns the new list. */
+function addTypingNote(lines, date, tag, seg) {
+  const list = changeLines(lines);
+  const i = list.findIndex((l) => l.startsWith(date + ":") && l.endsWith(tag));
+  if (i < 0) return [...list, `${date}: ${seg} ${tag}`];
+  const body = list[i].slice(date.length + 1, list[i].length - tag.length).trim();
+  const parts = body ? body.split("; ") : [];
+  if (!parts.includes(seg)) parts.push(seg);
+  list[i] = `${date}: ${parts.join("; ")} ${tag}`;
+  return list;
+}
+
+/** Takes a segment out of the batch's line again (Remove); the line goes when it is empty. */
+function dropTypingNote(lines, tag, seg) {
+  const list = changeLines(lines);
+  return list.map((l) => {
+    if (!l.endsWith(tag)) return l;
+    const m = /^(\d{4}-\d{2}-\d{2}): (.*) \(typing pass, .*\)$/.exec(l);
+    if (!m) return l;
+    const parts = m[2].split("; ").filter((x) => x !== seg);
+    return parts.length ? `${m[1]}: ${parts.join("; ")} ${tag}` : null;
+  }).filter(Boolean);
+}
+
+/** A page's typed links as "type → Target" lines, and its status, from its properties (before or after a change). */
+function typedSnap(fm) {
+  const links = [];
+  for (const k of Object.keys(REL_TYPES)) {
+    const v = fm[k];
+    if (v === undefined || v === null || v === "") continue;
+    [].concat(v).flat(3).forEach((x) => { const n = bareLink(String(x)); if (n) links.push(`${k} → ${n}`); });
+  }
+  return { status: String(fm.status || ""), links };
+}
+
+function typingLogEntry({ date, topic, n, size, written, proposed, pages, reset, model, summary }) {
+  return [`### [${date}] typing | ${oneLine(topic)}, batch ${n}`, "",
+    `- **Think:** Typing pass over ${oneLine(topic)}, batch ${n} (${size} candidates), by SCHEMA - Writing Pages (The typing pass); judged by ${model}.`,
+    `- **Calculate:** Wrote ${written} stated link${written === 1 ? "" : "s"} on ${pages} page${pages === 1 ? "" : "s"} (${reset} verified → draft); proposed ${proposed} inferred or new.${summary ? " " + oneLine(summary) : ""}`,
+    "- **Verify:**", "  - Pending: Harrison's review of the batch"].join("\n");
+}
+
+/** Finish: what I approved, and what I removed or didn't approve, as the Verify lines of a second entry. */
+function typingReviewLogEntry({ date, topic, n, approved, rejected, open }) {
+  const out = [`### [${date}] typing | ${oneLine(topic)}, batch ${n} reviewed`, "", "- **Verify:**"];
+  out.push(`  - Approved: ${approved.length ? approved.map((l) => `[[${l.from}]] → ${l.type} → [[${l.to}]]`).join(", ") : "none of the proposed links"}`);
+  rejected.forEach((l) => out.push(`  - Links rejected: [[${l.from}]] → ${l.type} → [[${l.to}]] — ${oneLine(l.reason)}`));
+  if (open) out.push(`  - Left undecided: ${open} proposed link${open === 1 ? "" : "s"} (not written)`);
+  return out.join("\n");
+}
+
+/** One batch of the typing pass, and the screen that picks a topic. Built on Query mode's runner, with no tools that write. */
+class TypingView extends QueryView {
+  constructor(leaf, plugin) {
+    super(leaf, plugin);
+    this.data = null;       // typingTopics() of the script's last run
+    this.topic = null;      // the chosen topic's name
+    this.batch = null;      // the candidates sent
+    this.plan = null;       // planTyping() of the reply, with each item's state
+    this.before = new Map(); // page path → typedSnap() before this batch first changed it
+    this.after = new Map();  // page path → typedSnap() now
+    this.loading = false;
+    this.finished = false;
+  }
+  getViewType() { return TYPING_VIEW_TYPE; }
+  getDisplayText() { return this.batch ? `Typing · ${this.topic}`.slice(0, 60) : "Typing pass"; }
+  getIcon() { return "link-2"; }
+
+  async onOpen() {
+    await super.onOpen();
+    this.wrap.empty();
+    listenUsage(this, () => redrawUsage(this));
+    this.load();
+  }
+
+  async onClose() { this.stop(); }
+
+  /** Asks the script for the candidates, then draws the topic picker. */
+  async load() {
+    this.loading = true;
+    if (!this.batch) this.drawPicker();
+    const r = await this.plugin.typingCandidates();
+    this.loading = false;
+    if (!r.ok) { this.loadError = r.error; this.data = null; } else { this.loadError = ""; this.data = typingTopics(r.rows); }
+    if (!this.batch) this.drawPicker();
+    return this.data;
+  }
+
+  doneFor(topic) { return ((this.plugin.settings.typingDone || {})[topic]) || []; }
+
+  drawPicker() {
+    const w = this.wrap;
+    w.empty();
+    // the picker wears Triage's look; a batch and its results wear the ingest tab's (Query mode's)
+    this.contentEl.addClass("cm-tri-view");
+    this.contentEl.removeClass("cm-query-view");
+    w.removeClass("cm-query");
+    const st = this.plugin.settings;
+    const top = w.createDiv({ cls: "cm-tri" });
+    const head = top.createDiv({ cls: "cm-tri-head" });
+    const left = head.createDiv();
+    left.createEl("h1", { cls: "cm-tri-title cm-gradient-style", text: "Typing pass" });
+    const watch = left.createDiv({ cls: "cm-tri-watch" });
+    watch.createSpan({ cls: "cm-tri-pulse" });
+    watch.createSpan({ text: "One atlas topic at a time · Claude judges, Nicrosil writes, you review" });
+    if (this.loading && !this.data) { top.createDiv({ cls: "cm-tri-empty", text: "Asking the health-check script for the candidates…" }); return; }
+    if (!this.data) {
+      top.createDiv({ cls: "cm-query-error", text: `Couldn't get the candidates: ${this.loadError || "no reply from the script"}` });
+      const again = top.createEl("button", { cls: "cm-query-cancel", text: "Try again" });
+      again.addEventListener("click", () => this.load());
+      return;
+    }
+    const d = this.data;
+    const stats = head.createDiv({ cls: "cm-tri-stats" });
+    const stat = (n, label, cls) => { const s = stats.createDiv({ cls: "cm-tri-stat" }); s.createDiv({ cls: "cm-tri-num " + (cls || "cm-gradient-style"), text: String(n) }); s.createDiv({ cls: "cm-tri-statlabel", text: label }); };
+    stat(d.typed, "Typed links");
+    stat(d.typed ? `${Math.round((d.related / d.typed) * 100)}%` : "0%", "related", "is-amber");
+    stat(d.topics.reduce((s, t) => s + t.counts.untyped, 0), "Untyped pairs");
+
+    const body = top.createDiv({ cls: "cm-tri-body" });
+    const main = body.createDiv({ cls: "cm-tri-main" });
+    const leftOf = (t) => { const done = new Set(this.doneFor(t.name)); return t.items.filter((c) => !done.has(c.id)).length; };
+    const tests = { all: () => true, left: (t) => leftOf(t) > 0, done: (t) => leftOf(t) === 0 };
+    this.filter = this.filter || "all";
+    const bar = main.createDiv({ cls: "cm-tri-bar" });
+    const tabs = bar.createDiv({ cls: "cm-tri-tabs" });
+    [["all", "All topics"], ["left", "Left to do"], ["done", "All judged"]].forEach(([k, label]) => {
+      const b = tabs.createEl("button", { cls: "cm-tri-tab" + (this.filter === k ? " is-on" : "") });
+      b.setAttr("aria-pressed", this.filter === k ? "true" : "false");
+      b.createSpan({ text: label });
+      b.createSpan({ cls: "cm-tri-tabn", text: String(d.topics.filter(tests[k]).length) });
+      b.addEventListener("click", () => { this.filter = k; this.drawPicker(); });
+    });
+    const acts = bar.createDiv({ cls: "cm-tri-acts" });
+    const refresh = acts.createEl("button", { cls: "cm-tri-link", text: "Ask the script again" });
+    refresh.addEventListener("click", () => this.load());
+    const list = main.createDiv({ cls: "cm-tri-list" });
+    const shown = d.topics.filter(tests[this.filter] || tests.all);
+    if (!shown.length) list.createDiv({ cls: "cm-tri-empty", text: "No topics match this filter." });
+    if (!this.topic && d.topics.length) this.topic = st.typingTopic && d.topics.some((t) => t.name === st.typingTopic) ? st.typingTopic : d.topics[0].name;
+    shown.forEach((t) => {
+      const on = t.name === this.topic;
+      const left = leftOf(t);
+      const row = list.createEl("button", { cls: "cm-tri-row" + (on ? " is-on" : "") });
+      row.setAttr("aria-pressed", on ? "true" : "false");
+      row.createSpan({ cls: "cm-tri-box" });
+      const txt = row.createSpan({ cls: "cm-tri-text" });
+      txt.createSpan({ cls: "cm-tri-name", text: t.name });
+      txt.createSpan({ cls: "cm-tri-meta", text: `${t.counts.related} related · ${t.counts.existing} to check · ${t.counts.untyped} untyped · ${t.counts.new} two steps away` });
+      row.createSpan({ cls: "cm-tri-chip " + (left ? "is-ready" : "is-insources"), text: left ? `${left} left` : "All judged" });
+      row.addEventListener("click", async () => { this.topic = t.name; st.typingTopic = t.name; await this.plugin.persist(); this.drawPicker(); });
+    });
+
+    const side = body.createDiv({ cls: "cm-tri-side" });
+    side.createEl("h2", { cls: "cm-tri-qtitle cm-gradient-style", text: this.topic || "No topic" });
+    const t = d.topics.find((x) => x.name === this.topic);
+    const size = Number(st.typingBatch) || TYPING_BATCH;
+    const next = t ? typingBatch(t, this.doneFor(t.name), size) : [];
+    const doneN = t ? this.doneFor(t.name).length : 0;
+    if (t) {
+      const q = side.createDiv({ cls: "cm-tri-queue" });
+      TYPING_KIND_ORDER.forEach((k, i) => {
+        const r = q.createDiv({ cls: "cm-tri-qrow" });
+        r.createSpan({ cls: "cm-tri-qn", text: String(i + 1) });
+        const tx = r.createSpan({ cls: "cm-tri-qtext" });
+        tx.createSpan({ cls: "cm-tri-qname", text: `${next.filter((c) => c.kind === k).length} in this batch` });
+        tx.createSpan({ cls: "cm-tri-meta", text: `${TYPING_JOB_LABEL[k].replace(/`/g, "")} · ${t.counts[k]} in the topic` });
+      });
+    }
+    side.createDiv({ cls: "cm-tri-hint", text: t ? `${doneN} judged so far. The next batch has ${next.length}: ${TYPING_KIND_ORDER.map((k) => [k, next.filter((c) => c.kind === k).length]).filter(([, n]) => n).map(([k, n]) => `${n} ${TYPING_JOB_LABEL[k]}`).join(", ") || "nothing left"}.` : "Pick a topic on the left." });
+    const model = st.typingModel || "sonnet";
+    const effort = st.typingEffort || "high";
+    const seg = (label, opts, value, key, disabled) => {
+      side.createDiv({ cls: "cm-tri-flabel", text: label });
+      const g = side.createDiv({ cls: "cm-tri-seg" + (disabled ? " is-off" : "") });
+      opts.forEach(([k, name]) => {
+        const b = g.createEl("button", { cls: "cm-tri-segbtn" + (!disabled && value === k ? " is-on" : ""), text: name });
+        if (disabled) b.setAttr("disabled", "true");
+        b.addEventListener("click", async () => { st[key] = k; await this.plugin.persist(); this.drawPicker(); });
+      });
+    };
+    seg("Model", QUERY_MODELS, model, "typingModel", false);
+    seg("Effort", QUERY_EFFORTS, effort, "typingEffort", model === "haiku");
+    side.createEl("label", { cls: "cm-tri-flabel", text: "Batch size", attr: { for: "cm-typ-size" } });
+    const sz = side.createEl("input", { cls: "cm-tri-input", attr: { id: "cm-typ-size", type: "number", min: "5", max: "60" } });
+    sz.value = String(size);
+    sz.addEventListener("change", async () => { const v = Math.max(5, Math.min(60, Math.round(Number(sz.value) || TYPING_BATCH))); st.typingBatch = v; await this.plugin.persist(); this.drawPicker(); });
+    side.createDiv({ cls: "cm-tri-note", text: "Stated links are written at once. Inferred links and new connections wait for your Approve. A verified page that a stated link changes goes back to draft with one note for the batch; a link you approve counts as your verification, so the page stays verified." });
+    const grow = side.createDiv({ cls: "cm-tri-grow" });
+    mountUsageButton(this, grow, { up: true });
+    const go = side.createEl("button", { cls: "cm-tri-go", text: next.length ? `Run a batch of ${next.length}` : "Nothing left in this topic" });
+    if (!next.length) go.setAttr("disabled", "true");
+    go.addEventListener("click", () => this.start(t, next, { model, effort }));
+    const reset = side.createEl("button", { cls: "cm-tri-one", text: "Start this topic over" });
+    if (!doneN) reset.setAttr("disabled", "true");
+    reset.addEventListener("click", async () => { if (!doneN) return; const all = st.typingDone || {}; delete all[t.name]; st.typingDone = all; await this.plugin.persist(); this.drawPicker(); });
+  }
+
+  start(topic, batch, o) {
+    if (Platform.isMobile) { new Notice("The typing pass needs Obsidian on a computer: it runs Claude Code."); return; }
+    const st = this.plugin.settings;
+    st.typingBatchNo = st.typingBatchNo || {};
+    const n = (st.typingBatchNo[topic.name] || 0) + 1;
+    this.topic = topic.name;
+    this.batch = batch;
+    this.batchNo = n;
+    this.countsBefore = { typed: this.data.typed, related: this.data.related, left: topic.items.length };
+    this.plan = null; this.before = new Map(); this.after = new Map(); this.finished = false;
+    this.contentEl.removeClass("cm-tri-view");
+    this.contentEl.addClass("cm-query-view");
+    this.wrap.addClass("cm-query");
+    this.q = { question: `${topic.name} · batch ${n}`, model: o.model, effort: o.effort, depth: "standard" };
+    this.sessionId = newUuid();
+    this.leaf.updateHeader && this.leaf.updateHeader();
+    this.run("Judge this batch.", false);
+  }
+
+  ui() {
+    return { label: "Typing pass", working: "Reading the pages and judging the links…", sub: "Claude only judges. Nicrosil writes the links afterwards, and only the stated ones until you approve the rest.", foot: "The bar is an estimate: pages read against the batch", cancel: "Cancel batch", cap: Math.max(10, this.batch ? this.batch.length * 1.5 : 30) };
+  }
+
+  argsFor({ model, effort, sessionId, resume }) {
+    const a = ["-p", "--output-format", "stream-json", "--verbose", "--model", model];
+    if (effort && model !== "haiku") a.push("--effort", effort);
+    a.push("--tools", "Read,Glob,Grep", "--allowedTools", "Read", "Glob", "Grep", "--permission-mode", "dontAsk", "--max-turns", "150");
+    a.push("--disallowedTools", ...TYPING_DENY);
+    if (resume) a.push("--resume", resume); else if (sessionId) a.push("--session-id", sessionId);
+    return a;
+  }
+
+  promptFor() { return buildTypingPrompt({ topic: this.topic, n: this.batchNo, batch: this.batch }); }
+
+  drawHeader(w, label) {
+    const head = w.createDiv({ cls: "cm-query-head" });
+    head.createDiv({ cls: "cm-query-label", text: label });
+    head.createDiv({ cls: "cm-query-title cm-draft-title-style", text: this.q ? this.q.question : "Typing pass" });
+    const chips = head.createDiv({ cls: "cm-query-chips" });
+    if (this.q) {
+      const name = (list, k) => (list.find((x) => x[0] === k) || [k, k])[1];
+      chips.createSpan({ cls: "cm-query-chip", text: name(QUERY_MODELS, this.q.model) });
+      if (this.q.model !== "haiku") chips.createSpan({ cls: "cm-query-chip", text: `${name(QUERY_EFFORTS, this.q.effort)} effort` });
+      chips.createSpan({ cls: "cm-query-chip is-type", text: `${this.batch.length} candidates` });
+    }
+    mountUsageButton(this, chips, { cls: "cm-ingest-usagewrap" });
+    return head;
+  }
+
+  cancelled() { this.batch = null; this.q = null; this.drawPicker(); new Notice("Batch cancelled. Nothing was written."); }
+
+  failed(msg) {
+    const w = this.wrap;
+    w.empty();
+    this.drawHeader(w, "Something went wrong");
+    w.createDiv({ cls: "cm-query-error", text: msg });
+    w.createDiv({ cls: "cm-query-note", text: "Nothing was written." });
+    const back = w.createEl("button", { cls: "cm-query-cancel", text: "Back to the topics" });
+    back.addEventListener("click", () => { this.batch = null; this.q = null; this.drawPicker(); });
+  }
+
+  async answered(question, text, followUp, ev) {
+    if (ev && ev.usage) this.plugin.noteRun(ev);
+    const r = parseTypingReply(text);
+    this.reply = r;
+    if (!r.ok) {
+      this.turns.push({ question, answer: r.note, meta: {}, followUp });
+      return this.failed("Claude didn't end with a readable nicrosil-typing block, so nothing was written. Its note was: " + (r.note || "(empty)").slice(0, 600));
+    }
+    this.plan = planTyping(this.batch, r.decisions).map((p) => Object.assign(p, { state: p.act }));
+    const st = this.plugin.settings;
+    st.typingDone = st.typingDone || {};
+    st.typingDone[this.topic] = [...new Set([...(st.typingDone[this.topic] || []), ...this.plan.filter((p) => p.c && p.act !== "drop").map((p) => p.c.id)])];
+    st.typingBatchNo[this.topic] = this.batchNo;
+    await this.plugin.persist();
+    for (const p of this.plan.filter((x) => x.act === "write")) await this.apply(p);
+    const pages = new Set(this.plan.filter((p) => p.state === "written").map((p) => p.d.from));
+    const reset = this.plan.filter((p) => p.state === "written" && p.reset).map((p) => p.d.from);
+    try {
+      await this.plugin.appendLog(typingLogEntry({ date: today(), topic: this.topic, n: this.batchNo, size: this.batch.length,
+        written: this.plan.filter((p) => p.state === "written").length, proposed: this.plan.filter((p) => p.act === "propose").length,
+        pages: pages.size, reset: new Set(reset).size, model: this.modelId || this.q.model, summary: r.summary }));
+    } catch (e) { new Notice("The links were written, but Nicrosil couldn't add the log entry: " + e.message, 8000); }
+    const after = await this.load();
+    const t = after && after.topics.find((x) => x.name === this.topic);
+    this.countsAfter = after ? { typed: after.typed, related: after.related, left: t ? t.items.length : 0 } : null;
+    this.drawAnswer();
+  }
+
+  /** Writes one decision (a stated link at once, or a proposal I approved), keeping the page's typed links from before the batch. approved: I clicked Approve, so a verified page stays verified. */
+  async apply(p, approved) {
+    try {
+      const out = await this.plugin.writeTypingLink(p, { date: today(), tag: typingTag(this.topic, this.batchNo), before: this.before, after: this.after }, approved);
+      p.state = out.outcome === "written" ? "written" : "failed";
+      p.reset = out.reset;
+      p.kept = out.kept;
+      p.note = out.note || p.note;
+    } catch (e) {
+      console.error("Nicrosil: couldn't write the typed link", e);
+      p.state = "failed"; p.note = e.message;
+    }
+  }
+
+  async unapply(p, reason) {
+    const out = await this.plugin.undoTypingLink(p, { tag: typingTag(this.topic, this.batchNo), before: this.before, after: this.after });
+    if (out !== "removed") { new Notice(`Couldn't find ${p.d.type} → ${p.d.to} on “${p.d.from}”. Nothing changed.`, 8000); return false; }
+    p.state = "removed"; p.reason = reason;
+    return true;
+  }
+
+  drawFollowUp() { /* a batch has no follow-up turn: run the next batch instead */ }
+
+  drawAnswer() {
+    const w = this.wrap;
+    w.empty();
+    const layout = w.createDiv({ cls: "cm-query-layout" });
+    const main = layout.createDiv({ cls: "cm-query-main" });
+    this.drawHeader(main, this.finished ? "Batch reviewed and logged" : "Batch judged · links written, proposals waiting");
+    if (this.reply && this.reply.note) {
+      const n = main.createDiv({ cls: "cm-query-answer markdown-rendered cm-typ-note" });
+      MarkdownRenderer.render(this.app, this.reply.note, n, "", this);
+    }
+    const groups = [
+      ["Proposed: waiting for you", (p) => p.state === "propose" || p.state === "approved" || p.state === "declined"],
+      ["Written", (p) => p.state === "written" || p.state === "removed" || p.state === "failed"],
+      ["No change", (p) => p.state === "keep" || p.state === "none"],
+      ["Not used", (p) => p.state === "drop"],
+    ];
+    groups.forEach(([title, test], gi) => {
+      const items = this.plan.filter(test);
+      if (!items.length) return;
+      const box = gi >= 2 ? main.createEl("details", { cls: "cm-typ-group" }) : main.createDiv({ cls: "cm-typ-group" });
+      const h = gi >= 2 ? box.createEl("summary") : box.createDiv({ cls: "cm-plan-group cm-gradient-style" });
+      h.setText(`${title} (${items.length})`);
+      items.forEach((p) => this.drawItem(box, p));
+    });
+    this.drawBeforeAfter(main);
+    this.drawSide(layout.createDiv({ cls: "cm-query-side" }));
+  }
+
+  drawItem(box, p) {
+    const go = (n) => createEl("a", { cls: "internal-link", text: n, attr: { "data-href": n, href: n } });
+    const row = box.createDiv({ cls: "cm-ing-typed-row cm-typ-row" + (["removed", "declined"].includes(p.state) ? " is-removed" : "") });
+    const line = row.createDiv({ cls: "cm-ing-typed-line" });
+    if (p.d.type && REL_TYPES[p.d.type] && p.d.from) {
+      line.appendChild(go(p.d.from));
+      line.createSpan({ cls: "cm-ing-typed-type", text: linkLabel(p.d.type) });
+      line.appendChild(go(p.d.to));
+    } else if (p.c) {
+      const pair = p.c.from ? [p.c.from, p.c.to] : [p.c.a, p.c.b];
+      line.appendChild(go(pair[0]));
+      line.createSpan({ cls: "cm-ing-typed-type", text: p.c.from ? linkLabel(p.c.type) : "—" });
+      line.appendChild(go(pair[1]));
+    } else line.createSpan({ text: p.d.id });
+    const tags = row.createDiv({ cls: "cm-ing-typed-tags" });
+    if (p.c) tags.createSpan({ cls: "cm-ing-typed-tag", text: TYPING_JOB_LABEL[p.c.kind] });
+    if (p.old && p.state !== "drop") tags.createSpan({ cls: "cm-ing-typed-tag", text: `was ${p.old.type}` });
+    if (["write", "propose", "written", "approved", "removed", "declined", "failed"].includes(p.state)) tags.createSpan({ cls: "cm-ing-typed-tag" + (p.d.basis === "inferred" ? " is-inferred" : ""), text: p.d.basis });
+    if (p.isNew) tags.createSpan({ cls: "cm-ing-typed-tag is-inferred", text: "new connection" });
+    if (p.reset) tags.createSpan({ cls: "cm-ing-typed-tag is-verified", text: "verified → draft" });
+    if (p.kept && p.state === "written") tags.createSpan({ cls: "cm-ing-typed-tag is-verified", text: "approved · stays verified" });
+    const label = { removed: "removed", declined: "not approved", failed: "couldn't write" }[p.state];
+    if (label) tags.createSpan({ cls: "cm-ing-typed-tag", text: label });
+    if (p.d.sentence) row.createDiv({ cls: "cm-typ-sent", text: `“${p.d.sentence}”` });
+    if (p.d.why) row.createDiv({ cls: "cm-typ-why", text: p.d.why });
+    if (p.note) row.createDiv({ cls: "cm-typ-why is-warn", text: p.note });
+    if (this.finished) return;
+    if (p.state === "written") {
+      const rm = tags.createEl("button", { cls: "cm-mini cm-ing-typed-rm", text: "Remove", attr: { type: "button", title: "Take this link out again and log it as rejected" } });
+      rm.addEventListener("click", () => {
+        new TinPromptModal(this.app, { title: "Remove typed link", label: `${p.d.from} → ${p.d.type} → ${p.d.to}. Why? (one line, for the log)`, ok: "Remove" }, async (reason) => {
+          if (reason === null) return;
+          if (!reason.trim()) { new Notice("Give a one-line reason; the log records why a link was rejected.", 6000); return; }
+          try { if (await this.unapply(p, reason.trim())) this.drawAnswer(); } catch (e) { new Notice(`Couldn't remove the link: ${e.message}`, 10000); }
+        }).open();
+      });
+    } else if (p.state === "propose") {
+      const ok = tags.createEl("button", { cls: "cm-mini cm-typ-ok", text: "Approve", attr: { type: "button" } });
+      ok.addEventListener("click", async () => { await this.apply(p, true); if (p.state === "written") p.approved = true; this.drawAnswer(); });
+      const no = tags.createEl("button", { cls: "cm-mini cm-ing-typed-rm", text: "Reject", attr: { type: "button" } });
+      no.addEventListener("click", () => { p.state = "declined"; this.drawAnswer(); });
+    }
+  }
+
+  /** The batch-review screen: each page this batch changed, with its typed links before and after. */
+  drawBeforeAfter(main) {
+    if (!this.before.size) return;
+    const sec = main.createDiv({ cls: "cm-typ-ba" });
+    sec.createDiv({ cls: "cm-plan-group cm-gradient-style", text: `Before and after, page by page (${this.before.size})` });
+    for (const [path, was] of this.before) {
+      const f = this.app.vault.getAbstractFileByPath(path);
+      if (!(f instanceof TFile)) continue;
+      const now = this.after.get(path) || was;
+      const card = sec.createDiv({ cls: "cm-typ-ba-card" });
+      const top = card.createDiv({ cls: "cm-typ-ba-top" });
+      top.appendChild(createEl("a", { cls: "internal-link", text: f.basename, attr: { "data-href": f.basename, href: f.basename } }));
+      if (was.status === "verified" && now.status !== "verified") top.createSpan({ cls: "cm-ing-typed-tag is-verified", text: "verified → draft" });
+      else if (was.status === "verified" && now.links.join("\n") !== was.links.join("\n")) top.createSpan({ cls: "cm-ing-typed-tag is-verified", text: "approved · stays verified" });
+      const cols = card.createDiv({ cls: "cm-typ-ba-cols" });
+      const col = (title, list, other, cls) => {
+        const c = cols.createDiv({ cls: "cm-typ-ba-col" });
+        c.createDiv({ cls: "cm-query-flabel", text: title });
+        if (!list.length) c.createDiv({ cls: "cm-query-hint", text: "No typed links" });
+        list.forEach((x) => c.createDiv({ cls: "cm-typ-ba-item" + (other.includes(x) ? "" : " " + cls), text: x }));
+      };
+      col("Before", was.links, now.links, "is-gone");
+      col("After", now.links, was.links, "is-added");
+    }
+  }
+
+  drawSide(side) {
+    const n = (s) => this.plan.filter((p) => p.state === s).length;
+    side.createDiv({ cls: "cm-query-keep-title cm-gradient-style", text: this.finished ? "Logged" : n("propose") ? `${n("propose")} waiting for you` : "Ready to finish" });
+    if (this.reply && this.reply.summary) side.createDiv({ cls: "cm-query-sub", text: this.reply.summary });
+    const b = this.countsBefore, a = this.countsAfter;
+    if (b && a) {
+      side.createDiv({ cls: "cm-query-flabel", text: "Health-check counts" });
+      const pct = (x) => (x.typed ? Math.round((x.related / x.typed) * 100) : 0);
+      [["Typed links", b.typed, a.typed], ["related", `${pct(b)}%`, `${pct(a)}%`], [`Candidates in ${this.topic}`, b.left, a.left]].forEach(([k, x, y]) => side.createDiv({ cls: "cm-query-hint", text: `${k}: ${x} → ${y}` }));
+    }
+    side.createDiv({ cls: "cm-query-hint", text: `Written ${n("written")} · removed ${n("removed")} · no change ${n("keep") + n("none")} · not used ${n("drop")}` });
+    if (!this.finished) {
+      const fin = side.createEl("button", { cls: "cm-query-save mod-cta" });
+      setIcon(fin.createSpan(), "check");
+      fin.appendText(n("propose") ? "Finish (leave the rest unwritten)" : "Finish and log the review");
+      fin.addEventListener("click", async () => {
+        const link = (p) => ({ from: p.d.from, type: p.d.type, to: p.d.to });
+        const approved = this.plan.filter((p) => p.approved && p.state === "written").map(link);
+        const rejected = [...this.plan.filter((p) => p.state === "removed").map((p) => Object.assign(link(p), { reason: p.reason })),
+          ...this.plan.filter((p) => p.state === "declined").map((p) => Object.assign(link(p), { reason: "not approved in the typing pass" }))];
+        try {
+          await this.plugin.appendLog(typingReviewLogEntry({ date: today(), topic: this.topic, n: this.batchNo, approved, rejected, open: n("propose") }));
+          this.finished = true;
+          this.drawAnswer();
+        } catch (e) { new Notice("Couldn't add the log entry: " + e.message, 8000); }
+      });
+    }
+    const row = side.createDiv({ cls: "cm-query-row" });
+    const next = row.createEl("button", { text: this.finished ? "Next batch" : "Back to the topics" });
+    next.addEventListener("click", () => { this.batch = null; this.q = null; this.plan = null; this.before = new Map(); this.after = new Map(); this.drawPicker(); });
+    const queue = row.createEl("button", { text: "Review queue" });
+    queue.addEventListener("click", () => this.plugin.activateView());
+    side.createDiv({ cls: "cm-query-hint", text: this.finished ? "The batch is in the log. Pages that went back to draft are in the review queue, each with one note for this batch." : "Finish writes the review to the log: links you approved, removed (with your reason) or didn't approve. Proposals you leave are not written." });
+  }
+}
+
+/* ---------- export (4.13.0): pages to a PDF or one web page ----------
+ * The export never prints a page as it looks on screen. It renders each page with Obsidian's own renderer, then rebuilds it for a reader who
+ * has never seen the vault: a title, a details line, a draft marker, links that go somewhere or are plain text, and one numbered Sources list.
+ * The pieces below are in the order the export uses them: pure helpers, the page transform, the sources list, the document, the dialogs.
+ * Printing and saving are plugin methods in 23e-plugin-export.js.
+ */
+
+const EXPORT_HUBS = new Set(["The Tinmind/Tinmind Dashboard.md", "The Tinmind/Notebook.md", "The Tinmind/All Class Notes.md"]);
+const EXPORT_DIR = "_exports";   // where a web page goes when Obsidian can't show a save dialog
+const EXPORT_DEFAULTS = { format: "pdf", size: "letter", toc: true, sources: true, ratings: true, drafts: true, flags: true, unsure: "mark", group: "none", open: true };
+const EXPORT_GROUPS = { none: "Keep my order", type: "By page type", course: "By course" };
+const EXPORT_MARKER_SOURCES = 9999;
+const EXPORT_IMAGE_MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml", bmp: "image/bmp" };
+// things Obsidian adds to a rendered page that belong on screen only
+const EXPORT_CHROME = [
+  ".cm-resolve-btn", ".cm-plens-root", ".cm-sm", ".frontmatter-container", ".metadata-container", ".inline-title", ".heading-collapse-indicator",
+  ".collapse-indicator", ".copy-code-button", ".edit-block-button", ".markdown-embed-link", ".markdown-embed-title", ".callout-icon", ".callout-fold",
+  ".footnote-backref", ".footref-backref", ".mod-header", ".mod-footer", "button",
+];
+
+/** Whether a path is a page the export can take: a wiki page, perspective, source card or class note (not a hub, a log, a rule file, a Raw source or a hidden file). */
+function exportable(path) {
+  if (!/\.md$/i.test(path) || EXPORT_HUBS.has(path)) return false;
+  if (path.split("/").some((p) => p.startsWith("_") || p.startsWith("."))) return false;
+  return /^(Wiki|Perspectives)\//.test(path) || path.startsWith("Sources/Source Cards/") || path.startsWith(NOTES_DIR);
+}
+
+const exportIsTin = (path) => String(path).startsWith(NOTES_DIR);
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/** "[[Page#Heading|Shown]]" as the reader sees it: "Shown"; a plain string comes back as it is. */
+function plainLink(v) {
+  return String(v == null ? "" : v).replace(/\[\[([^\]|]*)(?:\|([^\]]*))?\]\]/g, (m, a, b) => (b || String(a).replace(/#.*$/, "")).trim()).trim();
+}
+
+/** A property as a list of plain strings (a list, one value, or nothing). */
+function exportList(v) {
+  if (v == null || v === "") return [];
+  return (Array.isArray(v) ? v.flat(Infinity) : [v]).map(plainLink).filter(Boolean); // an unquoted [[Link]] in YAML comes back as a list inside a list
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "2026-11-21" as "Nov 21, 2026"; anything else comes back as written. */
+function exportDate(v) {
+  if (v instanceof Date && !isNaN(v)) v = v.toISOString().slice(0, 10);
+  const s = String(v == null ? "" : v).trim();
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  return m ? `${MONTHS[Number(m[2]) - 1] || m[2]} ${Number(m[3])}, ${m[1]}` : s;
+}
+
+/** A rating as "B-2" from a page's properties ("" when it has none). */
+function exportRating(props) {
+  const r = ratingOf(props || {});
+  return r.rel && r.cred ? `${r.rel}-${r.cred}` : r.rel || r.cred || "";
+}
+
+/**
+ * What the reader sees under a page's title: its type, its status, its courses, its date. Also whether it is a draft, and the sentence for the draft marker.
+ * Reads only the properties every page type shares, so a page type with none of them just gets a shorter line.
+ */
+function exportDetails(props, path, o) {
+  const p = props || {};
+  const opts = o || EXPORT_DEFAULTS;
+  const status = String(p.status || "").toLowerCase();
+  const transcribing = String(p.transcription || "").toLowerCase() === "draft";
+  const verified = status === "verified";
+  const draft = status === "draft" || transcribing;
+  const rawType = String(p.type || "").replace(/[-_]+/g, " ").trim();
+  const type = rawType.toLowerCase() === "source" ? "Source card" : rawType ? rawType.charAt(0).toUpperCase() + rawType.slice(1) : "";
+  const bits = [];
+  if (type) bits.push(type);
+  if (verified) bits.push(p.verified_on ? `Verified ${exportDate(p.verified_on)}` : "Verified");
+  else if (draft) bits.push("Draft");
+  if (opts.ratings && path.startsWith("Sources/Source Cards/") && exportRating(p)) bits.push(`Rated ${exportRating(p)}`);
+  const courses = exportList(p.courses || p.course);
+  if (courses.length) bits.push(`${courses.length > 1 ? "Courses" : "Course"}: ${courses.join(", ")}`);
+  if (exportIsTin(path) && p.date) bits.push(exportDate(p.date));
+  let note = "";
+  if (transcribing) note = "Draft transcription: not yet checked against the handwritten pages.";
+  else if (draft && p.verified_on) note = `Draft: changed since it was verified on ${exportDate(p.verified_on)}.`;
+  else if (draft) note = "Draft: not yet reviewed.";
+  return { line: bits.join(" · "), draft, note };
+}
+
+/** A page's text without its properties and without %% comments %% (Obsidian hides those on screen; code blocks are left alone). */
+function stripForExport(text) {
+  let t = String(text || "").replace(/^﻿/, "").replace(/^---\r?\n[\s\S]*?\r?\n---[ \t]*(\r?\n|$)/, "");
+  const out = [];
+  let fence = null;
+  let chunk = [];
+  const flush = () => { if (chunk.length) out.push(chunk.join("\n").replace(/%%[\s\S]*?%%/g, "")); chunk = []; };
+  for (const line of t.split(/\r?\n/)) {
+    const m = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
+    if (fence) { out.push(line); if (m && m[1][0] === fence[0] && m[1].length >= fence.length) fence = null; continue; }
+    if (m) { flush(); fence = m[1]; out.push(line); continue; }
+    chunk.push(line);
+  }
+  flush();
+  return out.join("\n");
+}
+
+function slugify(s) {
+  return String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "x";
+}
+
+function exportFileName(title, ext) {
+  const base = String(title || "Export").replace(/[\\/:*?"<>|#^\[\]]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 90) || "Export";
+  return `${base}.${ext}`;
+}
+
+/** The group a page goes in: its wiki folder or its course. mode is "type" or "course". */
+function exportGroupName(path, props, mode) {
+  const rel = exportIsTin(path) ? path.slice(NOTES_DIR.length).split("/") : [];
+  const tinCourse = rel.length >= 3 ? rel[rel.length - 2] : "";
+  if (mode === "course") {
+    const c = exportList((props || {}).courses || (props || {}).course)[0];
+    return c || tinCourse || "Other pages";
+  }
+  const m = /^Wiki\/([^/]+)\//.exec(path);
+  if (m) return m[1];
+  if (path.startsWith("Perspectives/")) return "Perspectives";
+  if (path.startsWith("Sources/Source Cards/")) return "Source Cards";
+  return tinCourse || "Class notes";
+}
+
+/** Puts pages in groups: [{ title, items }]. "none" keeps one untitled group in the given order; the others keep the given order inside each group. */
+function groupForExport(items, mode) {
+  if (mode !== "type" && mode !== "course") return [{ title: null, items: items.slice() }];
+  const by = new Map();
+  items.forEach((it) => {
+    const g = exportGroupName(it.path, it.props, mode);
+    if (!by.has(g)) by.set(g, []);
+    by.get(g).push(it);
+  });
+  const titles = [...by.keys()];
+  const rank = (t) => (mode === "type" ? (GROUP_ORDER.indexOf(t) < 0 ? 999 : GROUP_ORDER.indexOf(t)) : t === "Other pages" ? 999 : 0);
+  titles.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  return titles.map((title) => ({ title, items: by.get(title) }));
+}
+
+/* ---------- the page transform ---------- */
+
+/** The numbered Sources list of one export: every distinct footnote across the pages, numbered in the order they are first cited. */
+class ExportCites {
+  constructor() { this.list = []; this.byKey = new Map(); }
+  add({ key, html, target, rating, from }) {
+    let e = this.byKey.get(key);
+    if (!e) {
+      e = { n: this.list.length + 1, html, target: target || "", rating: rating || "", pages: [] };
+      this.list.push(e);
+      this.byKey.set(key, e);
+    }
+    if (from && !e.pages.some((p) => p.id === from.id)) e.pages.push(from);
+    return e.n;
+  }
+}
+
+/** The span that stands in for a link whose target isn't in the export, so the words stay and the dead link goes. */
+function exportPlain(a, target) {
+  const s = a.ownerDocument.createElement("span");
+  s.className = "xref-off";
+  s.innerHTML = a.innerHTML;
+  if (target) s.setAttribute("data-target", target);
+  a.replaceWith(s);
+  return s;
+}
+
+/**
+ * Rebuilds one rendered page for the export. root holds the page as Obsidian rendered it. ctx:
+ *   pageId, title, sourcePath, tin, shift (how many levels headings move down), opts (the export options),
+ *   pageIds (Map: page path -> its id in this export), allIds (Set filled with every heading id made),
+ *   resolve(linktext, fromPath) -> path or null, info(path) -> { rating } or null, cites (ExportCites).
+ * Links to a page in the export become links inside the document; every other internal link becomes plain text; footnotes become numbers in the Sources list.
+ */
+function transformExportPage(root, ctx) {
+  const doc = root.ownerDocument;
+  EXPORT_CHROME.forEach((sel) => root.querySelectorAll(sel).forEach((e) => e.remove()));
+  const dropBlock = (el) => { const p = el.parentElement; (p && p !== root && p.children.length === 1 ? p : el).remove(); };
+
+  if (!ctx.opts.flags) {
+    root.querySelectorAll(".callout[data-callout]").forEach((c) => { if (FLAG_KINDS[String(c.getAttribute("data-callout") || "").toLowerCase()]) dropBlock(c); });
+  }
+  root.querySelectorAll(".callout").forEach((c) => {
+    c.classList.remove("is-collapsible", "is-collapsed");
+    c.removeAttribute("data-callout-fold");
+    c.removeAttribute("data-callout-metadata");
+  });
+
+  // headings: one id each, the level moved down under the page title, the page's own Footnotes heading dropped (the Sources list replaces it)
+  const used = new Map();
+  root.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach((h) => {
+    const text = h.textContent.trim();
+    if (/^footnotes?$/i.test(text)) { dropBlock(h); return; }
+    const orig = Number(h.tagName[1]);
+    const n = doc.createElement("h" + Math.min(6, orig + ctx.shift));
+    n.className = `sec lv${orig}`;
+    n.innerHTML = h.innerHTML;
+    const base = `${ctx.pageId}--${slugify(text)}`;
+    const k = used.get(base) || 0;
+    used.set(base, k + 1);
+    n.id = k ? `${base}-${k + 1}` : base;
+    ctx.allIds.add(n.id);
+    h.replaceWith(n);
+  });
+
+  // links
+  root.querySelectorAll("a").forEach((a) => {
+    if (a.closest("sup.footnote-ref") || a.classList.contains("footnote-link")) return;
+    if (a.classList.contains("tag")) { exportPlain(a, ""); return; }
+    if (a.classList.contains("internal-link")) {
+      const raw = a.getAttribute("data-href") || a.getAttribute("href") || "";
+      const cut = raw.indexOf("#");
+      const pathPart = cut < 0 ? raw : raw.slice(0, cut);
+      const sub = cut < 0 ? "" : raw.slice(cut + 1);
+      const target = pathPart ? ctx.resolve(pathPart, ctx.sourcePath) : ctx.sourcePath;
+      const id = target ? ctx.pageIds.get(target) : null;
+      if (!id) { exportPlain(a, target || ""); return; }
+      ["data-href", "target", "rel", "data-tooltip-position", "aria-label"].forEach((x) => a.removeAttribute(x));
+      a.className = "xref";
+      a.setAttribute("href", "#" + id);
+      a.setAttribute("data-target", target);
+      if (sub && !sub.startsWith("^")) a.setAttribute("data-want", `${id}--${slugify(sub)}`);
+      return;
+    }
+    const href = a.getAttribute("href") || "";
+    if (/^(https?:|mailto:)/i.test(href)) {
+      a.className = "ext";
+      ["target", "rel", "data-tooltip-position", "aria-label"].forEach((x) => a.removeAttribute(x));
+    } else {
+      exportPlain(a, "");
+    }
+  });
+
+  // footnotes -> numbers in the Sources list
+  const notes = new Map();
+  const lis = Array.from(root.querySelectorAll(".footnotes li"));
+  lis.forEach((li) => {
+    const id = li.getAttribute("data-footnote-id") || li.id || "";
+    if (id) notes.set(id, li);
+  });
+  const order = new Map(); // if an id doesn't match, the footnotes list is in the order the numbers first appear
+  root.querySelectorAll("sup.footnote-ref, sup[data-footnote-id]").forEach((sup) => {
+    const a = sup.querySelector("a");
+    const hash = a ? (a.getAttribute("href") || "").replace(/^#/, "") : "";
+    if (hash && !order.has(hash)) order.set(hash, order.size);
+    const li = a ? notes.get(hash) || lis[order.get(hash)] : null;
+    if (!li || ctx.opts.sources === false) { sup.remove(); return; } // with no Sources list the numbers would point nowhere, so they go too
+    const copy = li.cloneNode(true);
+    copy.querySelectorAll(".footnote-backref, .footref-backref, a[href^='#fnref']").forEach((e) => e.remove());
+    const html = copy.children.length === 1 && copy.firstElementChild.tagName === "P" ? copy.firstElementChild.innerHTML : copy.innerHTML;
+    const key = copy.textContent.replace(/\s+/g, " ").trim();
+    const t = copy.querySelector("[data-target]");
+    const target = t ? t.getAttribute("data-target") : "";
+    const info = target && ctx.info ? ctx.info(target) : null;
+    const n = ctx.cites.add({ key, html, target, rating: info && info.rating, from: { id: ctx.pageId, title: ctx.title } });
+    const s = doc.createElement("sup");
+    s.className = "cite";
+    const link = doc.createElement("a");
+    link.setAttribute("href", "#src-" + n);
+    link.textContent = `[${n}]`;
+    s.append(link);
+    sup.replaceWith(s);
+  });
+  root.querySelectorAll("section.footnotes, .footnotes").forEach((e) => e.remove());
+
+  // task boxes, margin notes, unsure words
+  root.querySelectorAll("input[type=checkbox]").forEach((i) => {
+    const s = doc.createElement("span");
+    s.className = "box";
+    const dt = i.getAttribute("data-task");
+    s.textContent = i.checked || i.hasAttribute("checked") || (dt && dt !== " ") ? "☑" : "☐";
+    i.replaceWith(s);
+  });
+  if (ctx.tin) {
+    root.querySelectorAll("p, li").forEach((p) => { // a margin note is a line of its own, in a paragraph or a bullet
+      const t = p.firstChild;
+      if (t && t.nodeType === 3 && /^\s*\(margin\)\s*/i.test(t.nodeValue)) {
+        t.nodeValue = t.nodeValue.replace(/^\s*\(margin\)\s*/i, "");
+        p.classList.add("margin-note");
+      }
+    });
+    markUnsure(root, ctx.opts.unsure);
+  }
+  root.querySelectorAll("[contenteditable], [tabindex], [draggable]").forEach((e) => { e.removeAttribute("contenteditable"); e.removeAttribute("tabindex"); e.removeAttribute("draggable"); });
+}
+
+/** The transcription's [?word?] (a guess) and [??] (unreadable) in a rendered page: marked, or with the brackets taken off. */
+function markUnsure(root, mode) {
+  const doc = root.ownerDocument;
+  const re = /\[\?\?\]|\[\?([^\]?\n]+)\?\]/g;
+  const walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
+  const hits = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (n.parentElement && n.parentElement.closest("pre, code, svg, script, style")) continue;
+    if (/\[\?/.test(n.nodeValue)) hits.push(n);
+  }
+  hits.forEach((node) => {
+    const text = node.nodeValue;
+    const frag = doc.createDocumentFragment();
+    let last = 0;
+    re.lastIndex = 0;
+    for (let m = re.exec(text); m; m = re.exec(text)) {
+      frag.append(text.slice(last, m.index));
+      const s = doc.createElement("span");
+      if (m[1] == null) { s.className = "unreadable"; s.textContent = "[unreadable]"; }
+      else if (mode === "plain") { s.textContent = m[1]; }
+      else { s.className = "unsure"; s.textContent = m[1]; s.setAttribute("title", "A guess at handwriting that was hard to read"); }
+      frag.append(s);
+      last = m.index + m[0].length;
+    }
+    frag.append(text.slice(last));
+    node.replaceWith(frag);
+  });
+}
+
+/** Last step for a page, once every page's headings are known: a link to a heading goes to that heading when it exists, otherwise to the top of the page. */
+function finishExportLinks(root, allIds) {
+  root.querySelectorAll("a[data-want]").forEach((a) => {
+    const want = a.getAttribute("data-want");
+    if (allIds.has(want)) a.setAttribute("href", "#" + want);
+    a.removeAttribute("data-want");
+  });
+}
+
+/** Turns each picture into a data address, so the saved file carries its pictures with it. getData(linktext, fromPath) -> data address or null; fetchData(src) -> data address or null. */
+async function inlineExportImages(root, fromPath, getData, fetchData) {
+  for (const img of Array.from(root.querySelectorAll("img"))) {
+    const src = img.getAttribute("src") || "";
+    if (!src || src.startsWith("data:")) continue;
+    const emb = img.closest(".internal-embed");
+    let uri = null;
+    try { if (emb && emb.getAttribute("src")) uri = await getData(emb.getAttribute("src"), fromPath); } catch (e) { /* try the next way */ }
+    if (!uri) { try { uri = await fetchData(src); } catch (e) { uri = null; } }
+    if (uri) { img.setAttribute("src", uri); img.removeAttribute("srcset"); }
+    img.removeAttribute("loading");
+  }
+}
+
+/* ---------- the document ---------- */
+
+function exportSourcesHtml(cites, o, report) {
+  if (!cites.list.length) return "";
+  const rated = o.ratings && cites.list.some((e) => e.rating);
+  const items = cites.list.map((e) => {
+    const rating = o.ratings && e.rating ? ` <span class="rating">Rated ${escapeHtml(e.rating)}</span>` : "";
+    const cited = report && e.pages.length ? ` <span class="cited">Cited in ${e.pages.map((p) => `<a class="xref" href="#${escapeHtml(p.id)}">${escapeHtml(p.title)}</a>`).join(", ")}</span>` : "";
+    return `<li id="src-${e.n}"><span class="src-text">${e.html}</span>${rating}${cited}</li>`;
+  }).join("\n");
+  const lvl = report ? 1 : 2;
+  const legend = rated ? `<p class="legend">Ratings use the Admiralty Code: the source's reliability from A (completely reliable) to F (cannot be judged), then the information's credibility from 1 (confirmed by other sources) to 6 (cannot be judged).</p>` : "";
+  return `<section class="sources" id="sources"><h${lvl} class="sec sources-title">Sources<span class="pgmark">${exportMarker(EXPORT_MARKER_SOURCES)}</span></h${lvl}><div class="rule"></div>${legend}<ol class="src">\n${items}\n</ol></section>`;
+}
+
+const exportMarker = (i) => `CMXP${i}CMXE`;
+
+function exportTocHtml(m) {
+  const num = (id) => (m.tocPages && m.tocPages[id] ? `<span class="pn">${m.tocPages[id]}</span>` : "");
+  const rows = [];
+  m.groups.forEach((g) => {
+    if (g.title) rows.push(`<li class="toc-group">${escapeHtml(g.title)}</li>`);
+    g.pages.forEach((p) => rows.push(`<li><a href="#${escapeHtml(p.id)}"><span class="t">${escapeHtml(p.title)}</span><span class="lead"></span>${num(p.id)}</a></li>`));
+  });
+  if (m.sourcesHtml) rows.push(`<li class="toc-group toc-end"><a href="#sources"><span class="t">Sources</span><span class="lead"></span>${num("sources")}</a></li>`);
+  return `<nav class="toc"><h2 class="toc-h">Contents</h2><ol>${rows.join("")}</ol></nav>`;
+}
+
+function exportPagesHtml(m) {
+  const grouped = m.groups.some((g) => g.title);
+  const tl = grouped ? 2 : 1;
+  let idx = 0;
+  const out = [];
+  m.groups.forEach((g) => {
+    g.pages.forEach((p, i) => {
+      idx++;
+      const opener = g.title && i === 0 ? `<div class="group-open"><h1 class="sec group-title">${escapeHtml(g.title)}</h1><div class="rule wide"></div></div>` : "";
+      const draft = m.o.drafts && p.details.draft ? `<p class="draft">${escapeHtml(p.details.note)}</p>` : "";
+      const line = p.details.line ? `<p class="details">${escapeHtml(p.details.line)}</p>` : "";
+      // an invisible marker inside the title: the first print is read back to find which PDF page each title landed on (a marker alone in a box lands on the page before)
+      const mark = m.report && m.o.toc && m.forPdf ? `<span class="pgmark">${exportMarker(idx)}</span>` : "";
+      out.push(`<article class="page${m.report ? "" : " solo"}" id="${escapeHtml(p.id)}">${opener}<header class="page-head"><h${tl} class="sec page-title">${escapeHtml(p.title)}${mark}</h${tl}><div class="rule"></div>${line}${draft}</header><div class="body">${p.html}</div></article>`);
+    });
+  });
+  return out.join("\n");
+}
+
+/** The print styles. kind picks the palette (copper and patina, or the Tinmind's grey and lilac); forPdf leaves the page margins to the printer. */
+function exportCss(kind, forPdf, size) {
+  const tin = kind === "tin";
+  const pal = tin
+    ? { ink: "#24222e", muted: "#6a6878", accent: "#6a52b8", deep: "#4a3a93", second: "#7d7d90", tintA: "106, 82, 184", tintB: "125, 125, 144", rule: "linear-gradient(90deg,#6a52b8,#9a8fd0 55%,rgba(125,125,144,0))" }
+    : { ink: "#2b231c", muted: "#6b5d4f", accent: "#9a5a24", deep: "#7f4818", second: "#2f7d70", tintA: "154, 90, 36", tintB: "47, 125, 112", rule: "linear-gradient(90deg,#b87333,#d99a62 45%,#2f7d70 80%,rgba(47,125,112,0))" };
+  const page = forPdf ? "" : `@page { size: ${size === "a4" ? "A4" : "Letter"}; margin: 0.8in 0.9in; }\nbody { max-width: 46rem; margin: 2rem auto; padding: 0 1.2rem; }\n@media print { body { max-width: none; margin: 0; padding: 0; } }\n@media screen { .page, .sources { margin-top: 3.2rem; padding-top: 1.6rem; border-top: 1px solid rgba(${pal.tintA}, 0.3); } .page.solo { margin-top: 0; padding-top: 0; border-top: 0; } }`;
+  return `
+@import url('https://fonts.googleapis.com/css2?family=Almendra+SC&display=swap');
+:root { --ink: ${pal.ink}; --muted: ${pal.muted}; --accent: ${pal.accent}; --deep: ${pal.deep}; --second: ${pal.second}; --tint-a: ${pal.tintA}; --tint-b: ${pal.tintB}; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; color: var(--ink); background: #fff; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; line-height: 1.55; overflow-wrap: break-word; }
+${page}
+h1, h2, h3, h4, h5, h6 { font-family: 'Almendra SC', Georgia, "Times New Roman", serif; font-weight: 400; color: var(--deep); letter-spacing: 0.02em; line-height: 1.2; break-after: avoid; }
+.rule { height: 2px; margin: 0.35em 0 0.7em; background: ${pal.rule}; }
+.rule.wide { margin-top: 0.2em; }
+a { color: var(--accent); text-decoration: none; }
+a.ext { text-decoration: underline; text-underline-offset: 2px; }
+a.xref { border-bottom: 1px dotted var(--accent); }
+.xref-off { color: inherit; }
+sup.cite { font-size: 0.72em; line-height: 0; vertical-align: super; font-variant-numeric: tabular-nums; }
+sup.cite a { color: var(--accent); }
+
+/* the title block and the contents */
+.doc-title { padding: 0.6in 0 0.3in; }
+.doc-title .eyebrow { font-size: 8.5pt; letter-spacing: 0.22em; text-transform: uppercase; color: var(--second); font-weight: 600; }
+.doc-title h1 { font-size: 32pt; margin: 0.15em 0 0.1em; }
+.doc-title .sub { font-size: 13pt; color: var(--muted); margin: 0 0 0.4em; }
+.doc-title .meta { font-size: 9pt; color: var(--muted); margin: 0.2em 0 0; letter-spacing: 0.03em; }
+.toc { margin: 0.2in 0 0; }
+.toc-h { font-size: 15pt; margin: 0 0 0.4em; color: var(--accent); }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc li a { display: flex; align-items: baseline; gap: 0.3em; color: var(--ink); padding: 0.14em 0; border: 0; }
+.toc li .t { flex: none; max-width: 86%; }
+.toc li .lead { flex: 1; border-bottom: 1px dotted #b5aa9b; transform: translateY(-0.25em); min-width: 1.5em; }
+.toc li .pn { flex: none; font-variant-numeric: tabular-nums; color: var(--muted); min-width: 1.6em; text-align: right; }
+.toc-group { font-family: 'Almendra SC', Georgia, serif; font-size: 11.5pt; color: var(--deep); letter-spacing: 0.03em; margin-top: 0.8em !important; padding-bottom: 0.1em; border-bottom: 1px solid rgba(var(--tint-a), 0.35); break-after: avoid; }
+.toc-group.toc-end { border-bottom: 0; }
+.toc-group.toc-end a { font-family: inherit; }
+.toc li:not(.toc-group) { padding-left: 0.8em; }
+
+/* a page */
+.page { break-before: page; }
+.page.solo { break-before: auto; }
+.group-open { margin: 0 0 1.1em; }
+.group-title { font-size: 26pt; color: var(--accent); margin: 0; }
+.page-title { font-size: 24pt; color: var(--deep); margin: 0; }
+.page-head { margin-bottom: 0.9em; }
+.details { margin: 0; font-size: 8.8pt; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.draft { margin: 0.7em 0 0; padding: 0.45em 0.8em; font-size: 9pt; color: #8a3a28; border: 1px dashed #c8604a; background: rgba(200, 96, 74, 0.07); border-radius: 3px; }
+.body > :first-child { margin-top: 0; }
+.body h2.sec, .body h3.sec, .body h4.sec, .body h5.sec, .body h6.sec { margin: 1.3em 0 0.35em; }
+.sec.lv1 { font-size: 17pt; color: var(--deep); }
+.sec.lv2 { font-size: 14.5pt; color: var(--deep); border-bottom: 1px solid rgba(var(--tint-a), 0.3); padding-bottom: 0.1em; }
+.sec.lv3 { font-size: 12.5pt; color: var(--accent); }
+.sec.lv4 { font-size: 11pt; color: var(--accent); }
+.sec.lv5, .sec.lv6 { font-size: 10pt; color: var(--muted); letter-spacing: 0.06em; }
+p { margin: 0.55em 0; orphans: 3; widows: 3; }
+ul, ol { margin: 0.5em 0; padding-left: 1.5em; }
+li { margin: 0.18em 0; }
+li > p { margin: 0.2em 0; }
+hr { border: 0; border-top: 1px solid rgba(var(--tint-a), 0.3); margin: 1.2em 0; }
+blockquote { margin: 0.8em 0; padding: 0.1em 0.9em; border-left: 3px solid rgba(var(--tint-b), 0.55); color: var(--muted); font-style: italic; }
+mark { background: rgba(224, 168, 70, 0.4); color: inherit; padding: 0 0.1em; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 0.9em; background: rgba(var(--tint-a), 0.08); padding: 0.05em 0.3em; border-radius: 3px; }
+pre { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; background: rgba(var(--tint-a), 0.06); border: 1px solid rgba(var(--tint-a), 0.2); border-radius: 4px; padding: 0.6em 0.8em; white-space: pre-wrap; break-inside: avoid; }
+pre code { background: none; padding: 0; }
+img, svg { max-width: 100%; height: auto; }
+img, svg, figure { break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 0.8em 0; font-size: 9.6pt; }
+th, td { border: 1px solid rgba(var(--tint-a), 0.3); padding: 0.3em 0.55em; text-align: left; vertical-align: top; }
+th { background: rgba(var(--tint-a), 0.1); font-weight: 600; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+.box { font-size: 1.05em; margin-right: 0.3em; }
+ul.contains-task-list, ul.task-list { list-style: none; padding-left: 0.4em; }
+
+/* callouts */
+.callout { --c: 150, 125, 100; margin: 0.9em 0; padding: 0.55em 0.9em; border-left: 3px solid rgb(var(--c)); background: rgba(var(--c), 0.09); border-radius: 0 4px 4px 0; break-inside: avoid; }
+.callout-title { font-weight: 600; font-size: 8.8pt; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(var(--c)); filter: brightness(0.78); margin-bottom: 0.2em; }
+.callout-content > :first-child { margin-top: 0; }
+.callout-content > :last-child { margin-bottom: 0; }
+.callout[data-callout="summary"], .callout[data-callout="abstract"], .callout[data-callout="tldr"] { --c: 154, 90, 36; background: rgba(154, 90, 36, 0.08); font-size: 11pt; }
+.callout[data-callout="note"], .callout[data-callout="info"] { --c: 70, 120, 170; }
+.callout[data-callout="tip"], .callout[data-callout="hint"], .callout[data-callout="important"], .callout[data-callout="example"] { --c: 47, 125, 112; }
+.callout[data-callout="success"], .callout[data-callout="check"], .callout[data-callout="done"] { --c: 70, 140, 80; }
+.callout[data-callout="question"], .callout[data-callout="help"], .callout[data-callout="faq"], .callout[data-callout="todo"], .callout[data-callout="caution"] { --c: 200, 140, 40; }
+.callout[data-callout="warning"], .callout[data-callout="attention"], .callout[data-callout="danger"], .callout[data-callout="failure"], .callout[data-callout="fail"], .callout[data-callout="missing"], .callout[data-callout="bug"], .callout[data-callout="error"] { --c: 200, 96, 74; }
+.callout[data-callout="quote"], .callout[data-callout="cite"] { --c: 120, 120, 130; }
+.callout[data-callout="drawing"], .callout[data-callout="recreate"] { --c: 106, 82, 184; }
+
+/* the Tinmind's handwriting marks */
+.margin-note { margin-left: 1.1em; padding: 0.05em 0 0.05em 0.8em; border-left: 2px solid rgba(var(--tint-a), 0.45); font-size: 9.6pt; color: var(--muted); font-style: italic; }
+.margin-note::before { content: "Margin"; display: block; font-style: normal; font-size: 7.5pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+li.margin-note { margin-left: 0; padding-left: 0.4em; border-left: 0; }
+li.margin-note::before { display: inline; margin-right: 0.5em; }
+.unsure { border-bottom: 1px dotted var(--accent); background: rgba(var(--tint-a), 0.07); }
+.unreadable { color: var(--muted); font-style: italic; }
+
+/* the sources list */
+.sources { break-before: page; }
+.solo-doc .sources { break-before: auto; margin-top: 2em; }
+.sources-title { font-size: 18pt; color: var(--accent); margin: 0; }
+.sources .legend { font-size: 8.6pt; color: var(--muted); margin: 0 0 0.6em; }
+ol.src { padding-left: 1.7em; margin: 0.4em 0; }
+ol.src li { margin: 0.3em 0; padding-left: 0.2em; break-inside: avoid; }
+ol.src .rating { display: inline-block; margin-left: 0.4em; padding: 0 0.45em; font-size: 8pt; letter-spacing: 0.05em; color: var(--deep); border: 1px solid rgba(var(--tint-a), 0.45); border-radius: 8px; white-space: nowrap; }
+ol.src .cited { display: block; font-size: 8.6pt; color: var(--muted); }
+.pgmark { font: 1px/0 Arial, sans-serif; letter-spacing: 0; color: #fff; user-select: none; }
+`;
+}
+
+/** The text above and below each page of a PDF; Chrome fills in the page numbers. */
+function exportHeaderFooter(m) {
+  const kindName = m.kind === "tin" ? "The Tinmind" : "The Coppermind";
+  const base = `font-family:'Segoe UI',Arial,sans-serif;font-size:7.5pt;color:#8a7d6f;width:100%;box-sizing:border-box;padding:0 0.9in;display:flex;justify-content:space-between;-webkit-print-color-adjust:exact;`;
+  return {
+    header: `<div style="${base}"><span>${kindName}</span><span>${escapeHtml(m.title)}</span></div>`,
+    footer: `<div style="${base}"><span>Exported ${escapeHtml(m.date)}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`,
+  };
+}
+
+/**
+ * The whole document as one web page. m: { kind, title, subtitle, report, groups: [{ title, pages: [{ id, title, html, details }] }], cites, o, size, date, forPdf, tocPages }.
+ * A single page has no title block or contents: its title is the first thing on it.
+ */
+function exportDocument(m) {
+  const kindName = m.kind === "tin" ? "The Tinmind" : "The Coppermind";
+  const count = m.groups.reduce((n, g) => n + g.pages.length, 0);
+  m.sourcesHtml = m.o.sources ? exportSourcesHtml(m.cites, m.o, m.report) : "";
+  let head = "";
+  if (m.report) {
+    head = `<header class="doc-title"><div class="eyebrow">${kindName}</div><h1 class="sec doc-h">${escapeHtml(m.title)}</h1>${m.subtitle ? `<p class="sub">${escapeHtml(m.subtitle)}</p>` : ""}<div class="rule wide"></div><p class="meta">${count} pages · ${escapeHtml(m.date)}</p></header>`;
+    if (m.o.toc) head += exportTocHtml(m);
+  }
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(m.title)}</title>
+<style>${exportCss(m.kind, m.forPdf, m.size)}</style></head>
+<body class="${m.report ? "report" : "solo-doc"}">
+${head}
+${exportPagesHtml(m)}
+${m.sourcesHtml}
+</body></html>`;
+}
+
+/* ---------- the dialogs ---------- */
+
+class ExportPagePicker extends FuzzySuggestModal {
+  constructor(app, files, onChoose) { super(app); this.files = files; this.onChoose = onChoose; this.setPlaceholder("Add a page to the export"); }
+  getItems() { return this.files; }
+  getItemText(f) { return f.path.replace(/\.md$/i, ""); }
+  onChooseItem(f) { this.onChoose(f); }
+}
+
+class ExportFolderPicker extends FuzzySuggestModal {
+  constructor(app, folders, onChoose) { super(app); this.folders = folders; this.onChoose = onChoose; this.setPlaceholder("Add every page in a folder"); }
+  getItems() { return this.folders; }
+  getItemText(f) { return f.path; }
+  onChooseItem(f) { this.onChoose(f); }
+}
+
+/** The Export dialog: the pages in the order they will print, how to group them, what to include, and the format. One page makes a single page; more make a report. */
+class ExportModal extends Modal {
+  constructor(app, plugin, files, opts) {
+    super(app);
+    this.plugin = plugin;
+    this.items = files.slice();
+    this.from = (opts && opts.from) || null;
+    this.title0 = (opts && opts.title) || "";
+    this.reportTitle = this.title0;
+    this.subtitle = "";
+    this.o = Object.assign({}, EXPORT_DEFAULTS, plugin.settings.exportOpts || {});
+  }
+
+  onOpen() {
+    this.modalEl.addClass("cm-export-modal");
+    confirmOnCtrlEnter(this, { disabled: false, click: () => this.go() });
+    this.draw();
+  }
+
+  defaultTitle() {
+    if (this.title0) return this.title0;
+    return this.items.length && this.items.every((f) => exportIsTin(f.path)) ? "Tinmind notes" : "Coppermind report";
+  }
+
+  draw() {
+    const el = this.contentEl;
+    el.empty();
+    const n = this.items.length;
+    const report = n > 1;
+    el.createEl("h2", { text: report ? "Export as a report" : "Export this page" });
+    el.createDiv({ cls: "cm-sub", text: report ? "The pages print in the order listed, with a contents list and one combined Sources list." : "Add more pages to make a report with a contents list and one combined Sources list." });
+
+    if (report) {
+      new Setting(el).setName("Title").addText((t) => { t.setPlaceholder(this.defaultTitle()).setValue(this.reportTitle).onChange((v) => { this.reportTitle = v; }); });
+      new Setting(el).setName("Subtitle").setDesc("Optional.").addText((t) => { t.setValue(this.subtitle).onChange((v) => { this.subtitle = v; }); });
+    }
+
+    const list = el.createDiv({ cls: "cm-ex-list" });
+    if (!n) list.createDiv({ cls: "cm-sub", text: "No pages yet. Add one below." });
+    this.items.forEach((f, i) => {
+      const row = list.createDiv({ cls: "cm-ex-row" });
+      row.createSpan({ cls: "cm-ex-num", text: String(i + 1) });
+      const name = row.createDiv({ cls: "cm-ex-name" });
+      name.createSpan({ text: f.basename });
+      name.createSpan({ cls: "cm-ex-path", text: f.parent && f.parent.path ? f.parent.path : "" });
+      const btn = (icon, label, fn, off) => {
+        const b = row.createEl("button", { cls: "clickable-icon cm-ex-btn", attr: { "aria-label": label } });
+        setIcon(b, icon);
+        if (off) b.disabled = true; else b.addEventListener("click", fn);
+      };
+      btn("arrow-up", "Move up", () => { this.items.splice(i - 1, 0, this.items.splice(i, 1)[0]); this.draw(); }, i === 0);
+      btn("arrow-down", "Move down", () => { this.items.splice(i + 1, 0, this.items.splice(i, 1)[0]); this.draw(); }, i === n - 1);
+      btn("x", "Take out", () => { this.items.splice(i, 1); this.draw(); });
+    });
+
+    const add = el.createDiv({ cls: "cm-ex-add" });
+    const addBtn = (text, fn) => { const b = add.createEl("button", { text }); b.addEventListener("click", fn); return b; };
+    addBtn("Add a page…", () => this.pickPage());
+    addBtn("Add a folder…", () => this.pickFolder());
+    if (this.from) {
+      const linked = this.linkedFrom();
+      if (linked.length) addBtn(`Add the ${linked.length} page${linked.length === 1 ? "" : "s"} it links to`, () => { linked.forEach((f) => this.addFile(f)); this.draw(); });
+    }
+
+    const opt = el.createDiv({ cls: "cm-ex-opts" });
+    const toggle = (key, name, desc, off) => new Setting(opt).setName(name).setDesc(desc || "").addToggle((t) => { t.setValue(!!this.o[key]).setDisabled(!!off).onChange((v) => { this.o[key] = v; }); });
+    if (report) {
+      new Setting(opt).setName("Group the pages").addDropdown((d) => { Object.entries(EXPORT_GROUPS).forEach(([k, v]) => d.addOption(k, v)); d.setValue(this.o.group).onChange((v) => { this.o.group = v; }); });
+      toggle("toc", "Contents list", "Page titles with their page numbers, grouped as above.");
+    }
+    toggle("sources", "Sources list", report ? "One list for every page, numbered in the order the sources are first cited." : "The page's footnotes, numbered, at the end.");
+    toggle("ratings", "Show source ratings", "Reliability and credibility (such as B-2) beside each source card's citation.");
+    toggle("drafts", "Mark drafts", "A visible note on any page that isn't verified.");
+    toggle("flags", "Keep review flags", "Accuracy checks, gaps, questions and unsourced-background warnings.");
+    if (this.items.some((f) => exportIsTin(f.path))) {
+      new Setting(opt).setName("Unsure handwriting").setDesc("Words marked [?like this?] in a transcription.").addDropdown((d) => { d.addOption("mark", "Mark them"); d.addOption("plain", "Show as plain words"); d.setValue(this.o.unsure).onChange((v) => { this.o.unsure = v; }); });
+    }
+    new Setting(opt).setName("Format").addDropdown((d) => { d.addOption("pdf", "PDF"); d.addOption("html", "Web page (one file)"); d.setValue(this.o.format).onChange((v) => { this.o.format = v; }); })
+      .addDropdown((d) => { d.addOption("letter", "Letter"); d.addOption("a4", "A4"); d.setValue(this.o.size).onChange((v) => { this.o.size = v; }); });
+    toggle("open", "Open it when it's done");
+
+    const foot = el.createDiv({ cls: "cm-ex-foot" });
+    const cancel = foot.createEl("button", { text: "Cancel" });
+    cancel.addEventListener("click", () => this.close());
+    const go = foot.createEl("button", { cls: "mod-cta", text: "Export…" });
+    go.disabled = !n;
+    go.addEventListener("click", () => this.go());
+  }
+
+  linkedFrom() {
+    const links = (this.app.metadataCache.resolvedLinks[this.from.path]) || {};
+    const have = new Set(this.items.map((f) => f.path));
+    return Object.keys(links).filter((p) => exportable(p) && !have.has(p)).map((p) => this.app.vault.getAbstractFileByPath(p)).filter((f) => f instanceof TFile).sort((a, b) => (a.path < b.path ? -1 : 1));
+  }
+
+  addFile(f) { if (f && !this.items.some((x) => x.path === f.path)) this.items.push(f); }
+
+  pickPage() {
+    const have = new Set(this.items.map((f) => f.path));
+    const files = this.app.vault.getMarkdownFiles().filter((f) => exportable(f.path) && !have.has(f.path)).sort((a, b) => (a.path < b.path ? -1 : 1));
+    new ExportPagePicker(this.app, files, (f) => { this.addFile(f); this.draw(); }).open();
+  }
+
+  pickFolder() {
+    const files = this.app.vault.getMarkdownFiles().filter((f) => exportable(f.path));
+    const folders = new Map();
+    files.forEach((f) => { let p = f.parent; while (p && p.path && p.path !== "/") { folders.set(p.path, p); p = p.parent; } });
+    const list = [...folders.values()].filter((f) => /^(Wiki|Perspectives|Sources|The Tinmind)/.test(f.path)).sort((a, b) => (a.path < b.path ? -1 : 1));
+    new ExportFolderPicker(this.app, list, (folder) => {
+      exportFolderPages(this.app, folder).forEach((f) => this.addFile(f));
+      if (!this.title0 && !this.reportTitle) this.reportTitle = folder.name;
+      this.draw();
+    }).open();
+  }
+
+  go() {
+    if (!this.items.length) return;
+    const report = this.items.length > 1;
+    const title = report ? (this.reportTitle || this.defaultTitle()).trim() : this.items[0].basename;
+    this.plugin.settings.exportOpts = Object.assign({}, this.o);
+    this.plugin.persist();
+    this.close();
+    this.plugin.runExport({ files: this.items.slice(), title, subtitle: report ? this.subtitle.trim() : "", o: Object.assign({}, this.o) });
+  }
+}
+
+/** Every page the export can take in a folder and its subfolders, in path order. */
+function exportFolderPages(app, folder) {
+  const prefix = folder.path.replace(/\/$/, "") + "/";
+  return app.vault.getMarkdownFiles().filter((f) => f.path.startsWith(prefix) && exportable(f.path)).sort((a, b) => (a.path < b.path ? -1 : 1));
+}
+
 module.exports = class Nicrosil extends Plugin {
   async onload() {
     const data = (await this.loadData()) || {};
@@ -6341,6 +7731,7 @@ module.exports = class Nicrosil extends Plugin {
     this.registerView(QUERY_VIEW_TYPE, (leaf) => new QueryView(leaf, this));
     this.registerView(TRIAGE_VIEW_TYPE, (leaf) => new TriageView(leaf, this));
     this.registerView(INGEST_VIEW_TYPE, (leaf) => new IngestView(leaf, this));
+    this.registerView(TYPING_VIEW_TYPE, (leaf) => new TypingView(leaf, this)); // 4.12.0
     this.addSettingTab(new ReviewSettings(this.app, this));
     this.registerCommands();
 
@@ -6460,8 +7851,8 @@ module.exports = class Nicrosil extends Plugin {
     clearTimeout(this.dashIntroTimer);
     clearTimeout(this.indexTimer);
     clearTimeout(this.usageTimer);
-    document.querySelectorAll(".cm-schema-log-btn, .cm-respond-btn").forEach((e) => e.remove());
-    this.app.workspace.getLeavesOfType("markdown").forEach((l) => { if (l.view) { l.view.__cmSchemaBtn = null; l.view.__cmRespondBtn = null; } });
+    document.querySelectorAll(".cm-schema-log-btn, .cm-respond-btn, .cm-export-btn").forEach((e) => e.remove());
+    this.app.workspace.getLeavesOfType("markdown").forEach((l) => { if (l.view) { l.view.__cmSchemaBtn = null; l.view.__cmRespondBtn = null; l.view.__cmExportBtn = null; } });
     document.querySelectorAll(".cm-resolve-btn, .cm-home-btn, .cm-underscore-btn, .cm-mode-btn, .cm-git-btn, .cm-panel-btn").forEach((e) => e.remove());
     document.body.classList.remove("cm-hide-underscore");
     document.body.classList.remove("cm-on-dashboard", "cm-on-tin", "cm-tin-mode");
@@ -6521,6 +7912,7 @@ module.exports = class Nicrosil extends Plugin {
     this.addCommand({ id: "open-relations", name: "Open or fold Connections on pages", hotkeys: [{ modifiers: ["Alt"], key: "l" }], callback: () => this.togglePageLens() });
     this.addCommand({ id: "open-queue", name: "Open the review queue", hotkeys: [{ modifiers: ["Alt"], key: "q" }], callback: () => this.activateView() });
     this.addCommand({ id: "open-transcription-queue", name: "Open the transcription queue", hotkeys: [{ modifiers: ["Alt"], key: "t" }], callback: () => this.activateTranscribe() });
+    this.addCommand({ id: "open-typing-pass", name: "Open the typing pass (type the links, one atlas topic at a time)", hotkeys: [{ modifiers: ["Alt"], key: "y" }], callback: () => this.activateTyping() }); // 4.12.0
     this.addCommand({ id: "open-triage", name: "Open Triage (the sources waiting in Ingestion/Raw)", hotkeys: [{ modifiers: ["Alt"], key: "i" }], callback: () => this.activateTriage() });
     // Triage keeps itself current: a file added, removed, renamed or changed in Raw (or a text copy in Sources/) redraws it.
     this.scheduleTriageRefresh = debounce(() => this.refreshTriage(), 300, true);
@@ -6528,6 +7920,7 @@ module.exports = class Nicrosil extends Plugin {
     ["create", "delete", "modify"].forEach((ev) => this.registerEvent(this.app.vault.on(ev, (f) => { if (f && forTriage(f.path)) this.scheduleTriageRefresh(); })));
     this.registerEvent(this.app.vault.on("rename", (f, old) => { if ((f && forTriage(f.path)) || forTriage(old)) this.scheduleTriageRefresh(); }));
     this.app.workspace.onLayoutReady(() => this.clearIngestStage());
+    this.registerExport(); // 4.13.0
   }
 
   /* --- the Coppermind button at the top of the file list --- */
@@ -6754,6 +8147,17 @@ module.exports = class Nicrosil extends Plugin {
       } else if (!canSend && view.__cmRawBtn) {
         view.__cmRawBtn.remove();
         view.__cmRawBtn = null;
+      }
+      // the Export button, on any page the export can take (4.13.0)
+      const canExport = !!view.file && exportable(view.file.path);
+      const hasE = view.__cmExportBtn && view.__cmExportBtn.isConnected;
+      if (canExport && !hasE) {
+        const btn = view.addAction("file-output", "Export this page (Alt+X)", () => { if (view.file) this.openExport([view.file], { from: view.file }); });
+        btn.addClass("cm-export-btn");
+        view.__cmExportBtn = btn;
+      } else if (!canExport && view.__cmExportBtn) {
+        view.__cmExportBtn.remove();
+        view.__cmExportBtn = null;
       }
     });
   }
@@ -9716,6 +11120,388 @@ module.exports = class Nicrosil extends Plugin {
     return job;
   }
 
+  /* ---------- The typing pass (4.12.0) ---------- */
+
+  /** Opens the Typing pass tab, or brings it forward. */
+  async activateTyping() {
+    const open = this.app.workspace.getLeavesOfType(TYPING_VIEW_TYPE)[0];
+    if (open) { this.app.workspace.revealLeaf(open); return; }
+    const leaf = this.app.workspace.getLeaf("tab");
+    await leaf.setViewState({ type: TYPING_VIEW_TYPE, active: true });
+    this.app.workspace.revealLeaf(leaf);
+  }
+
+  /** Runs `coppermind_check.py --untyped --json` into a temporary file and reads it back: { ok, rows } or { ok: false, error }. */
+  async typingCandidates() {
+    if (Platform.isMobile) return { ok: false, error: "the typing pass needs Obsidian on a computer (it runs Python and Claude Code)." };
+    const fs = require("fs"), os = require("os"), path = require("path");
+    const tmp = path.join(os.tmpdir(), `nicrosil-typing-${Date.now()}.json`);
+    const r = await this.runPython([TYPING_SCRIPT, ".", "--untyped", "--json", tmp]);
+    if (r.missing) return { ok: false, error: "Nicrosil couldn't find Python. Set its path in Settings → Nicrosil." };
+    if (!r.ok) return { ok: false, error: (r.err || r.out || `the script stopped (exit code ${r.code})`).trim().slice(-600) };
+    try {
+      const rows = JSON.parse(await fs.promises.readFile(tmp, "utf8"));
+      return { ok: true, rows };
+    } catch (e) {
+      return { ok: false, error: "couldn't read the script's JSON: " + e.message };
+    } finally {
+      fs.promises.unlink(tmp).catch(() => {});
+    }
+  }
+
+  /** A Wiki page by name, or null. */
+  typingFile(name, from) {
+    const f = this.app.metadataCache.getFirstLinkpathDest(name, from || "");
+    return f && f.path.startsWith("Wiki/") ? f : null;
+  }
+
+  /**
+   * Changes one page's typed-link properties for the typing pass, and nothing else on it. change(f) edits the frontmatter and returns false
+   * when there was nothing to change. A page that has been verified (verified now, or a re-review) gets the batch's one note line; a verified
+   * page goes back to draft. With keep (a link I approved, which counts as my verification of it) the page stays as it is: no draft, no note.
+   * Returns { changed, reset, kept }; kept is true when a verified page changed and stayed verified. ctx.before / ctx.after keep typedSnap() of the page before the batch first changed it, and now.
+   */
+  async typingEdit(file, ctx, change, seg, undo, keep) {
+    let changed = false, reset = false, kept = false;
+    await this.app.fileManager.processFrontMatter(file, (f) => {
+      if (!ctx.before.has(file.path)) ctx.before.set(file.path, typedSnap(f));
+      if (!change(f)) return;
+      changed = true;
+      if (undo) {
+        if (f.changes_since_verified !== undefined) {
+          const left = dropTypingNote(f.changes_since_verified, ctx.tag, seg);
+          if (left.length) f.changes_since_verified = left; else delete f.changes_since_verified;
+        }
+      } else if (keep) {
+        kept = f.status === "verified";
+      } else if (f.status === "verified" || f.verified_on) {
+        if (f.status === "verified") { f.status = "draft"; reset = true; }
+        f.changes_since_verified = addTypingNote(f.changes_since_verified, ctx.date, ctx.tag, seg);
+      }
+      ctx.after.set(file.path, typedSnap(f));
+    });
+    return { changed, reset, kept };
+  }
+
+  /** The [[links]] under one typed-link property, and a test for "this one points at target". */
+  typingList(f, type) { return f[type] === undefined || f[type] === null || f[type] === "" ? [] : [].concat(f[type]).flat(3); }
+  typingSame(file, target) {
+    const mc = this.app.metadataCache;
+    return (v) => {
+      const m = /\[\[([^\]|#]+)/.exec(String(v));
+      const dest = m && mc.getFirstLinkpathDest(m[1].trim(), file.path);
+      return !!dest && dest.path === target.path;
+    };
+  }
+
+  /** Writes a typing-pass decision: takes out the old link when it is a retype, then adds the new one. approved: I clicked Approve, so a verified page stays verified. Returns { outcome, reset, kept, note }. */
+  async writeTypingLink(p, ctx, approved) {
+    const d = p.d;
+    const file = this.typingFile(d.from), target = this.typingFile(d.to, file ? file.path : "");
+    if (!file || !target) return { outcome: "failed", note: `Couldn't find ${!file ? d.from : d.to} in Wiki/.` };
+    const seg = typingSegment(p);
+    let reset = false, stayed = false;
+    if (p.old) {
+      const ofile = this.typingFile(p.old.from), oto = ofile && this.typingFile(p.old.to, ofile.path);
+      if (ofile && oto) {
+        const same = this.typingSame(ofile, oto);
+        const oseg = ofile.path === file.path ? seg : `moved ${p.old.type} → ${p.old.to} to ${d.from}`;
+        const r = await this.typingEdit(ofile, ctx, (f) => {
+          const list = this.typingList(f, p.old.type), kept = list.filter((v) => !same(v));
+          if (kept.length === list.length) return false;
+          if (kept.length) f[p.old.type] = kept; else delete f[p.old.type];
+          return true;
+        }, oseg, false, approved);
+        reset = reset || r.reset;
+        stayed = stayed || r.kept;
+      }
+    }
+    const link = `[[${this.app.metadataCache.fileToLinktext(target, file.path)}]]`;
+    const same = this.typingSame(file, target);
+    let dup = false;
+    const r = await this.typingEdit(file, ctx, (f) => {
+      const list = this.typingList(f, d.type);
+      if (list.some(same)) { dup = true; return false; }
+      f[d.type] = [...list, link];
+      return true;
+    }, seg, false, approved);
+    return { outcome: "written", reset: reset || r.reset, kept: stayed || r.kept, note: dup ? "It was already there, so nothing was added." : "" };
+  }
+
+  /** Undoes a written decision (Remove): takes the new link out and, for a retype, puts the old one back. The page stays draft. Returns "removed" or "missing". */
+  async undoTypingLink(p, ctx) {
+    const d = p.d;
+    const file = this.typingFile(d.from), target = file && this.typingFile(d.to, file.path);
+    if (!file || !target) return "missing";
+    const seg = typingSegment(p);
+    const same = this.typingSame(file, target);
+    const r = await this.typingEdit(file, ctx, (f) => {
+      const list = this.typingList(f, d.type), kept = list.filter((v) => !same(v));
+      if (kept.length === list.length) return false;
+      if (kept.length) f[d.type] = kept; else delete f[d.type];
+      return true;
+    }, seg, true);
+    if (!r.changed) return "missing";
+    if (p.old) {
+      const ofile = this.typingFile(p.old.from), oto = ofile && this.typingFile(p.old.to, ofile.path);
+      if (ofile && oto) {
+        const osame = this.typingSame(ofile, oto);
+        const link = `[[${this.app.metadataCache.fileToLinktext(oto, ofile.path)}]]`;
+        await this.typingEdit(ofile, ctx, (f) => {
+          const list = this.typingList(f, p.old.type);
+          if (list.some(osame)) return false;
+          f[p.old.type] = [...list, link];
+          return true;
+        }, ofile.path === file.path ? seg : `moved ${p.old.type} → ${p.old.to} to ${d.from}`, true);
+      }
+    }
+    return "removed";
+  }
+
+  /* ---------- export (4.13.0) ---------- */
+
+  /** Alt+X exports this page, Alt+Shift+X starts a report; the file list, a folder and the page's "more options" menu get an Export item too. */
+  registerExport() {
+    this.addCommand({ id: "export-page", name: "Export this page (PDF or web page)", hotkeys: [{ modifiers: ["Alt"], key: "x" }], checkCallback: (checking) => {
+      const f = this.currentFile();
+      if (!f || !exportable(f.path)) return false;
+      if (!checking) this.openExport([f], { from: f });
+      return true;
+    } });
+    this.addCommand({ id: "export-report", name: "Export several pages as one report", hotkeys: [{ modifiers: ["Alt", "Shift"], key: "x" }], callback: () => {
+      const f = this.currentFile();
+      this.openExport(f && exportable(f.path) ? [f] : [], { from: f && exportable(f.path) ? f : null });
+    } });
+    this.registerEvent(this.app.workspace.on("file-menu", (menu, file) => {
+      if (file instanceof TFile && exportable(file.path)) {
+        menu.addItem((i) => i.setTitle("Export…").setIcon("file-output").onClick(() => this.openExport([file], { from: file })));
+      } else if (file instanceof TFolder) {
+        const pages = exportFolderPages(this.app, file);
+        if (pages.length) menu.addItem((i) => i.setTitle(`Export this folder as a report (${pages.length} page${pages.length === 1 ? "" : "s"})…`).setIcon("file-output").onClick(() => this.openExport(pages, { title: file.name })));
+      }
+    }));
+    this.registerEvent(this.app.workspace.on("files-menu", (menu, files) => {
+      const pages = [];
+      (files || []).forEach((f) => {
+        if (f instanceof TFile && exportable(f.path)) pages.push(f);
+        else if (f instanceof TFolder) exportFolderPages(this.app, f).forEach((p) => pages.push(p));
+      });
+      const uniq = [...new Map(pages.map((p) => [p.path, p])).values()];
+      if (uniq.length > 1) menu.addItem((i) => i.setTitle(`Export ${uniq.length} pages as a report…`).setIcon("file-output").onClick(() => this.openExport(uniq, {})));
+    }));
+  }
+
+  openExport(files, opts) {
+    if (Platform.isMobile) { new Notice("Export needs Obsidian on a computer."); return; }
+    new ExportModal(this.app, this, files, opts || {}).open();
+  }
+
+  /** Obsidian's bridge to Electron (the save dialog, the printer, opening a file), or null when this copy of Obsidian doesn't give one. */
+  electronRemote() {
+    try { const e = require("electron"); if (e && e.remote) return e.remote; } catch (err) { /* try the next way */ }
+    try { return require("@electron/remote"); } catch (err) { return null; }
+  }
+
+  /** Asks where to save. Returns { abs } (a file on the computer), { vault } (a file in _exports/, when there is no save dialog), or null when cancelled. */
+  async chooseExportPath(name, ext) {
+    const remote = this.electronRemote();
+    if (remote && remote.dialog) {
+      try {
+        const path = require("path");
+        const start = this.settings.exportDir || remote.app.getPath("downloads");
+        const r = await remote.dialog.showSaveDialog({ title: "Export", defaultPath: path.join(start, name), filters: [ext === "pdf" ? { name: "PDF", extensions: ["pdf"] } : { name: "Web page", extensions: ["html"] }] });
+        if (r.canceled || !r.filePath) return null;
+        this.settings.exportDir = path.dirname(r.filePath);
+        this.persist();
+        return { abs: r.filePath };
+      } catch (e) { console.warn("Nicrosil: no save dialog", e); }
+    }
+    return { vault: normalizePath(`${EXPORT_DIR}/${name.replace(/\.pdf$/i, ".html")}`) };
+  }
+
+  /** Writes the result where chooseExportPath said, as a web page when the PDF couldn't be made. Returns where it went, in words. */
+  async saveExport(dest, content, asHtml) {
+    if (dest.abs) {
+      const target = asHtml ? dest.abs.replace(/\.pdf$/i, ".html") : dest.abs;
+      require("fs").writeFileSync(target, typeof content === "string" ? content : Buffer.from(content));
+      return { where: target, abs: target };
+    }
+    if (!this.app.vault.getAbstractFileByPath(EXPORT_DIR)) await this.app.vault.adapter.mkdir(EXPORT_DIR);
+    await this.app.vault.adapter.write(dest.vault, content);
+    return { where: dest.vault, abs: null };
+  }
+
+  /** Renders one page into a hidden block, the way Reading view does, and waits until its embeds, diagrams and pictures are in. */
+  async renderExportPage(file) {
+    const md = stripForExport(await this.app.vault.cachedRead(file));
+    const host = document.body.createDiv({ cls: "cm-export-host" });
+    const comp = new Component();
+    comp.load();
+    // diagrams draw in the colors of the theme that is on when they render, and the paper is white: swap to the light theme just for pages that have one
+    const swap = /^\s*(`{3,}|~{3,})\s*mermaid/m.test(md) && document.body.classList.contains("theme-dark");
+    try {
+      if (swap) document.body.classList.replace("theme-dark", "theme-light");
+      if (typeof MarkdownRenderer.render === "function") await MarkdownRenderer.render(this.app, md, host, file.path, comp);
+      else await MarkdownRenderer.renderMarkdown(md, host, file.path, comp);
+      if (typeof finishRenderMath === "function") { try { await finishRenderMath(); } catch (e) { /* math is best effort */ } }
+      await this.waitForExportRender(host);
+    } catch (e) {
+      try { comp.unload(); } catch (err) { /* ignore */ }
+      host.remove();
+      throw e;
+    } finally {
+      if (swap) document.body.classList.replace("theme-light", "theme-dark");
+    }
+    return { host, comp };
+  }
+
+  async waitForExportRender(host) {
+    const t0 = Date.now();
+    const busy = () => !!host.querySelector(".internal-embed:not(.is-loaded)") || Array.from(host.querySelectorAll("div.mermaid")).some((d) => !d.querySelector("svg")) || Array.from(host.querySelectorAll("img")).some((i) => !i.complete);
+    await new Promise((r) => window.setTimeout(r, 120));
+    while (busy() && Date.now() - t0 < 6000) await new Promise((r) => window.setTimeout(r, 120));
+  }
+
+  /** A picture in the vault as a data address, or null when it can't be found or isn't a picture. */
+  async readExportImage(linktext, from) {
+    const f = this.app.metadataCache.getFirstLinkpathDest(String(linktext).split("|")[0].split("#")[0].trim(), from);
+    if (!(f instanceof TFile)) return null;
+    const mime = EXPORT_IMAGE_MIME[String(f.extension).toLowerCase()];
+    if (!mime) return null;
+    return `data:${mime};base64,${Buffer.from(await this.app.vault.readBinary(f)).toString("base64")}`;
+  }
+
+  async fetchDataUri(src) {
+    const res = await fetch(src);
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(blob); });
+  }
+
+  /** The page's source card rating, for the Sources list: { rating: "B-2" }, or null for anything but a source card. */
+  exportSourceInfo(path) {
+    if (!path.startsWith("Sources/Source Cards/")) return null;
+    const f = this.app.vault.getAbstractFileByPath(path);
+    return f instanceof TFile ? { rating: exportRating(this.fm(f)) } : null;
+  }
+
+  /** Prints a web page to PDF in a hidden window and returns the bytes. */
+  async printPdf(html, m) {
+    const remote = this.electronRemote();
+    if (!remote || !remote.BrowserWindow) throw new Error("this copy of Obsidian doesn't let a plugin print to PDF");
+    const fs = require("fs");
+    const tmp = require("path").join(require("os").tmpdir(), `nicrosil-export-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.html`);
+    fs.writeFileSync(tmp, html, "utf8");
+    const win = new remote.BrowserWindow({ show: false, width: 960, height: 1280, webPreferences: { backgroundThrottling: false } });
+    try {
+      await win.loadFile(tmp);
+      await win.webContents.executeJavaScript("Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 5000))]).then(() => true)");
+      const hf = exportHeaderFooter(m);
+      const base = { pageSize: m.size === "a4" ? "A4" : "Letter", printBackground: true, displayHeaderFooter: true, headerTemplate: hf.header, footerTemplate: hf.footer, margins: { top: 0.9, bottom: 0.9, left: 0.9, right: 0.9 } };
+      try { return await win.webContents.printToPDF(Object.assign({ generateTaggedPDF: true, generateDocumentOutline: true }, base)); } // bookmarks and tags, where this Obsidian's Electron knows them
+      catch (e) { return await win.webContents.printToPDF(base); }
+    } finally {
+      try { win.destroy(); } catch (e) { /* already closed */ }
+      try { fs.unlinkSync(tmp); } catch (e) { /* already gone */ }
+    }
+  }
+
+  /** The PDF page each page of the report starts on, read back from the invisible markers in the first print: { "1": 2, "2": 4, ..., "9999": 12 }, or null when they can't be read. */
+  async exportPageNumbers(data, want) {
+    if (typeof loadPdfJs !== "function") return null;
+    try {
+      const pdfjs = await loadPdfJs();
+      const pdf = await pdfjs.getDocument({ data: new Uint8Array(data) }).promise;
+      const found = {};
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const tc = await (await pdf.getPage(i)).getTextContent();
+        const text = tc.items.map((it) => it.str).join("");
+        for (const m of text.matchAll(/CMXP(\d+)CMXE/g)) if (!(m[1] in found)) found[m[1]] = i;
+      }
+      return want.every((k) => String(k) in found) ? found : null;
+    } catch (e) {
+      console.warn("Nicrosil: could not read page numbers back from the PDF", e);
+      return null;
+    }
+  }
+
+  /** Builds the export: renders each page, rebuilds it for a reader, joins them with a contents list and one Sources list, and saves a PDF or a web page. */
+  async runExport({ files, title, subtitle, o }) {
+    const report = files.length > 1;
+    const kind = files.every((f) => exportIsTin(f.path)) ? "tin" : "cm";
+    const ext = o.format === "html" ? "html" : "pdf";
+    const dest = await this.chooseExportPath(exportFileName(title, ext), ext);
+    if (!dest) return;
+    const note = new Notice("Exporting…", 0);
+    const hosts = [];
+    try {
+      const items = files.map((f) => ({ file: f, path: f.path, props: this.fm(f) }));
+      const groups = groupForExport(items, report ? o.group : "none");
+      const grouped = groups.some((g) => g.title);
+      const ordered = groups.flatMap((g) => g.items);
+      const ids = new Map();
+      ordered.forEach((it, i) => ids.set(it.path, `p${i + 1}-${slugify(it.file.basename)}`));
+      const cites = new ExportCites();
+      const allIds = new Set();
+      const resolve = (lt, from) => { const f = this.app.metadataCache.getFirstLinkpathDest(lt, from); return f ? f.path : null; };
+      const info = (p) => this.exportSourceInfo(p);
+      for (let i = 0; i < ordered.length; i++) {
+        const it = ordered[i];
+        note.setMessage(`Exporting… ${i + 1} of ${ordered.length}: ${it.file.basename}`);
+        const r = await this.renderExportPage(it.file);
+        hosts.push(r);
+        it.host = r.host;
+        transformExportPage(r.host, { pageId: ids.get(it.path), title: it.file.basename, sourcePath: it.path, tin: exportIsTin(it.path), shift: report && grouped ? 2 : 1, opts: o, pageIds: ids, allIds, resolve, info, cites });
+      }
+      for (const it of ordered) finishExportLinks(it.host, allIds);
+      note.setMessage("Exporting… adding pictures");
+      for (const it of ordered) await inlineExportImages(it.host, it.path, (lt, from) => this.readExportImage(lt, from), (src) => this.fetchDataUri(src));
+
+      const model = {
+        kind, title, subtitle, report, o, size: o.size, date: exportDate(today()), forPdf: ext === "pdf", cites, tocPages: null,
+        groups: groups.map((g) => ({ title: g.title, pages: g.items.map((it) => ({ id: ids.get(it.path), title: it.file.basename, html: it.host.innerHTML, details: exportDetails(it.props, it.path, o) })) })),
+      };
+
+      let saved;
+      if (ext === "html") {
+        saved = await this.saveExport(dest, exportDocument(model), true);
+      } else {
+        note.setMessage("Exporting… making the PDF");
+        let data = null;
+        try {
+          data = await this.printPdf(exportDocument(model), model);
+          if (report && o.toc) {
+            const keys = ordered.map((_, i) => i + 1).concat(cites.list.length && o.sources ? [EXPORT_MARKER_SOURCES] : []);
+            const found = await this.exportPageNumbers(data, keys);
+            if (found) {
+              model.tocPages = {};
+              ordered.forEach((it, i) => { model.tocPages[ids.get(it.path)] = found[i + 1]; });
+              if (found[EXPORT_MARKER_SOURCES]) model.tocPages.sources = found[EXPORT_MARKER_SOURCES];
+              data = await this.printPdf(exportDocument(model), model); // the second print has the page numbers in the contents list
+            }
+          }
+        } catch (e) {
+          console.error("Nicrosil: PDF export failed", e);
+          model.forPdf = false;
+          saved = await this.saveExport(dest, exportDocument(model), true);
+          new Notice(`Couldn't make the PDF here (${e.message || e}). Saved a web page instead; open it and print to PDF.`, 12000);
+        }
+        if (data && !saved) saved = await this.saveExport(dest, data, false);
+      }
+      new Notice(`Exported ${ordered.length} page${ordered.length === 1 ? "" : "s"} to ${saved.where}.`, 8000);
+      if (o.open && saved.abs) {
+        const remote = this.electronRemote();
+        try { if (remote && remote.shell) await remote.shell.openPath(saved.abs); } catch (e) { /* the file is saved; opening it is a convenience */ }
+      }
+    } catch (e) {
+      console.error("Nicrosil: export failed", e);
+      new Notice(`Export failed: ${e.message || e}`, 10000);
+    } finally {
+      note.hide();
+      hosts.forEach((r) => { try { r.comp.unload(); } catch (e) { /* ignore */ } r.host.remove(); });
+    }
+  }
+
   /* ---------- query mode (4.2.0) ---------- */
 
   /** Opens a new tab and asks Claude. q: { question, model, effort, depth }. */
@@ -9891,6 +11677,9 @@ module.exports.__test = {
   parseTopics, assignTopics, layoutAtlas, suggestLinks, pageState,
   buildQueryPrompt, parseQueryReply, analysisPage, queryLogEntry, queryFiledLogEntry, describeToolUse, usageFromEvent, usageFromApi, parseClaudeLogin, resetText, usageLabel, claudeArgs, winQuote,
   triageEntries, fileSize, addedWhen, parseIngestPlan,
+  typingId, typingTopics, typingBatch, buildTypingPrompt, parseTypingReply, planTyping, typingSegment, typingTag, addTypingNote, dropTypingNote, typedSnap, typingLogEntry, typingReviewLogEntry,
   trClaudeArgs, normDate, suggestTranscribe, buildTranscribePrompt, parseTranscribeReply, transcriptionNote, noteChecks, transcribeLogEntry, buildRecreatePrompt, parseRecreateReply, buildRecheckPrompt, parseRecheckReply, applyRecheck, unsureContext, trCourses, TranscribeView,
   PageLens, pageLensEditorExtension, FOOTNOTES_HEADING,
+  exportable, exportDetails, exportDate, exportList, plainLink, stripForExport, slugify, exportFileName, groupForExport, ExportCites, transformExportPage, markUnsure, finishExportLinks,
+  exportSourcesHtml, exportDocument, exportHeaderFooter, exportCss, inlineExportImages,
 };

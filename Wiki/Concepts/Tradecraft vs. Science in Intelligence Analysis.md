@@ -1,18 +1,25 @@
 ---
 type: concept
 status: draft
-aliases: ["Analytic Tradecraft", "Tradecraft vs. Scientific Methodology"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - Analytic Culture in the US Intelligence Community (Johnston)]]"]
+aliases:
+  - Analytic Tradecraft
+  - Tradecraft vs. Scientific Methodology
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - Analytic Culture in the US Intelligence Community (Johnston)]]"
 type_of: []
-part_of: []
+part_of:
+  - "[[Analytic Culture]]"
 example_of: []
 causes: []
 counters: []
 applies_to: []
-supports: []
+supports:
+  - "[[Performance Improvement Infrastructure]]"
 contradicts: []
-developed_by: ["[[Rob Johnston]]"]
+developed_by:
+  - "[[Rob Johnston]]"
 related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-19

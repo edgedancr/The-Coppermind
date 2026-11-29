@@ -14,7 +14,8 @@ type_of: []
 part_of: []
 example_of: []
 causes: []
-counters: []
+counters:
+  - "[[Analytic Culture]]"
 applies_to: []
 supports: []
 contradicts: []

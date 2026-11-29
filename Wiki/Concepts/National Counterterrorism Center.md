@@ -1,14 +1,19 @@
 ---
 type: concept
 status: draft
-aliases: ["NCTC"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - The 9-11 Commission Report]]"]
+aliases:
+  - NCTC
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - The 9-11 Commission Report]]"
 type_of: []
 part_of: []
 example_of: []
 causes: []
-counters: []
+counters:
+  - "[[Stovepipe]]"
+  - "[[Failures of Imagination, Policy, Capabilities, and Management]]"
 applies_to: []
 supports: []
 contradicts: []

@@ -1,11 +1,18 @@
 ---
 type: concept
 status: draft
-aliases: ["CI"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - Grammar Summaries, Weeks 2-7]]", "[[SRC - Intro to Intelligence Class Notes (Fall 2026)]]", "[[SRC - IC Organizations, Leadership, Missions, and Functions]]", "[[SRC - The 9-11 Commission Report]]"]
+aliases:
+  - CI
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - Grammar Summaries, Weeks 2-7]]"
+  - "[[SRC - Intro to Intelligence Class Notes (Fall 2026)]]"
+  - "[[SRC - IC Organizations, Leadership, Missions, and Functions]]"
+  - "[[SRC - The 9-11 Commission Report]]"
 type_of: []
-part_of: []
+part_of:
+  - "[[National Intelligence Strategy]]"
 example_of: []
 causes: []
 counters: []
@@ -17,6 +24,8 @@ related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-18
 verified_on:
+threatens:
+  - "[[Need to Share]]"
 ---
 > [!summary]
 > Lowenthal, as summarized in Intro to Intelligence's grammar summaries, uses [[Executive Order 12333]]'s definition of counterintelligence: "information gathered and activities conducted to identify, deceive, exploit, disrupt or protect" against espionage and other activities by foreign states or non-state adversaries. He divides it into three types: collection, defensive, and offensive.[^1] The course's handout on IC organizations names the FBI as the head of U.S. counterintelligence.[^2]

@@ -1,11 +1,19 @@
 ---
 type: concept
 status: draft
-aliases: ["DNI", "National Intelligence Director"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - The 9-11 Commission Report]]", "[[SRC - Intro to Intelligence Class Notes (Fall 2026)]]", "[[SRC - Grammar Summaries, Weeks 2-7]]"]
+aliases:
+  - DNI
+  - National Intelligence Director
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - The 9-11 Commission Report]]"
+  - "[[SRC - Intro to Intelligence Class Notes (Fall 2026)]]"
+  - "[[SRC - Grammar Summaries, Weeks 2-7]]"
 type_of: []
-part_of: []
+part_of:
+  - "[[United States Intelligence Community]]"
+  - "[[National Security Council]]"
 example_of: []
 causes: []
 counters: []
@@ -13,7 +21,6 @@ applies_to: []
 supports: []
 contradicts: []
 developed_by: []
-related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-18
 verified_on:

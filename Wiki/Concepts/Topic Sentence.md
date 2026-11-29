@@ -1,10 +1,17 @@
 ---
 type: concept
 status: draft
-aliases: ["Topic Sentences"]
-courses: ["Intro to Intelligence", "SAIL"]
-sources: ["[[SRC - Intro to Intelligence Class Notes (Fall 2026)]]", "[[SRC - SAIL Class Notes (Fall 2026)]]"]
-part_of: ["[[Intelligence Writing Style]]"]
+aliases:
+  - Topic Sentences
+courses:
+  - Intro to Intelligence
+  - SAIL
+sources:
+  - "[[SRC - Intro to Intelligence Class Notes (Fall 2026)]]"
+  - "[[SRC - SAIL Class Notes (Fall 2026)]]"
+part_of:
+  - "[[Intelligence Writing Style]]"
+  - "[[Bottom Line Up Front]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-11
 verified_on:

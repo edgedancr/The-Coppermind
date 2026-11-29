@@ -1,12 +1,16 @@
 ---
 type: summary
 status: draft
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - Analytic Writing Guide (Kaiser and Pherson)]]"]
-related: ["[[Analytic Line of March]]", "[[Six Qualities of an Analytic Topic Sentence]]"]
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - Analytic Writing Guide (Kaiser and Pherson)]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-19
 verified_on:
+summarizes:
+  - "[[Analytic Line of March]]"
+  - "[[Six Qualities of an Analytic Topic Sentence]]"
 ---
 ## Executive Summary
 Louis Kaiser and Randolph Pherson's guide treats analytic writing as a step-by-step process. A paper's direction comes from five focal questions, taken in order: what has changed, why now, the impact so far, the outlook, and the implications for the reader.[^1] A detailed outline down to the paragraph level is part of the thinking, not only the writing.[^2] Each paragraph rests on a [[Topic Sentence|topic sentence]] that makes an analytic judgment, supported by two to four pieces of evidence.[^3] Refining the draft means checking each paragraph's coherence, cutting words, and reviewing the whole as the reader would.[^4]

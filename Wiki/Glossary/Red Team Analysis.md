@@ -8,9 +8,8 @@ courses:
   - Intro to Intelligence
 sources:
   - "[[SRC - The 9-11 Commission Report]]"
-type_of: []
-part_of:
-  - "[[Institutionalizing Imagination]]"
+type_of:
+  - "[[Competitive Analysis]]"
 example_of: []
 causes: []
 counters: []

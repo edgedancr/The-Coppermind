@@ -16,6 +16,7 @@ This folder is the Coppermind, Harrison Nickles's personal LLM wiki: an Obsidian
 | Archiving the log, fixing the index, or anything about git                                                                         | `SCHEMA - Index and Log.md`                                      |
 | Any task Harrison says is about the Tinmind (transcribing scans of his handwritten notes, a class note, a course file)             | `SCHEMA - Transcription.md`                                      |
 | Moving the vault to another tool, or testing an export                                                                             | `SCHEMA - Export.md`                                             |
+| A typing pass (retyping and adding typed links across existing pages)                                                              | `SCHEMA - Writing Pages.md` (Typed links) and `SCHEMA - Review.md` |
 | Understanding the vault's layout and what each folder is for                                                                       | `SCHEMA.md`                                                      |
 
 More than one row can apply. Don't read anything in `_changelogs/` (the rules' changelog and Nicrosil's) unless you are adding a line to one or are asked about the history.
@@ -72,7 +73,7 @@ The agent never deletes anything except a draft it created that Harrison rejecte
     - Links rejected: [[A]] → supports → [[B]] — why
   ```
 
-  Operations: `setup`, `ingest`, `query`, `health-check`, `transcribe`, `verify`, `schema`, `tool`. If Harrison revises or rejects something without saying why, ask him for a one-sentence reason and record it.
+  Operations: `setup`, `ingest`, `query`, `health-check`, `transcribe`, `verify`, `schema`, `tool`, `typing`. If Harrison revises or rejects something without saying why, ask him for a one-sentence reason and record it.
 
   **Keep entries short.** **Think** and **Calculate** are one line each, about 40 words at most; **Verify** lists pages as above. Details belong in the pages, the report, the changelog or git, not in the log.
 

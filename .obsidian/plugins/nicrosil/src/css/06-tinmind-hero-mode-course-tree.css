@@ -17,7 +17,7 @@ body { --cm-tin-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/
 .cm-tin-leaf .inline-title { display: none !important; }
 .cm-logo-tin {
   aspect-ratio: 354.32596 / 500.00198;
-  background: linear-gradient(160deg, #f1f0f8 0%, #b0b0bd 55%, #8f86b4 100%);
+  background: var(--cm-tin-logo-gradient);
   -webkit-mask: var(--cm-tin-mask) center / contain no-repeat;
   mask: var(--cm-tin-mask) center / contain no-repeat;
 }

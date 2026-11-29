@@ -21,6 +21,8 @@ related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-18
 verified_on: 2026-11-23
+requires:
+  - "[[Red Team Analysis]]"
 ---
 > [!summary]
 > The 9/11 Commission argued that because "imagination is not a gift usually associated with bureaucracies," government must find a way of "routinizing, even bureaucratizing, the exercise of imagination".[^1] It found that the warning methods the [[United States Intelligence Community|Intelligence Community]] had developed since Pearl Harbor ==did not fail against [[Al-Qaeda|al-Qaeda]]: "they were not really tried"==.[^2]

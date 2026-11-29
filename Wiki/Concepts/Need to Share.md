@@ -1,17 +1,23 @@
 ---
 type: concept
 status: draft
-aliases: ["Need-to-Share", "Trusted Information Network"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - The 9-11 Commission Report]]"]
+aliases:
+  - Need-to-Share
+  - Trusted Information Network
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - The 9-11 Commission Report]]"
 type_of: []
 part_of: []
 example_of: []
 causes: []
-counters: ["[[Stovepipe]]"]
+counters:
+  - "[[Stovepipe]]"
 applies_to: []
 supports: []
-contradicts: []
+contradicts:
+  - "[[Security Classification]]"
 developed_by: []
 related: []
 drafted_by: Claude (claude-opus-5-5)

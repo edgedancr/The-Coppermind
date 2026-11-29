@@ -5,11 +5,11 @@ courses:
   - Intro to Intelligence
 sources:
   - "[[SRC - Themes in US Intelligence, Summary of Texts]]"
-related:
-  - "[[Themes in U.S. Intelligence]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+summarizes:
+  - "[[Themes in U.S. Intelligence]]"
 ---
 ## Executive Summary
 This Intro to Intelligence spreadsheet defines 13 recurring themes in U.S. intelligence, in four categories: organization, people, process, and technology.[^1] Its definitions quote two textbooks, Mark Lowenthal's *Intelligence: From Secrets to Policy* and Gregory Treverton's *Reshaping National Intelligence*, with page references.[^2] The organization themes cover culture, collection synergy, and the deliberately redundant analytic agencies.[^3] The people themes cover strategic vs. tactical needs, how policymakers use intelligence, and [[Politicized Intelligence|politicization]].[^4] The process themes cover the producer-consumer relationship, secrecy vs. openness, [[Denial and Deception|denial and deception]], and [[Mirror Imaging|mirror imaging]].[^5] The technology themes cover reliance on technology for collection and for analysis, and encryption.[^6]

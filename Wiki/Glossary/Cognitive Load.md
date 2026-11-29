@@ -8,7 +8,8 @@ courses:
 sources:
   - "[[SRC - Analytic Culture in the US Intelligence Community (Johnston)]]"
 type_of: []
-part_of: []
+part_of:
+  - "[[Taxonomy of Intelligence Analysis Variables]]"
 example_of: []
 causes: []
 counters: []

@@ -145,6 +145,8 @@ class WikiMapView extends ItemView {
       const b = seg.createEl("button", { text: label, cls: this.st.color === id ? "is-active" : "" });
       b.addEventListener("click", () => { this.st.color = id; seg.querySelectorAll("button").forEach((x) => x.toggleClass("is-active", x === b)); this.paintDots(); this.drawKey(); });
     });
+    const typing = bar.createEl("button", { cls: "cm-at-edit", text: "Typing pass" }); // 4.12.0
+    typing.addEventListener("click", () => this.plugin.activateTyping());
     const edit = bar.createEl("button", { cls: "cm-at-edit", text: "Edit topics" });
     edit.addEventListener("click", async (e) => {
       let f = this.app.vault.getAbstractFileByPath(TOPICS_PATH);

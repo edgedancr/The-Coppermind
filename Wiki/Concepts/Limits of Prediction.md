@@ -1,22 +1,29 @@
 ---
 type: concept
 status: draft
-aliases: ["The Limits of Prediction", "Limits of Forecasting"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - The Limits of Prediction]]"]
+aliases:
+  - The Limits of Prediction
+  - Limits of Forecasting
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - The Limits of Prediction]]"
 type_of: []
 part_of: []
 example_of: []
 causes: []
 counters: []
 applies_to: []
-supports: []
+supports:
+  - "[[Estimative Language]]"
 contradicts: []
 developed_by: []
 related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-19
 verified_on:
+threatens:
+  - "[[Indications and Warning]]"
 ---
 > [!summary]
 > A CIA analyst writing as Bobby W. argues that what analysts can produce and what consumers think they can produce "are often two different things": analysts give "scouting reports on opposing teams," while policymakers expect "the score of the game".[^1] ==Analysts forecast linear trends well but not breaks from the norm==, so they should be candid about their limits and "adopt a more modest analytic ethos".[^2]

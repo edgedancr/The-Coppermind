@@ -1,12 +1,15 @@
 ---
 type: summary
 status: draft
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - The Limits of Prediction]]"]
-related: ["[[Limits of Prediction]]"]
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - The Limits of Prediction]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-19
 verified_on:
+summarizes:
+  - "[[Limits of Prediction]]"
 ---
 ## Executive Summary
 A CIA analyst writing as Bobby W. argues that policymakers expect intelligence to tell them what will happen, while analysts can reliably forecast only linear trends.[^1] Forecasts fail at discontinuities, at the timing of tipping points, and on complex human systems, limits no commission can fix.[^2] Analysts should therefore educate their customers and adopt a more modest ethos, presenting themselves as answerers of five questions policymakers keep asking.[^3] Agencies should favor foundational research and speculative analysis, hold analysts accountable for accuracy, build diverse teams, and hire for the traits of good forecasters.[^4] AI will help but will not remove the limits.[^5]

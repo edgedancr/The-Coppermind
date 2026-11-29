@@ -15,6 +15,8 @@ part_of:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+applies_to:
+  - "[[Pearl Harbor (1941)]]"
 ---
 > [!summary]
 > Intro to Intelligence teaches 13 themes in U.S. intelligence, ==persistent issues from history that keep coming back==, grouped as organization, people, process, and technology.[^1] The course defines each one mostly in the words of Mark Lowenthal ("L") and Gregory Treverton ("T"), with textbook page numbers.[^2] 

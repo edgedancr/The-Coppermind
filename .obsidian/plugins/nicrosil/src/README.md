@@ -35,6 +35,8 @@ Obsidian loads only `main.js` and `styles.css` in the folder above. Both are **b
 | `js/12-schema-changelog-tinmind-helpers.js` | Schema changelog helpers, Tinmind prompt dialogs, the Log a schema change dialog |
 | `js/13-query-mode-view.js` | Query mode: the prompt, reply parsing, Analysis page, query log entries, the query tab (`QueryView`) |
 | `js/13b-triage-ingest-view.js` | The Triage dashboard (`TriageView`), its Raw list (`triageEntries`), and the ingest tab (`IngestView`, built on `QueryView`) |
+| `js/13c-typing-pass-view.js` | The typing pass (4.12.0): picking a topic from the health-check script's candidates, the prompt and reply parser, what to write or propose (`planTyping`), the batch's change-note line and log entries, and the tab (`TypingView`, built on `QueryView`) with its before-and-after screen |
+| `js/13d-export.js` | Export (4.13.0): which pages can be exported, a page's details line, the rebuild of a rendered page for a reader (links, footnotes into one Sources list, handwriting marks), the document and its print styles, and the Export dialog (`ExportModal`) |
 | `js/14-plugin-onload.js` | Start of the plugin class: `onload`, `onunload`, `persist`, `registerCommands` |
 | `js/15-plugin-file-list-button-schema-log.js` | The Coppermind and Tinmind buttons, Tinmind mode, git and mode buttons, hidden `_` folders, schema buttons |
 | `js/16-plugin-respond-state.js` | Respond to a page and "My take"; Log a schema change actions; refresh, queue state, renames |
@@ -47,6 +49,8 @@ Obsidian loads only `main.js` and `styles.css` in the folder above. Both are **b
 | `js/23-plugin-transcription.js` | Opening and running the transcription queue |
 | `js/23b-plugin-triage-ingest.js` | Opening Triage, ingest runs and batches, staging the chosen file in `Ingestion/.selected/` |
 | `js/23c-plugin-transcribe-ai.js` | Running a Claude Code job (`claudeJob`), listing new photos and shrinking them with `shrink_scans.py` (`listPhotos`, `shrinkPhotos`, `runPython`) |
+| `js/23d-plugin-typing-pass.js` | Opening the typing pass, running the script for its candidates (`typingCandidates`), and writing or undoing a decision on a page's properties (`writeTypingLink`, `undoTypingLink`) |
+| `js/23e-plugin-export.js` | Export's commands, file menus and header button; rendering each page, printing to PDF, reading page numbers back for the contents list, saving |
 | `js/24-plugin-query-mode-exports.js` | Query mode actions (running Claude Code, Save to Analyses, log); end of the class; test exports |
 | `css/01-base-gradient-styles-queue-dialogs.css` | Fonts, variables, the CGS and TGS classes, status bar, queue, dialogs |
 | `css/02-logo-dashboard-index-search-relations.css` | Logo, Dashboard page, index and log pages, properties strip, search box, schema dialog, relations |
@@ -58,3 +62,4 @@ Obsidian loads only `main.js` and `styles.css` in the folder above. Both are **b
 | `css/08-transcription-queue-shelf-tinmind-search.css` | Transcription queue, Tinmind shelf, course notes panel, Tinmind search |
 | `css/09-atlas-lens-typed-links.css` | Atlas, the Connections map and lists, atlas buttons, Add typed link |
 | `css/10-query-mode-and-later.css` | Query mode (4.2.0 onward), Triage and ingest tabs (4.4.0), and every style added since |
+| `css/11-export.css` | The Export dialog (the exported page's own styles are in `js/13d-export.js`) |

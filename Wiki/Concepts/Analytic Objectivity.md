@@ -1,18 +1,25 @@
 ---
 type: concept
 status: draft
-aliases: ["Objectivity (Analytic)"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - Analytic Objectivity and Science]]", "[[SRC - ICD 203, Analytic Standards]]"]
+aliases:
+  - Objectivity (Analytic)
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - Analytic Objectivity and Science]]"
+  - "[[SRC - ICD 203, Analytic Standards]]"
 type_of: []
-part_of: ["[[ICD 203 Analytic Standards]]"]
+part_of:
+  - "[[ICD 203 Analytic Standards]]"
 example_of: []
 causes: []
 counters: []
 applies_to: []
-supports: []
+supports:
+  - "[[Speaking Truth to Power]]"
 contradicts: []
-developed_by: ["[[Sherman Kent]]"]
+developed_by:
+  - "[[Sherman Kent]]"
 related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-19

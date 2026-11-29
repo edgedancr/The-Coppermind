@@ -173,6 +173,9 @@ module.exports.__test = {
   parseTopics, assignTopics, layoutAtlas, suggestLinks, pageState,
   buildQueryPrompt, parseQueryReply, analysisPage, queryLogEntry, queryFiledLogEntry, describeToolUse, usageFromEvent, usageFromApi, parseClaudeLogin, resetText, usageLabel, claudeArgs, winQuote,
   triageEntries, fileSize, addedWhen, parseIngestPlan,
+  typingId, typingTopics, typingBatch, buildTypingPrompt, parseTypingReply, planTyping, typingSegment, typingTag, addTypingNote, dropTypingNote, typedSnap, typingLogEntry, typingReviewLogEntry,
   trClaudeArgs, normDate, suggestTranscribe, buildTranscribePrompt, parseTranscribeReply, transcriptionNote, noteChecks, transcribeLogEntry, buildRecreatePrompt, parseRecreateReply, buildRecheckPrompt, parseRecheckReply, applyRecheck, unsureContext, trCourses, TranscribeView,
   PageLens, pageLensEditorExtension, FOOTNOTES_HEADING,
+  exportable, exportDetails, exportDate, exportList, plainLink, stripForExport, slugify, exportFileName, groupForExport, ExportCites, transformExportPage, markUnsure, finishExportLinks,
+  exportSourcesHtml, exportDocument, exportHeaderFooter, exportCss, inlineExportImages,
 };

@@ -1,15 +1,20 @@
 ---
 type: concept
 status: draft
-aliases: ["FISA"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - The 9-11 Commission Report]]"]
+aliases:
+  - FISA
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - The 9-11 Commission Report]]"
 type_of: []
 part_of: []
 example_of: []
-causes: []
+causes:
+  - "[[The Wall (FBI)]]"
 counters: []
-applies_to: []
+applies_to:
+  - "[[Domestic Intelligence and the FBI]]"
 supports: []
 contradicts: []
 developed_by: []

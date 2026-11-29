@@ -26,6 +26,7 @@ module.exports = class Nicrosil extends Plugin {
     this.registerView(QUERY_VIEW_TYPE, (leaf) => new QueryView(leaf, this));
     this.registerView(TRIAGE_VIEW_TYPE, (leaf) => new TriageView(leaf, this));
     this.registerView(INGEST_VIEW_TYPE, (leaf) => new IngestView(leaf, this));
+    this.registerView(TYPING_VIEW_TYPE, (leaf) => new TypingView(leaf, this)); // 4.12.0
     this.addSettingTab(new ReviewSettings(this.app, this));
     this.registerCommands();
 
@@ -145,8 +146,8 @@ module.exports = class Nicrosil extends Plugin {
     clearTimeout(this.dashIntroTimer);
     clearTimeout(this.indexTimer);
     clearTimeout(this.usageTimer);
-    document.querySelectorAll(".cm-schema-log-btn, .cm-respond-btn").forEach((e) => e.remove());
-    this.app.workspace.getLeavesOfType("markdown").forEach((l) => { if (l.view) { l.view.__cmSchemaBtn = null; l.view.__cmRespondBtn = null; } });
+    document.querySelectorAll(".cm-schema-log-btn, .cm-respond-btn, .cm-export-btn").forEach((e) => e.remove());
+    this.app.workspace.getLeavesOfType("markdown").forEach((l) => { if (l.view) { l.view.__cmSchemaBtn = null; l.view.__cmRespondBtn = null; l.view.__cmExportBtn = null; } });
     document.querySelectorAll(".cm-resolve-btn, .cm-home-btn, .cm-underscore-btn, .cm-mode-btn, .cm-git-btn, .cm-panel-btn").forEach((e) => e.remove());
     document.body.classList.remove("cm-hide-underscore");
     document.body.classList.remove("cm-on-dashboard", "cm-on-tin", "cm-tin-mode");
@@ -206,6 +207,7 @@ module.exports = class Nicrosil extends Plugin {
     this.addCommand({ id: "open-relations", name: "Open or fold Connections on pages", hotkeys: [{ modifiers: ["Alt"], key: "l" }], callback: () => this.togglePageLens() });
     this.addCommand({ id: "open-queue", name: "Open the review queue", hotkeys: [{ modifiers: ["Alt"], key: "q" }], callback: () => this.activateView() });
     this.addCommand({ id: "open-transcription-queue", name: "Open the transcription queue", hotkeys: [{ modifiers: ["Alt"], key: "t" }], callback: () => this.activateTranscribe() });
+    this.addCommand({ id: "open-typing-pass", name: "Open the typing pass (type the links, one atlas topic at a time)", hotkeys: [{ modifiers: ["Alt"], key: "y" }], callback: () => this.activateTyping() }); // 4.12.0
     this.addCommand({ id: "open-triage", name: "Open Triage (the sources waiting in Ingestion/Raw)", hotkeys: [{ modifiers: ["Alt"], key: "i" }], callback: () => this.activateTriage() });
     // Triage keeps itself current: a file added, removed, renamed or changed in Raw (or a text copy in Sources/) redraws it.
     this.scheduleTriageRefresh = debounce(() => this.refreshTriage(), 300, true);
@@ -213,5 +215,6 @@ module.exports = class Nicrosil extends Plugin {
     ["create", "delete", "modify"].forEach((ev) => this.registerEvent(this.app.vault.on(ev, (f) => { if (f && forTriage(f.path)) this.scheduleTriageRefresh(); })));
     this.registerEvent(this.app.vault.on("rename", (f, old) => { if ((f && forTriage(f.path)) || forTriage(old)) this.scheduleTriageRefresh(); }));
     this.app.workspace.onLayoutReady(() => this.clearIngestStage());
+    this.registerExport(); // 4.13.0
   }
 

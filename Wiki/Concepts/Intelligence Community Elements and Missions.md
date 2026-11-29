@@ -11,8 +11,6 @@ sources:
   - "[[SRC - IC Organizations, Leadership, Missions, and Functions]]"
 part_of:
   - "[[United States Intelligence Community]]"
-related:
-  - "[[Executive Order 12333]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:

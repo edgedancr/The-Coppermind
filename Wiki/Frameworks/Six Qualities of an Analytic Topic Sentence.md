@@ -1,15 +1,19 @@
 ---
 type: framework
 status: draft
-aliases: ["Analytic Topic Sentence"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - Analytic Writing Guide (Kaiser and Pherson)]]"]
+aliases:
+  - Analytic Topic Sentence
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - Analytic Writing Guide (Kaiser and Pherson)]]"
 type_of: []
 part_of: []
 example_of: []
 causes: []
 counters: []
-applies_to: []
+applies_to:
+  - "[[Topic Sentence]]"
 supports: []
 contradicts: []
 developed_by: []
@@ -17,6 +21,8 @@ related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-19
 verified_on:
+requires:
+  - "[[Active Voice]]"
 ---
 > [!summary]
 > Kaiser and Pherson's first rule for a topic sentence in an analytic paper is that it "includes analysis": a judgment that helps the reader follow the argument.[^1] Because it is a judgment, it carries some uncertainty, shown with [[Estimative Language|caveats]] like "probably," verbs like "suggest," or conditions beginning with "if".[^1] ==A well-written analytic topic sentence is also precise, clear, accurate, consistent, complete, and digestible==.[^2]

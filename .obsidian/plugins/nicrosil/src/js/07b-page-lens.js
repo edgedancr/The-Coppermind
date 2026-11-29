@@ -4,6 +4,149 @@
 const FOOTNOTES_HEADING = /^#{1,6}\s+Footnotes\s*$/i;
 
 /**
+ * The Connections map (4.11): a summary card in the page opens this window. The open page is a tile in the middle, the pages
+ * linking in are tiles on the left and the pages it links to are tiles on the right, each group of one link type under its
+ * own heading, with a line from every tile into or out of the page's tile, in the color of the type. Plain links start as
+ * one bundle tile per side and open into small tiles with the Plain links button.
+ */
+function linkGroups(lens, list, dir, key) {
+  const groups = [];
+  for (const t of Object.keys(LINK_TYPES)) {
+    const items = lens.neighbors(list.filter((e) => e.type === t), key);
+    if (items.length) groups.push({ t, label: LINK_TYPES[t][dir], color: LINK_TYPES[t].color, plain: t === "see", items });
+  }
+  return groups;
+}
+
+/** A page title split into at most `max` lines of about `chars` letters, ending in an ellipsis when it doesn't all fit. */
+function wrapTitle(name, chars, max) {
+  const lines = []; let cur = "", used = 0;
+  const words = name.split(/\s+/);
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    if (cur && (cur + " " + w).length > chars) {
+      if (lines.length === max - 1) { cur = clip(words.slice(i - (cur.split(" ").length)).join(" "), chars); used = words.length; break; }
+      lines.push(cur); cur = w;
+    } else cur = cur ? cur + " " + w : w;
+    used = i + 1;
+  }
+  if (cur) lines.push(clip(cur, chars));
+  return lines.slice(0, max);
+}
+
+class LinkMapModal extends Modal {
+  constructor(app, lens, file, groups) { super(app); this.lens = lens; this.file = file; this.groups = groups; }
+  onOpen() {
+    const { lens, groups, file } = this;
+    this.modalEl.addClass("cm-mmodal");
+    const el = this.contentEl; el.empty();
+    el.createEl("h2", { text: file.basename });
+    const bar = el.createDiv({ cls: "cm-mm-bar" });
+    bar.createSpan({ cls: "cm-sub", text: "Click a page to open it; Ctrl+click opens it in a new tab." });
+    const hasPlain = [...groups.inn, ...groups.out].some((g) => g.plain);
+    const key = "map:plain";
+    let all = lens.plugin.pageLensLists.has(key);
+    const tg = hasPlain ? bar.createEl("button", { cls: "cm-mm-toggle" }) : null;
+    const host = el.createDiv({ cls: "cm-mm-host" });
+    const render = () => {
+      host.empty();
+      if (tg) tg.setText(`Plain links: ${all ? "all" : "bundled"}`);
+      const W = Math.max(640, host.clientWidth - 6);
+      const CW = 150, TW = Math.max(180, Math.min(300, Math.floor((W - CW - 240 - 40) / 2)));
+      const cx0 = Math.round((W - CW) / 2), cx1 = cx0 + CW, chars = Math.floor((TW - 30) / 6.4);
+      const sides = {};
+      for (const d of ["inn", "out"]) {
+        let y = 20; const rows = [];
+        for (const g of groups[d]) {
+          if (g.plain && !all) { rows.push({ g, bundle: true, y, h: 38 }); y += 50; continue; }
+          rows.push({ g, head: true, y }); y += 18;
+          const th = g.plain ? 22 : 30, gp = g.plain ? 4 : 6;
+          for (const it of g.items) { rows.push({ g, it, y, h: th }); y += th + gp; }
+          y += 12;
+        }
+        sides[d] = { rows, h: y };
+      }
+      const H = Math.max(sides.inn.h, sides.out.h, 160) + 10, cy = H / 2;
+      const svg = svgEl(host, "svg", { class: "cm-mm-svg", width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Links of ${file.basename}` });
+      const defs = svgEl(svg, "defs");
+      const og = svgEl(defs, "linearGradient", { id: "cm-mm-og", x1: 0, y1: 0, x2: 1, y2: 1 });
+      svgEl(og, "stop", { offset: "0%", style: "stop-color: #e89a5a" });
+      svgEl(og, "stop", { offset: "100%", style: "stop-color: #86d2c1" });
+      const lineLayer = svgEl(svg, "g");
+      const lines = [];
+      const tiles = [];
+      for (const d of ["inn", "out"]) {
+        const S = sides[d], left = d === "inn", off = (H - 10 - S.h) / 2;
+        const tx = left ? 20 : W - 20 - TW;
+        const items = S.rows.filter((r) => !r.head);
+        items.forEach((r, k) => {
+          r.y += off;
+          const my = r.y + r.h / 2, x0 = left ? tx + TW : tx, x1 = left ? cx0 : cx1, mx = (x0 + x1) / 2;
+          const ay = cy - 30 + (k + 0.5) * (60 / items.length);
+          const w = r.bundle ? Math.min(16, 4 + r.g.items.length * 0.3) : r.g.plain ? 1 : 1.9;
+          const o = r.bundle ? 0.32 : r.g.plain ? 0.28 : 0.85;
+          const p = svgEl(lineLayer, "path", { class: "cm-mm-line", d: `M${x0},${my} C${mx},${my} ${mx},${ay} ${x1},${ay}`, "stroke-width": w, "stroke-opacity": o });
+          p.style.stroke = r.g.color;
+          lines.push({ r, p, w, o });
+        });
+        S.rows.filter((r) => r.head).forEach((r) => {
+          r.y += off;
+          const t = svgEl(svg, "text", { class: "cm-mm-head", x: left ? tx + TW : tx, y: r.y + 12, "text-anchor": left ? "end" : "start" }, `${r.g.label} · ${r.g.items.length}`);
+          t.style.fill = r.g.plain ? "#a99a85" : r.g.color;
+        });
+        items.forEach((r) => {
+          const gEl = svgEl(svg, "g", { class: "cm-mm-tile" + (r.bundle ? " is-bundle" : ""), tabindex: "0", role: "button" });
+          const rect = svgEl(gEl, "rect", { x: tx, y: r.y, width: TW, height: r.h, rx: r.bundle ? 8 : 5 });
+          rect.style.stroke = r.g.color;
+          if (!r.bundle) {
+            const edge = svgEl(gEl, "rect", { x: left ? tx + TW - 4 : tx, y: r.y, width: 4, height: r.h, class: "cm-mm-edge" });
+            edge.style.fill = r.g.color;
+            const st = lens.stateOf(r.it.path);
+            svgEl(gEl, "circle", { cx: left ? tx + 14 : tx + 16, cy: r.y + r.h / 2, r: 3.2, class: `cm-mm-dot${st ? " is-" + st : ""}` });
+            svgEl(gEl, "text", { x: left ? tx + 24 : tx + 26, y: r.y + r.h / 2 + 4, class: r.g.plain ? "is-small" : "" }, clip(r.it.name, chars));
+            svgEl(gEl, "title", {}, `${r.it.name} (${r.it.types.map(linkLabel).join(", ")})`);
+            const open = (e) => { this.close(); lens.go(r.it.path, e.ctrlKey || e.metaKey); };
+            gEl.addEventListener("click", open);
+            gEl.addEventListener("keydown", (e) => { if (e.key === "Enter") open(e); });
+          } else {
+            svgEl(gEl, "text", { x: tx + TW / 2, y: r.y + r.h / 2 - 2, "text-anchor": "middle" }, `${r.g.items.length} plain links`);
+            svgEl(gEl, "text", { x: tx + TW / 2, y: r.y + r.h / 2 + 13, "text-anchor": "middle", class: "is-small" }, "Click to show");
+            const flip = () => { all = true; lens.plugin.pageLensLists.add(key); render(); };
+            gEl.addEventListener("click", flip);
+            gEl.addEventListener("keydown", (e) => { if (e.key === "Enter") flip(); });
+          }
+          const hot = (on) => {
+            svg.classList.toggle("is-hovering", on);
+            lines.forEach((o) => {
+              const me = o.r === r;
+              o.p.setAttribute("stroke-opacity", on ? (me ? 1 : 0.07) : o.o);
+              o.p.setAttribute("stroke-width", on && me ? o.w + 1.2 : o.w);
+            });
+          };
+          gEl.addEventListener("mouseenter", () => hot(true)); gEl.addEventListener("mouseleave", () => hot(false));
+          gEl.addEventListener("focus", () => hot(true)); gEl.addEventListener("blur", () => hot(false));
+          tiles.push(gEl);
+        });
+      }
+      const c = svgEl(svg, "g", { class: "cm-mm-centre" });
+      svgEl(c, "rect", { x: cx0, y: cy - 48, width: CW, height: 96, rx: 11 });
+      const shown = wrapTitle(file.basename, 17, 3);
+      shown.forEach((ln, i) => svgEl(c, "text", { x: cx0 + CW / 2, y: cy - 28 + i * 16, "text-anchor": "middle" }, ln));
+      svgEl(c, "text", { x: cx0 + CW / 2, y: cy + 36, "text-anchor": "middle", class: "is-small" }, `${new Set(this.lens.lastInn.map((e) => e.from)).size} in · ${new Set(this.lens.lastOut.map((e) => e.to)).size} out`);
+      svgEl(c, "title", {}, file.basename);
+    };
+    if (tg) tg.addEventListener("click", () => { all = !all; if (all) lens.plugin.pageLensLists.add(key); else lens.plugin.pageLensLists.delete(key); render(); });
+    window.requestAnimationFrame(render);
+    if (typeof ResizeObserver !== "undefined") {
+      let last = 0;
+      this.ro = new ResizeObserver(() => { const w = host.clientWidth; if (Math.abs(w - last) > 40 && last) { last = w; render(); } else if (!last) last = w; });
+      this.ro.observe(host);
+    }
+  }
+  onClose() { if (this.ro) this.ro.disconnect(); this.contentEl.empty(); }
+}
+
+/**
  * Connections (4.9.0): the page's links drawn inside the page, above its Footnotes heading. Folded, it is
  * one line with the link counts and the page's biggest typed-link groups. Open, it shows the legend, the map and Enlarge,
  * then three folded lists: pages two steps away, the pages this one links to and the pages that link to it. Nicrosil
@@ -19,7 +162,7 @@ class PageLens extends MarkdownRenderChild {
     this.path = path;
     this.token = 0;
     this.sig = null;
-    this.cleanups = []; // stops the map's zoom watcher and animation when the section is redrawn or removed
+    this.cleanups = []; // stops anything the section left running when it is redrawn or removed
     this.rerender = debounce(() => this.render(), 600, true);
   }
   onload() {
@@ -95,7 +238,7 @@ class PageLens extends MarkdownRenderChild {
 
     const body = root.createDiv({ cls: "cm-plens-body cm-rel" });
     if (!out.length && !inn.length) body.createDiv({ cls: "cm-sub cm-rel-empty", text: "No links to or from this page yet." });
-    else { this.drawMap(body, file, out, inn); }
+    else { this.drawSummary(body, file, out, inn); }
 
     if (inAtlasScope(file.path)) {
       const s = this.section(body, "Two steps away, not linked yet", null);
@@ -145,96 +288,59 @@ class PageLens extends MarkdownRenderChild {
     return [...map.values()].sort((a, b) => typed(b) - typed(a) || (this.inDeg.get(b.path) || 0) - (this.inDeg.get(a.path) || 0) || a.name.localeCompare(b.name));
   }
 
-  /**
-   * The map (4.11): the pages linking in on the left and the pages this one links to on the right, grouped by link type. Each
-   * group shows its busiest pages and folds the rest behind "+ N more", and a band as thick as the group runs to the open page.
-   */
-  drawMap(root, file, out, inn) {
-    const wrap = root.createDiv({ cls: "cm-rb" });
-    const svg = svgEl(wrap, "svg", { class: "cm-rb-svg", "aria-hidden": "true" });
-    const bands = svgEl(svg, "g");
-    const cols = wrap.createDiv({ cls: "cm-rb-cols" });
-    const bandData = [];
-    const column = (cls, list, dir, key) => {
-      const col = cols.createDiv({ cls: `cm-rb-col ${cls}` });
-      for (const t of Object.keys(LINK_TYPES)) {
-        const items = this.neighbors(list.filter((e) => e.type === t), key);
-        if (!items.length) continue;
-        const info = LINK_TYPES[t];
-        const grp = col.createDiv({ cls: "cm-rb-group" });
-        grp.style.setProperty("--c", info.color);
-        const h = grp.createDiv({ cls: "cm-rb-head" });
-        const sw = h.createSpan({ cls: "cm-rel-swatch" });
-        sw.style.background = info.color; sw.style.setProperty("--c", info.color);
-        if (info.dash) sw.addClass("is-dashed");
-        h.createSpan({ cls: "cm-rb-label", text: info[dir] });
-        h.createSpan({ cls: "cm-rel-count", text: String(items.length) });
-        const rows = grp.createDiv({ cls: "cm-rb-rows" });
-        const key2 = `bundle:${dir}:${t}`;
-        const lim = items.length <= 5 ? items.length : 4;
-        const rowEls = items.map((it, i) => {
-          const row = rows.createDiv({ cls: "cm-rb-row", attr: { role: "button", tabindex: "0", title: it.name } });
-          const st = this.stateOf(it.path);
-          row.createSpan({ cls: `cm-rel-dot ${st ? "cm-rel-dot-" + st : ""}` }).setAttr("aria-label", STATE_LABELS[st]);
-          row.createSpan({ cls: "cm-rel-name", text: it.name });
-          row.addEventListener("click", (e) => this.go(it.path, e.ctrlKey || e.metaKey));
-          row.addEventListener("keydown", (e) => { if (e.key === "Enter") this.go(it.path, e.ctrlKey || e.metaKey); });
-          return row;
+  /** The summary card in the page: the groups flowing into and out of the page, and a button that opens the full map. */
+  drawSummary(root, file, out, inn) {
+    this.lastOut = out; this.lastInn = inn;
+    const groups = { inn: linkGroups(this, inn, "inn", (e) => e.from), out: linkGroups(this, out, "out", (e) => e.to) };
+    const card = root.createDiv({ cls: "cm-sm" });
+    const open = () => new LinkMapModal(this.app, this, file, groups).open();
+    const btn = card.createEl("button", { cls: "cm-sm-open", attr: { "aria-label": "Open the Connections map" } });
+    setIcon(btn.createSpan({ cls: "cm-sm-icon" }), "maximize-2");
+    btn.appendText("Open map");
+    btn.addEventListener("click", (e) => { e.stopPropagation(); open(); });
+    const svg = svgEl(card, "svg", { class: "cm-sm-svg", role: "img", "aria-label": `Summary of the links of ${file.basename}` });
+    const defs = svgEl(svg, "defs");
+    const og = svgEl(defs, "linearGradient", { id: "cm-sm-og", x1: 0, y1: 0, x2: 1, y2: 1 });
+    svgEl(og, "stop", { offset: "0%", style: "stop-color: #e89a5a" });
+    svgEl(og, "stop", { offset: "100%", style: "stop-color: #86d2c1" });
+    const layer = svgEl(svg, "g");
+    const nIn = new Set(inn.map((e) => e.from)).size, nOut = new Set(out.map((e) => e.to)).size;
+    const draw = () => {
+      const W = Math.max(360, Math.round(svg.getBoundingClientRect().width)), H = 92, cy = 46;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      layer.replaceChildren();
+      const TW = Math.min(190, Math.round(W * 0.3)), cx0 = Math.round((W - TW) / 2), cx1 = cx0 + TW;
+      for (const d of ["inn", "out"]) {
+        const gs = groups[d], left = d === "inn";
+        gs.forEach((g, i) => {
+          const y = 10 + (i + 0.5) * (72 / gs.length), ay = cy - 18 + (i + 0.5) * (36 / gs.length);
+          const x0 = left ? 30 : W - 30, x1 = left ? cx0 : cx1, mx = (x0 + x1) / 2;
+          const p = svgEl(layer, "path", { class: "cm-mm-line", d: `M${x0},${y} C${mx},${y} ${mx},${ay} ${x1},${ay}`, "stroke-width": g.plain ? Math.min(14, 2 + g.items.length * 0.25) : 1.4 + Math.min(5, g.items.length * 0.5), "stroke-opacity": g.plain ? 0.3 : 0.8 });
+          p.style.stroke = g.color;
         });
-        if (items.length > lim) {
-          const more = grp.createEl("button", { cls: "cm-rb-more" });
-          const sync = () => {
-            const open = this.plugin.pageLensLists.has(key2);
-            rowEls.forEach((r, i) => r.toggleClass("is-hidden", !open && i >= lim));
-            rows.toggleClass("is-open", open);
-            more.setText(open ? "Show fewer" : `+ ${items.length - lim} more`);
-          };
-          more.addEventListener("click", (e) => {
-            e.stopPropagation();
-            if (this.plugin.pageLensLists.has(key2)) this.plugin.pageLensLists.delete(key2); else this.plugin.pageLensLists.add(key2);
-            sync(); layout();
-          });
-          sync();
-        }
-        const band = svgEl(bands, "path", { fill: "none", stroke: info.color, "stroke-linecap": "round", class: "cm-rb-band" });
-        band.setAttribute("stroke-width", String(Math.min(14, 2 + items.length * 0.45)));
-        if (info.dash) band.setAttribute("stroke-dasharray", "6 5");
-        grp.addEventListener("mouseenter", () => band.classList.add("is-hl"));
-        grp.addEventListener("mouseleave", () => band.classList.remove("is-hl"));
-        bandData.push({ grp, band, dir });
       }
-      return col;
+      svgEl(layer, "rect", { class: "cm-sm-tile", x: cx0, y: cy - 34, width: TW, height: 68, rx: 10 });
+      const shown = wrapTitle(file.basename, Math.floor((TW - 20) / 7.4), 2);
+      const top = cy - 8 - (shown.length - 1) * 8;
+      shown.forEach((ln, i) => svgEl(layer, "text", { class: "cm-sm-name", x: W / 2, y: top + i * 16, "text-anchor": "middle" }, ln));
+      svgEl(layer, "text", { class: "cm-sm-sub", x: W / 2, y: cy + 24, "text-anchor": "middle" }, `${nIn} in · ${nOut} out`);
+      svgEl(layer, "title", {}, file.basename);
     };
-    column("is-in", inn, "inn", (e) => e.from);
-    const mid = cols.createDiv({ cls: "cm-rb-mid" });
-    column("is-out", out, "out", (e) => e.to);
-    const centre = mid.createDiv({ cls: "cm-rb-centre", attr: { title: file.basename } });
-    centre.createDiv({ cls: "cm-rb-centre-name", text: file.basename });
-    centre.createDiv({ cls: "cm-rb-centre-sub", text: `${new Set(inn.map((e) => e.from)).size} in · ${new Set(out.map((e) => e.to)).size} out` });
-
-    const layout = () => {
-      const w = wrap.getBoundingClientRect();
-      if (!w.width) return;
-      svg.setAttribute("width", String(w.width)); svg.setAttribute("height", String(w.height));
-      svg.setAttribute("viewBox", `0 0 ${w.width} ${w.height}`);
-      const c = centre.getBoundingClientRect();
-      const cy = c.top - w.top + c.height / 2;
-      for (const b of bandData) {
-        const g = b.grp.getBoundingClientRect();
-        const y = g.top - w.top + g.height / 2;
-        const x1 = b.dir === "inn" ? g.right - w.left : g.left - w.left;
-        const x2 = b.dir === "inn" ? c.left - w.left : c.right - w.left;
-        const mx = (x1 + x2) / 2;
-        b.band.setAttribute("d", `M${x1},${y} C${mx},${y} ${mx},${cy} ${x2},${cy}`);
-      }
-    };
+    draw();
+    window.requestAnimationFrame(draw);
     if (typeof ResizeObserver !== "undefined") {
-      const ro = new ResizeObserver(() => layout());
-      ro.observe(wrap);
+      let last = 0;
+      const ro = new ResizeObserver(() => { const w = Math.round(svg.getBoundingClientRect().width); if (w && w !== last) { last = w; draw(); } });
+      ro.observe(svg);
       this.cleanups.push(() => ro.disconnect());
     }
-    layout();
-    requestAnimationFrame(layout);
+    const chips = card.createDiv({ cls: "cm-sm-chips" });
+    for (const d of ["inn", "out"]) for (const g of groups[d]) {
+      if (g.plain) continue;
+      const c = chips.createSpan({ cls: "cm-plens-chip", text: `${g.label} ${g.items.length}` });
+      c.style.setProperty("--c", g.color);
+    }
+    card.addEventListener("click", open);
   }
 
   /** Pages two steps away that this page doesn't link with: each is linked with at least two of its neighbors. */

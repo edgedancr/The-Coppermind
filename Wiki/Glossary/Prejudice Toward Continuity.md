@@ -10,10 +10,12 @@ sources:
 type_of: []
 part_of: []
 example_of: []
-causes: []
+causes:
+  - "[[Intelligence Error and Intelligence Failure]]"
 counters: []
 applies_to: []
-supports: []
+supports:
+  - "[[Limits of Prediction]]"
 contradicts: []
 developed_by: []
 related: []

@@ -6,7 +6,8 @@ courses:
   - Intro to Intelligence
 sources:
   - "[[SRC - The 9-11 Commission Report]]"
-type_of: []
+type_of:
+  - "[[Intelligence (National Security)]]"
 part_of: []
 example_of: []
 causes: []

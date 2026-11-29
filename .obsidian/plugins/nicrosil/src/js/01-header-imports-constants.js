@@ -63,6 +63,7 @@ const {
   Plugin, Modal, Notice, MarkdownView, TFile, ItemView, FuzzySuggestModal,
   PluginSettingTab, Setting, MarkdownRenderChild, MarkdownRenderer, setIcon, addIcon, debounce, parseYaml, Menu, TFolder,
   Platform, normalizePath, requestUrl, editorInfoField, editorLivePreviewField,
+  Component, finishRenderMath, loadPdfJs, // the export (4.13.0); the last two are missing in older Obsidian, and the export checks for them
 } = require("obsidian");
 
 const INDEX_PATH = "_index.md";

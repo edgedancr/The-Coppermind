@@ -8,9 +8,16 @@ Run from the vault's top folder (or pass the vault's path):
     python Tools/health-check/coppermind_check.py --out "check.md"
     python Tools/health-check/coppermind_check.py path/to/vault --full
     python Tools/health-check/coppermind_check.py --unlinked "New Page" "Old Page=new alias"
+    python Tools/health-check/coppermind_check.py --untyped
+    python Tools/health-check/coppermind_check.py --untyped "LLMs & AI Security" --full
 
 `--unlinked` is for an ingest's link backfill (SCHEMAS/SCHEMA - Ingest.md, step 5), not the health check:
 it lists the first unlinked mention of each named page on every other page in Wiki/, and nothing else.
+
+`--untyped` is for the typing pass: it counts, per atlas topic (`_topics.md`, placed as Nicrosil's atlas places
+pages), the typed links there now, the linked pairs with no typed link, and the pages two steps away that aren't
+linked. `--untyped "Topic"` lists one topic's candidates with the sentence each link is in and both pages' summaries;
+`--json FILE` writes every candidate to a file.
 
 It reads files and never changes any. It needs only Python 3.8 or newer, with no extra packages.
 It prints a Markdown report: one row per health check (the same rows as the Health Check Report
@@ -20,6 +27,7 @@ The rules it follows are in SCHEMAS/SCHEMA - Health Check.md.
 
 import argparse
 import datetime as dt
+import math
 import os
 import random
 import re
@@ -698,6 +706,373 @@ def unlinked_report(v, specs):
     return "\n".join(out) + "\n"
 
 
+# ---------- typing pass candidates (--untyped) ----------
+
+SUMMARY_RE = re.compile(r"^>\s*\[!summary\][-+]?\s*(.*)$", re.I)
+NO_SUGGEST_TYPES = {"summary", "guide", "prompt"}   # never "two steps away" candidates (as Nicrosil's Connections)
+TOPICS_FILE = "_topics.md"
+SENT_SPLIT_RE = re.compile(r"(?<=[.!?])[\"')\]]*\s+(?=[A-Z0-9\[\*\"=(])")
+ABBREV_END_RE = re.compile(r"(?:\b[A-Z]\.)+[\"')\]]*$|\b(?:e\.g|i\.e|Mr|Ms|Mrs|Dr|St|Gen|Lt|Col|Sen|Rep|vs|v|No|p|pp|cf|al)\.$")
+SEE_ALSO_RE = re.compile(r"^\s*(?:>\s*)*(?:[-*+]\s*)?[*_]*(?:Used in|See also|See|Compare|Related|Also)\b[*_]*\s*:?", re.I)
+
+
+def plain_text(s):
+    """Links as their display words, no footnote markers or highlight/bold marks."""
+    s = re.sub(r"!?\[\[([^\]|]*)\|([^\]]*)\]\]", r"\2", s)
+    s = re.sub(r"!?\[\[([^\]#]*)(#[^\]]*)?\]\]", lambda m: m.group(1) or (m.group(2) or "").lstrip("#"), s)
+    s = re.sub(r"\[\^[^\]\s]+\]", "", s)
+    s = re.sub(r"==|\*+", "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def page_summary(pg, limit=260):
+    lines, on = [], False
+    for line in pg["body"].split("\n"):
+        m = SUMMARY_RE.match(line)
+        if m and not on:
+            on = True
+            if m.group(1).strip():
+                lines.append(m.group(1))
+            continue
+        if on:
+            if line.startswith(">"):
+                lines.append(line.lstrip(">").strip())
+            else:
+                break
+    s = plain_text(" ".join(lines))
+    return (s[:limit - 1].rstrip() + "…") if len(s) > limit else (s or "(no summary callout)")
+
+
+def sentence_start(line, col):
+    """The text of `line` from the start of the sentence that holds column `col`."""
+    starts = [0] + [m.end() for m in SENT_SPLIT_RE.finditer(line) if not ABBREV_END_RE.search(line[:m.start()])]
+    return line[max(s for s in starts if s <= col):]
+
+
+def sentence_at(line, col, target_words):
+    """The sentence of `line` around column `col`, as plain text, with the link's words marked «like this»."""
+    starts = [0] + [m.end() for m in SENT_SPLIT_RE.finditer(line) if not ABBREV_END_RE.search(line[:m.start()])]
+    start = max(s for s in starts if s <= col)
+    nxt = [s for s in starts if s > col]
+    end = nxt[0] if nxt else len(line)
+    raw = line[start:end]
+    raw = re.sub(r"^\s*(?:>\s*)*(?:[-*+]|\d+\.)?\s*(?:\[[ x]\]\s*)?", "", raw)
+    rel = col - start
+    # mark the link itself before the text is made plain
+    m = LINK_RE.search(raw, max(0, rel - (len(line) - len(line.lstrip())) - 8))
+    if m:
+        raw = raw[:m.start()] + "«" + m.group(0) + "»" + raw[m.end():]
+    s = plain_text(raw)
+    if len(s) > 320:
+        i = s.find("«")
+        s = ("…" if i > 160 else "") + s[max(0, i - 160):i + 160].strip() + "…"
+    return s
+
+
+def parse_topics_file(text):
+    topics, cur = [], None
+    for line in text.split("\n"):
+        h = re.match(r"^##\s+(.+?)\s*$", line)
+        if h and not line.startswith("###"):
+            cur = {"name": h.group(1).strip(), "anchors": []}
+            topics.append(cur)
+            continue
+        if cur is not None and re.match(r"^\s*[-*]\s", line):
+            cur["anchors"] += [parse_link(m.group(2))[0] for m in LINK_RE.finditer(line)]
+    return topics
+
+
+def assign_topics(ids, adj, anchors, restart=0.25, rounds=40):
+    """The same placement as Nicrosil's atlas (assignTopics in src/js/06-atlas-helpers-links.js)."""
+    n, T = len(ids), len(anchors)
+    ix = {p: i for i, p in enumerate(ids)}
+    nb = [[(ix[j], w) for j, w in adj.get(p, {}).items() if j in ix] for p in ids]
+    wsum = [sum(w for _, w in l) for l in nb]
+    pinned = {}
+    for t, lst in enumerate(anchors):
+        for p in lst:
+            if p in ix and ix[p] not in pinned:
+                pinned[ix[p]] = t
+    scores = []
+    for t in range(T):
+        seeds = [ix[p] for p in anchors[t] if p in ix and pinned.get(ix[p]) == t]
+        s0 = [0.0] * n
+        for i in seeds:
+            s0[i] = 1 / len(seeds)
+        pv = list(s0)
+        for _ in range(rounds if seeds else 0):
+            q = [0.0] * n
+            for i in range(n):
+                if not pv[i] or not wsum[i]:
+                    continue
+                share = pv[i] * (1 - restart) / wsum[i]
+                for j, w in nb[i]:
+                    q[j] += share * w
+            pv = [q[i] + restart * s0[i] for i in range(n)]
+        scores.append(pv)
+    topic = {}
+    for p, i in ix.items():
+        best, bv = -1, 0.0
+        for t in range(T):
+            val = scores[t][i] / max(1, wsum[i])
+            if val > bv:
+                best, bv = t, val
+        topic[p] = pinned[i] if i in pinned else (best if bv > 1e-12 else -1)
+    return topic
+
+
+def suggest_links(pid, adj, skip, min_via=2, limit=6):
+    """Pages two steps away (suggestLinks in src/js/06-atlas-helpers-links.js, as Connections shows them)."""
+    mine = adj.get(pid, {})
+    cand = {}
+    for nbr in mine:
+        nn = adj.get(nbr, {})
+        w = 1 / math.log(2 + len(nn))
+        for c in nn:
+            if c == pid or c in mine or skip(c):
+                continue
+            o = cand.setdefault(c, {"id": c, "via": [], "score": 0.0})
+            o["via"].append(nbr)
+            o["score"] += w
+    for o in cand.values():
+        o["score"] /= math.sqrt(1 + len(adj.get(o["id"], {})))
+    out = [o for o in cand.values() if len(o["via"]) >= min_via]
+    out.sort(key=lambda o: (-o["score"], o["id"]))
+    return out[:limit]
+
+
+def typing_data(v):
+    """Everything the typing pass needs: the link graph, the topics, and the three kinds of candidate."""
+    atlas = sorted(p for p in v.pages if p.endswith(".md") and (p.startswith("Wiki/") or p.startswith("Perspectives/")))
+    in_atlas = set(atlas)
+    wiki = [p for p in atlas if p.startswith("Wiki/")]
+    in_wiki = set(wiki)
+    typed = defaultdict(set)              # (from, to) -> types
+    mentions = defaultdict(list)          # (from, to) -> [(where, line_no, sentence)]
+    for p in atlas:
+        pg = v.pages[p]
+        # properties: typed links, and links in any other property (sources, aliases …)
+        key = None
+        for k, line in enumerate(pg["fm_text"].split("\n")):
+            km = re.match(r"^([A-Za-z_][\w-]*):", line)
+            if km and not line.startswith((" ", "\t")):
+                key = km.group(1)
+            for m in LINK_RE.finditer(line):
+                tgt = v.resolve(parse_link(m.group(2))[0], p)
+                if not tgt or tgt == p or tgt not in in_atlas:
+                    continue
+                if key in TYPED:
+                    typed[(p, tgt)].add(key)
+                else:
+                    mentions[(p, tgt)].append((f"property `{key}`", k + 2, ""))
+        # the text
+        lines = pg["clean"].split("\n")
+        for i, line in enumerate(lines):
+            for m in LINK_RE.finditer(line):
+                tgt = v.resolve(parse_link(m.group(2))[0], p)
+                if not tgt or tgt == p or tgt not in in_atlas:
+                    continue
+                where = ("footnote" if re.match(r"^\[\^[^\]\s]+\]:", line) else "heading" if line.lstrip().startswith("#")
+                         else "see-also line" if SEE_ALSO_RE.match(sentence_start(line, m.start())) else "text")
+                mentions[(p, tgt)].append((where, i + (pg["fm_lines"] + 2 if pg["fm_text"] else 1),
+                                           sentence_at(line, m.start(), m.group(0))))
+    # the atlas's graph: a typed link weighs 2 per type, any other link 1, once per direction
+    adj = defaultdict(dict)
+    def add(a, b, w):
+        adj[a][b] = adj[a].get(b, 0) + w
+        adj[b][a] = adj[b].get(a, 0) + w
+    for (a, b), ts in typed.items():
+        add(a, b, 2 * len(ts))
+    for (a, b) in mentions:
+        if (a, b) not in typed:
+            add(a, b, 1)
+    for p in atlas:
+        adj.setdefault(p, {})
+    # topics, placed as the atlas places them
+    tp = v.pages.get(TOPICS_FILE)
+    topics = parse_topics_file(tp["text"]) if tp else []
+    anchors = [[t for t in (v.resolve(a, TOPICS_FILE) for a in tpc["anchors"]) if t in in_atlas] for tpc in topics]
+    topic_of = assign_topics(atlas, adj, anchors)
+    names = [t["name"] for t in topics]
+    tname = lambda p: names[topic_of[p]] if topic_of.get(p, -1) >= 0 else "No topic yet"
+    ptype = lambda p: str(v.pages[p]["fm"].get("type") or "")
+    status = lambda p: str(v.pages[p]["fm"].get("status") or "")
+
+    def evidence(a, b):
+        return [(a, w, ln, s) for w, ln, s in mentions.get((a, b), [])] + [(b, w, ln, s) for w, ln, s in mentions.get((b, a), [])]
+
+    # job 1: the typed links there now (`related` to retype; the rest to check against the 13.0 types)
+    existing = []
+    for (a, b), ts in sorted(typed.items()):
+        if a not in in_wiki or b not in in_wiki:
+            continue
+        for t in sorted(ts, key=TYPED.index):
+            hint = ""
+            if t == "related":
+                hint = "retype: `related` is the last resort"
+            elif ptype(a) == "summary" and t != "summarizes":
+                hint = "a summary page: `summarizes`?"
+            elif t == "counters":
+                hint = "13.0 check: a risk that undermines its target is now `threatens`, not `counters`"
+            elif t == "applies_to":
+                hint = "13.0 check: a rule that calls for a practice is now `requires`, not `applies_to`"
+            existing.append({"from": a, "to": b, "type": t, "hint": hint, "evidence": evidence(a, b)})
+    # job 2: pages linked with each other but with no typed link either way
+    untyped, seen = [], set()
+    for (a, b) in sorted(mentions):
+        if a not in in_wiki or b not in in_wiki:
+            continue
+        pair = tuple(sorted((a, b)))
+        if pair in seen or (a, b) in typed or (b, a) in typed:
+            continue
+        seen.add(pair)
+        ev = evidence(*pair)
+        if all(w == "footnote" for _, w, _, _ in ev):
+            continue                        # cited in a footnote only: a citation, not a relation
+        untyped.append({"a": pair[0], "b": pair[1], "evidence": ev,
+                        "see_only": all(w in ("see-also line", "footnote") or w.startswith("property") for _, w, _, _ in ev)})
+    # job 3: pages two steps away that aren't linked
+    skip = lambda c: c not in in_wiki or ptype(c) in NO_SUGGEST_TYPES
+    new, seen = [], set()
+    for p in wiki:
+        if ptype(p) in NO_SUGGEST_TYPES:
+            continue
+        for s in suggest_links(p, adj, skip):
+            pair = tuple(sorted((p, s["id"])))
+            if pair in seen:
+                continue
+            seen.add(pair)
+            new.append({"a": p, "b": s["id"], "via": sorted(s["via"]), "score": s["score"]})
+    has_typed = {x for k in typed for x in k}
+    return {"wiki": wiki, "typed": typed, "topics": names, "topic_of": topic_of, "tname": tname, "ptype": ptype,
+            "status": status, "has_typed": has_typed, "existing": existing, "untyped": untyped, "new": new}
+
+
+def candidate_topic(D, c):
+    """A candidate belongs to the topic of the page its evidence starts on (the first page holding the link)."""
+    if "from" in c:
+        return D["tname"](c["from"])
+    starts = [e[0] for e in c.get("evidence", []) if e[1] != "footnote"] or [c["a"]]
+    return D["tname"](starts[0])
+
+
+def untyped_report(v, topic=None, full=False, json_out=None):
+    D = typing_data(v)
+    tname, ptype, status = D["tname"], D["ptype"], D["status"]
+    wiki = D["wiki"]
+    order = D["topics"] + ["No topic yet"]
+    groups = {t: {"pages": [], "existing": [], "related": [], "untyped": [], "new": []} for t in order}
+    for p in wiki:
+        groups[tname(p)]["pages"].append(p)
+    for c in D["existing"]:
+        groups[candidate_topic(D, c)]["related" if c["type"] == "related" else "existing"].append(c)
+    for c in D["untyped"]:
+        groups[candidate_topic(D, c)]["untyped"].append(c)
+    for c in D["new"]:
+        groups[candidate_topic(D, c)]["new"].append(c)
+
+    if json_out:
+        import json
+        rows = []
+        for t in order:
+            g = groups[t]
+            for kind in ("related", "existing", "untyped", "new"):
+                for c in g[kind]:
+                    r = {"topic": t, "kind": kind}
+                    for k in ("from", "to", "a", "b"):
+                        if k in c:
+                            r[k] = name(c[k])
+                    for k in ("type", "hint", "score", "see_only"):
+                        if k in c:
+                            r[k] = c[k]
+                    if "via" in c:
+                        r["via"] = [name(x) for x in c["via"]]
+                    r["evidence"] = [{"page": name(e[0]), "where": e[1], "line": e[2], "sentence": e[3]} for e in c.get("evidence", [])]
+                    rows.append(r)
+        with open(json_out, "w", encoding="utf-8") as f:
+            json.dump(rows, f, ensure_ascii=False, indent=1)
+
+    mix = Counter(c["type"] for c in D["existing"])
+    n_typed = sum(mix.values())
+    no_typed = [p for p in wiki if p not in D["has_typed"]]
+    verified = lambda ps: sum(1 for p in set(ps) if status(p) == "verified")
+    out = ["Candidates for the typing pass. Nothing was changed. Job 1: typed links there now (`related` to retype, "
+           "the rest to check against the 13.0 types). Job 2: pages linked in the text or a property, with no typed "
+           "link either way. Job 3: pages two steps away (linked with at least two of a page's neighbors, not with it; "
+           "summaries, guides and prompts skipped). Grouped by the atlas topic of the page the evidence is on.", ""]
+    if topic is None:
+        out += [f"**Wiki pages:** {len(wiki)}. **Typed links between them:** {n_typed}, of which `related` {mix['related']} "
+                f"({(mix['related'] / n_typed * 100) if n_typed else 0:.0f}%). "
+                f"**Pages with no typed link in or out:** {len(no_typed)} ({len(no_typed) / len(wiki) * 100:.0f}%).", ""]
+        out += [f"**Job 1:** {mix['related']} `related` links to retype; {n_typed - mix['related']} other typed links to check "
+                f"({sum(1 for c in D['existing'] if c['hint'] and c['type'] != 'related')} with a 13.0 hint). "
+                f"**Job 2:** {len(D['untyped'])} untyped linked pairs ({sum(1 for c in D['untyped'] if c['see_only'])} of them "
+                f"linked only by \"Used in\" / \"See\" / \"Compare\" lines or a property). **Job 3:** {len(D['new'])} two-steps-away pairs "
+                f"(at most 6 per page, as Connections lists them).", ""]
+        out += ["| Topic | Pages | No typed link | Verified | Job 1 `related` | Job 1 other | Job 2 untyped | Job 3 two steps | Batches of ~35 |",
+                "|---|---|---|---|---|---|---|---|---|"]
+        for t in order:
+            g = groups[t]
+            if not g["pages"] and not any(g[k] for k in ("existing", "related", "untyped", "new")):
+                continue
+            n = len(g["related"]) + len(g["existing"]) + len(g["untyped"]) + len(g["new"])
+            out.append(f"| {t} | {len(g['pages'])} | {sum(1 for p in g['pages'] if p not in D['has_typed'])} | "
+                       f"{verified(g['pages'])} | {len(g['related'])} | {len(g['existing'])} | {len(g['untyped'])} | "
+                       f"{len(g['new'])} | {max(1, round(n / 35)) if n else 0} |")
+        out += ["", "Run with `--untyped \"<topic>\"` to list one topic's candidates with their evidence."]
+        return "\n".join(out) + "\n"
+
+    match = [t for t in order if t.lower() == topic.lower()] or [t for t in order if topic.lower() in t.lower()]
+    if not match:
+        return f"No topic called \"{topic}\". Topics: " + ", ".join(order) + "\n"
+    t = match[0]
+    g = groups[t]
+    limit = None if full else 40
+    def page_line(p):
+        tag = "" if p in D["has_typed"] else "; no typed link yet"
+        return f"[[{name(p)}]] ({ptype(p) or '?'}, {status(p) or '?'}{tag}): {page_summary(v.pages[p])}"
+    def ev_lines(c):
+        lines = []
+        for pg, where, ln, s in c.get("evidence", []):
+            if where.startswith("property"):
+                lines.append(f"  - on [[{name(pg)}]], line {ln}: only in {where}")
+            else:
+                lines.append(f"  - on [[{name(pg)}]], line {ln}{'' if where == 'text' else ' (' + where + ')'}: \"{s}\"")
+        return lines or ["  - no link in the text (the typed link is the only link)"]
+    out += [f"## {t}", "", f"{len(g['pages'])} pages; {sum(1 for p in g['pages'] if p not in D['has_typed'])} with no typed link; "
+            f"{verified(g['pages'])} verified.", ""]
+    sections = [("Job 1: `related` links to retype", g["related"]), ("Job 1: other typed links to check against 13.0", g["existing"]),
+                ("Job 2: linked pairs with no typed link", g["untyped"]), ("Job 3: two steps away, not linked", g["new"])]
+    for title, items in sections:
+        out += [f"### {title} ({len(items)})", ""]
+        if not items:
+            out += ["- None.", ""]
+            continue
+        shown = items if limit is None else items[:limit]
+        for c in shown:
+            if "from" in c:
+                out.append(f"- [[{name(c['from'])}]] → {c['type']} → [[{name(c['to'])}]]" + (f" — {c['hint']}" if c["hint"] else ""))
+                pages = (c["from"], c["to"])
+            else:
+                extra = ""
+                if tname(c["a"]) != tname(c["b"]):
+                    extra = f" (crosses topics: {tname(c['a'])} / {tname(c['b'])})"
+                if c.get("see_only"):
+                    extra += " — see-also links only (rule 3: keep it plain unless a type fits)"
+                out.append(f"- [[{name(c['a'])}]] — [[{name(c['b'])}]]{extra}")
+                pages = (c["a"], c["b"])
+            for p in pages:
+                out.append(f"  - {page_line(p)}")
+            if "via" in c:
+                out.append(f"  - linked with both: " + ", ".join(f"[[{name(x)}]]" for x in c["via"]) + f" (score {c['score']:.2f})")
+            else:
+                out += ev_lines(c)
+        if limit is not None and len(items) > limit:
+            out.append(f"- …and {len(items) - limit} more (run with `--full` to list them all)")
+        out.append("")
+    return "\n".join(out) + "\n"
+
+
 def main():
     ap = argparse.ArgumentParser(description="Run the Coppermind's mechanical health checks.")
     ap.add_argument("vault", nargs="?", default=".", help="the vault's top folder (default: the current folder)")
@@ -706,6 +1081,10 @@ def main():
     ap.add_argument("--unlinked", nargs="+", metavar="PAGE",
                     help="for an ingest's link backfill: list unlinked mentions of these pages (title and aliases) "
                          "in Wiki/; write \"Page=alias\" to search for one alias only")
+    ap.add_argument("--untyped", nargs="?", const="", metavar="TOPIC",
+                    help="for the typing pass: count the typed-link candidates per atlas topic, or list one topic's "
+                         "candidates with their evidence")
+    ap.add_argument("--json", metavar="FILE", help="with --untyped: also write every candidate to this JSON file")
     ap.add_argument("--today", help=argparse.SUPPRESS)
     a = ap.parse_args()
     root = os.path.abspath(a.vault)
@@ -714,6 +1093,8 @@ def main():
     today = a.today or dt.date.today().isoformat()
     if a.unlinked:
         text = unlinked_report(Vault(root), a.unlinked)
+    elif a.untyped is not None:
+        text = untyped_report(Vault(root), a.untyped or None, a.full, a.json)
     else:
         R, info = run(root, today, a.full)
         text = report(R, info, today, a.full)

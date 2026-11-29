@@ -18,6 +18,9 @@ body {
   /* Tinmind Gradient Style (2.18.3): the Tinmind's counterpart, a grey-to-lilac gradient and its glow, for every gradient title on the Tinmind's pages and in its mode. It uses the same font as the Coppermind's (--cm-gradient-font). Change them here and every Tinmind title follows: the Tinmind page's title, the Tinmind button, and, while Tinmind mode is on, every title the Coppermind Gradient Style draws, because the mode points --cm-gradient and --cm-gradient-glow at these two. */
   --cm-tin-gradient: linear-gradient(100deg, #b0b0bd 0%, #f1f0f8 21%, #b0b0bd 32%, #b8a3f2 100%);
   --cm-tin-gradient-glow: drop-shadow(0 0 7px rgba(175, 170, 200, 0.4)) drop-shadow(0 0 16px rgba(170, 135, 240, 0.28));
+  /* Logo gradients (4.12.1): the two logos wear their gradient style's colors, laid corner to corner across the tall shape. Change them here and every logo follows. */
+  --cm-logo-gradient: linear-gradient(to bottom right, #d99a62 0%, #f6d3a8 21%, #d99a62 32%, #86d2c1 100%);
+  --cm-tin-logo-gradient: linear-gradient(to bottom right, #b0b0bd 0%, #f1f0f8 21%, #b0b0bd 32%, #b8a3f2 100%);
 }
 /* Coppermind Gradient Style: add this class to a title in a new feature to get the whole style. */
 .cm-gradient-style {

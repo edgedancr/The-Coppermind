@@ -2,11 +2,20 @@
 type: glossary
 status: draft
 aliases: []
-courses: ["Intro to Intelligence", "SAIL"]
-sources: ["[[SRC - Intro to Intelligence Class Notes (Fall 2026)]]", "[[SRC - SAIL Class Notes (Fall 2026)]]", "[[SRC - Analytic Culture in the US Intelligence Community (Johnston)]]"]
+courses:
+  - Intro to Intelligence
+  - SAIL
+sources:
+  - "[[SRC - Intro to Intelligence Class Notes (Fall 2026)]]"
+  - "[[SRC - SAIL Class Notes (Fall 2026)]]"
+  - "[[SRC - Analytic Culture in the US Intelligence Community (Johnston)]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-11
 verified_on:
+counters:
+  - "[[Confirmation Bias]]"
+applies_to:
+  - "[[Intelligence Analysis]]"
 ---
 > [!summary]
 > **Structured analytic technique:** a term Intro to Intelligence named as one students need to know.[^1] SAIL described [[Analysis of Competing Hypotheses]] as a structured analytic technique.[^2] Joseph Gartin describes structured analytic techniques as intended to counteract the biases that cloud analysts' perceptions and warp their predictions, with Richards Heuer's *Psychology of Intelligence Analysis* (1999) the benchmark.[^3] Stephen Marrin cites researchers who warn that they still rest on subjective inputs.[^4] [[Rob Johnston]] identified at least 160 analytic methods but no standardized doctrine of which works best for which problem.[^5]

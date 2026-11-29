@@ -1,12 +1,15 @@
 ---
 type: summary
 status: draft
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - How to Write an Intelligence Product in BLUF Format]]"]
-related: ["[[Bottom Line Up Front]]"]
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - How to Write an Intelligence Product in BLUF Format]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-19
 verified_on:
+summarizes:
+  - "[[Bottom Line Up Front]]"
 ---
 ## Executive Summary
 The handout teaches the bottom-line-up-front (BLUF) format using a Justice Department drug intelligence assessment as its model.[^1] Intelligence products must be tailored to busy policymakers and commanders, and BLUF lets them find and understand what they need quickly.[^2] Each paragraph opens with a sentence that covers everything in it, and the details follow from most to least important.[^3] It walks through a product's parts, from background and analysis to context and outlook, and stresses accuracy, brevity, and clarity.[^4] The title, executive summary, and introduction are written last.[^5]

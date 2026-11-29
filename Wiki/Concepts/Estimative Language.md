@@ -1,11 +1,18 @@
 ---
 type: concept
 status: draft
-aliases: ["Words of Estimative Probability", "Expressions of Likelihood", "Likelihood Terms"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - ICD 203, Analytic Standards]]", "[[SRC - Intelligence Is NOT About Telling Truth to Power]]", "[[SRC - The Future of Analysis]]", "[[SRC - The Limits of Prediction]]"]
+aliases:
+  - Words of Estimative Probability
+  - Expressions of Likelihood
+  - Likelihood Terms
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - ICD 203, Analytic Standards]]"
+  - "[[SRC - Intelligence Is NOT About Telling Truth to Power]]"
+  - "[[SRC - The Future of Analysis]]"
+  - "[[SRC - The Limits of Prediction]]"
 type_of: []
-part_of: ["[[ICD 203 Analytic Standards]]"]
 example_of: []
 causes: []
 counters: []

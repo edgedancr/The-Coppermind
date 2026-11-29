@@ -14,6 +14,11 @@ sources:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-11
 verified_on: 2026-11-23
+threatens:
+  - "[[Analytic Objectivity]]"
+  - "[[Intelligence (National Security)]]"
+part_of:
+  - "[[Themes in U.S. Intelligence]]"
 ---
 > [!summary]
 > Politicized intelligence is giving the intelligence you think the client wants, instead of what the information actually supports.[^1] Intro to Intelligence taught that it happens when strong preferences about a topic shape the analysis, and that ==any and all of these preferences may influence and bias the analysis==.[^2]

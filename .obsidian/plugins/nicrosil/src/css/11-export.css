@@ -1,0 +1,18 @@
+
+/* ---------- export (4.13.0): the Export dialog; the exported page's own styles are in 13d-export.js ---------- */
+.cm-export-host { position: fixed; left: -10000px; top: 0; width: 780px; opacity: 0; pointer-events: none; }
+.cm-export-modal { width: 640px; max-width: 94vw; }
+.cm-export-modal h2 { margin-top: 0; }
+.cm-ex-list { margin: 10px 0 6px; border: 1px solid var(--background-modifier-border); border-radius: 8px; max-height: 260px; overflow-y: auto; }
+.cm-ex-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 1px solid var(--background-modifier-border); }
+.cm-ex-row:last-child { border-bottom: 0; }
+.cm-ex-num { width: 1.6em; text-align: right; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.cm-ex-name { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.cm-ex-name > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-ex-path { font-size: var(--font-ui-smaller); color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-ex-btn { padding: 2px 4px; }
+.cm-ex-btn:disabled { opacity: 0.3; }
+.cm-ex-list > .cm-sub { padding: 10px; }
+.cm-ex-add { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+.cm-ex-opts { border-top: 1px solid var(--background-modifier-border); }
+.cm-ex-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }

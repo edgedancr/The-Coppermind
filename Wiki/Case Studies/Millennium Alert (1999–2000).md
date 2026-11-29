@@ -1,17 +1,23 @@
 ---
 type: case-study
 status: draft
-aliases: ["Millennium Plots", "Millennium Crisis"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - The 9-11 Commission Report]]"]
+aliases:
+  - Millennium Plots
+  - Millennium Crisis
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - The 9-11 Commission Report]]"
 year: 1999
 type_of: []
 part_of: []
-example_of: []
+example_of:
+  - "[[Terrorist Travel]]"
 causes: []
 counters: []
 applies_to: []
-supports: ["[[Need to Share]]"]
+supports:
+  - "[[Need to Share]]"
 contradicts: []
 developed_by: []
 related: []

@@ -1,9 +1,16 @@
 ---
 type: case-study
 status: draft
-aliases: ["9/11", "9/11 Attacks", "September 11"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - Grammar Summaries, Weeks 2-7]]", "[[SRC - Intro to Intelligence Class Notes (Fall 2026)]]", "[[SRC - The 9-11 Commission Report]]"]
+aliases:
+  - 9/11
+  - 9/11 Attacks
+  - September 11
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - Grammar Summaries, Weeks 2-7]]"
+  - "[[SRC - Intro to Intelligence Class Notes (Fall 2026)]]"
+  - "[[SRC - The 9-11 Commission Report]]"
 year: 2001
 type_of: []
 part_of: []
@@ -11,7 +18,8 @@ example_of: []
 causes: []
 counters: []
 applies_to: []
-supports: []
+supports:
+  - "[[Need to Share]]"
 contradicts: []
 developed_by: []
 related: []

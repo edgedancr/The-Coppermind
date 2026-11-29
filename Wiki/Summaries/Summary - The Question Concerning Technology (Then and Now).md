@@ -8,6 +8,8 @@ sources:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+summarizes:
+  - "[[Enframing]]"
 ---
 ## Executive Summary
 A Then & Now video explains [[Martin Heidegger]]'s 1954 essay "The Question Concerning Technology" and applies it to social media.[^1] As the video presents it, Heidegger argues that the essence of technology "is by no means anything technical": technology is not just a means to an end but a way of revealing, of bringing something hidden into the open.[^2] Modern technology, the video says, reveals the world as [[Standing Reserve|standing reserve]], resources stockpiled and ready for use, and Heidegger calls this [[Enframing|enframing]].[^3] Where enframing reigns, Heidegger writes, there is danger "in the highest sense".[^4] The narrator applies this to social media, where users' data and connections become standing reserve presented back to them as the status quo.[^4]

@@ -1,18 +1,24 @@
 ---
 type: concept
 status: draft
-aliases: ["Analytic Culture in the US Intelligence Community", "Johnston's Findings"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - Analytic Culture in the US Intelligence Community (Johnston)]]"]
+aliases:
+  - Analytic Culture in the US Intelligence Community
+  - Johnston's Findings
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - Analytic Culture in the US Intelligence Community (Johnston)]]"
 type_of: []
 part_of: []
 example_of: []
-causes: []
+causes:
+  - "[[Confirmation Bias]]"
 counters: []
 applies_to: []
 supports: []
 contradicts: []
-developed_by: []
+developed_by:
+  - "[[Rob Johnston]]"
 related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-19
