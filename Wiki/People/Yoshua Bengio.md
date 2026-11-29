@@ -1,6 +1,6 @@
 ---
 type: person
-status: draft
+status: verified
 aliases:
   - Bengio
 courses:
@@ -9,7 +9,7 @@ sources:
   - "[[SRC - The Catastrophic Risks of AI and a Safer Path]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
-verified_on:
+verified_on: 2026-11-29
 ---
 > [!summary]
 > Yoshua Bengio is a computer scientist whose research, by his account, was foundational to AI as we know it today; he and his colleagues earned top prizes in the field, and people call him a "godfather of AI".[^1] He appears in the Coppermind for his TED talk warning of AI's catastrophic risks, assigned in SAIL Module 5.

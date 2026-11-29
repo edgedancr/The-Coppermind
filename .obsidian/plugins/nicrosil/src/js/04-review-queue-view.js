@@ -27,12 +27,38 @@ class QueueView extends ItemView {
 
     // controls
     const controls = root.createDiv({ cls: "cm-controls" });
-    const sel = controls.createEl("select", { cls: "dropdown" });
+    // sort menu: a custom dropdown in the CGS look (4.13.2), in place of the native select
+    const menu = controls.createDiv({ cls: "cm-qmenu" });
+    const trig = menu.createEl("button", { cls: "cm-qmenu-btn" });
+    trig.setAttr("aria-haspopup", "listbox");
+    trig.setAttr("aria-expanded", "false");
+    trig.createSpan({ cls: "cm-qmenu-label", text: SORTS[p.settings.sort] || SORTS.clean });
+    trig.createSpan({ cls: "cm-qmenu-caret" });
+    const pop = menu.createDiv({ cls: "cm-qmenu-list" });
+    pop.setAttr("role", "listbox");
+    let onDoc = null;
+    const closeMenu = () => {
+      menu.removeClass("is-open");
+      trig.setAttr("aria-expanded", "false");
+      if (onDoc) { document.removeEventListener("mousedown", onDoc, true); document.removeEventListener("keydown", onDoc, true); onDoc = null; }
+    };
     Object.entries(SORTS).forEach(([k, v]) => {
-      const o = sel.createEl("option", { text: v, value: k });
-      if (k === p.settings.sort) o.selected = true;
+      const o = pop.createEl("button", { cls: "cm-qmenu-opt" + (k === p.settings.sort ? " is-on" : ""), text: v });
+      o.setAttr("role", "option");
+      o.setAttr("aria-selected", k === p.settings.sort ? "true" : "false");
+      o.addEventListener("click", async () => { closeMenu(); p.settings.sort = k; await p.persist(); p.renderAll(); });
     });
-    sel.addEventListener("change", async () => { p.settings.sort = sel.value; await p.persist(); p.renderAll(); });
+    trig.addEventListener("click", () => {
+      if (menu.hasClass("is-open")) { closeMenu(); return; }
+      menu.addClass("is-open");
+      trig.setAttr("aria-expanded", "true");
+      onDoc = (e) => {
+        if (e.type === "keydown") { if (e.key === "Escape") closeMenu(); return; }
+        if (!menu.contains(e.target)) closeMenu();
+      };
+      document.addEventListener("mousedown", onDoc, true);
+      document.addEventListener("keydown", onDoc, true);
+    });
     const auto = controls.createEl("label", { cls: "cm-auto" });
     const cb = auto.createEl("input", { type: "checkbox" });
     cb.checked = p.settings.autoAdvance;
@@ -92,11 +118,34 @@ class QueueView extends ItemView {
       const list = root.createDiv({ cls: "cm-list" });
       list.createDiv({ cls: "cm-list-head", text: `${title} (${rows.length})` });
       let lastGroup = null;
+      let hidden = false;
+      const counts = {};
+      rows.forEach((i) => { counts[i.group] = (counts[i.group] || 0) + 1; });
       rows.forEach((item) => {
         if (p.settings.sort === "type" && item.group !== lastGroup) {
-          list.createDiv({ cls: "cm-group", text: item.group });
+          // page type headers fold their rows (4.13.2); the folded types are remembered per list
+          const key = `${title}|${item.group}`;
+          const folded = (p.settings.foldedGroups || []).includes(key);
+          const head = list.createDiv({ cls: "cm-group is-fold" + (folded ? " is-closed" : "") });
+          head.setAttr("role", "button");
+          head.setAttr("tabindex", "0");
+          head.setAttr("aria-expanded", folded ? "false" : "true");
+          head.createSpan({ cls: "cm-group-caret" });
+          head.createSpan({ cls: "cm-group-name", text: item.group });
+          head.createSpan({ cls: "cm-group-count", text: String(counts[item.group]) });
+          const toggle = async () => {
+            const cur = new Set(p.settings.foldedGroups || []);
+            if (cur.has(key)) cur.delete(key); else cur.add(key);
+            p.settings.foldedGroups = [...cur];
+            await p.persist();
+            p.renderAll();
+          };
+          head.addEventListener("click", toggle);
+          head.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
           lastGroup = item.group;
+          hidden = folded;
         }
+        if (hidden) return;
         const row = list.createDiv({ cls: "cm-row" });
         if (cur && item.path === cur.path) row.addClass("is-current");
         if (p.skipped.includes(item.path)) row.addClass("is-skipped");

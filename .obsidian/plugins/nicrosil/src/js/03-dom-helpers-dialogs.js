@@ -108,6 +108,7 @@ class ReviewModal extends Modal {
     }
 
     el.createDiv({
+      cls: "cm-ask",
       text: isVerify
         ? "What did you change or fix, and why? (optional; leave blank if nothing)"
         : "Why are you rejecting it? (required)",

@@ -907,7 +907,15 @@
       "group": "none",
       "open": true
     },
-    "exportDir": "C:\\Users\\harri\\Downloads"
+    "exportDir": "C:\\Users\\harri\\Downloads",
+    "foldedGroups": [
+      "New drafts|Concepts",
+      "New drafts|Case Studies",
+      "New drafts|Frameworks",
+      "New drafts|Glossary",
+      "New drafts|Source Cards",
+      "New drafts|Summaries"
+    ]
   },
   "resolved": {}
 }

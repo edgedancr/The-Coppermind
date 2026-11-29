@@ -384,3 +384,73 @@ body.cm-quiet .cm-qstats .cm-qnext { height: 40px; padding: 0 20px; }
 .cm-typ-ba-item { font-size: var(--font-ui-small); padding: 2px 0; }
 .cm-typ-ba-item.is-gone { color: var(--text-error); text-decoration: line-through; }
 .cm-typ-ba-item.is-added { color: var(--text-success); font-weight: 600; }
+
+/* ---------- 4.13.2: the review queue's sort menu and "Reviewing" card in the CGS look (sharp corners, hairline copper borders, glowing copper-to-teal lines), matching the Triage controls ---------- */
+.cm-queue { --q-line: linear-gradient(90deg, #d99a62, #86d2c1); --q-glow: 0 0 12px rgba(217, 138, 74, 0.5), 0 0 18px rgba(95, 174, 158, 0.35); --q-rule: rgba(184, 115, 51, 0.45); --q-ink: #f0e3d0; --q-mute: #c9b59a; }
+/* sort menu */
+.cm-queue .cm-qmenu { position: relative; }
+.cm-queue button.cm-qmenu-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: auto; padding: 8px 12px; text-align: left; font-size: var(--font-ui-small); color: var(--q-ink); border: 1px solid var(--q-rule); border-radius: 0; background: transparent !important; box-shadow: none !important; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.cm-queue button.cm-qmenu-btn:hover { border-color: var(--cm-copper); }
+.cm-queue .cm-qmenu.is-open button.cm-qmenu-btn { border-color: #d99a62; box-shadow: var(--q-glow) !important; }
+.cm-queue .cm-qmenu-caret { width: 7px; height: 7px; flex: none; margin: -3px 2px 0 0; border-right: 1.5px solid #d99a62; border-bottom: 1.5px solid #d99a62; transform: rotate(45deg); transition: transform 0.15s; }
+.cm-queue .cm-qmenu.is-open .cm-qmenu-caret { margin-top: 3px; transform: rotate(-135deg); border-color: #86d2c1; }
+.cm-queue .cm-qmenu-list { display: none; position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 3px); padding: 2px 0; background: #1c1815; border: 1px solid #d99a62; box-shadow: var(--q-glow), 0 10px 22px rgba(0, 0, 0, 0.55); }
+.cm-queue .cm-qmenu.is-open .cm-qmenu-list { display: block; }
+.cm-queue .cm-qmenu-list::before { content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 2px; background: var(--q-line); box-shadow: var(--q-glow); pointer-events: none; }
+.cm-queue button.cm-qmenu-opt { position: relative; display: block; width: 100%; height: auto; padding: 8px 12px 8px 14px; text-align: left; font-size: var(--font-ui-small); color: var(--q-mute); border: 0; border-bottom: 1px solid rgba(246, 211, 168, 0.1); border-radius: 0; background: transparent !important; box-shadow: none !important; cursor: pointer; }
+.cm-queue button.cm-qmenu-opt:last-child { border-bottom: 0; }
+.cm-queue button.cm-qmenu-opt:hover { color: var(--q-ink); background: rgba(184, 115, 51, 0.1) !important; }
+.cm-queue button.cm-qmenu-opt.is-on { color: #f6d3a8; background: rgba(184, 115, 51, 0.16) !important; }
+.cm-queue button.cm-qmenu-opt.is-on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--q-line); box-shadow: var(--q-glow); }
+/* the Reviewing card */
+.cm-queue .cm-card { position: relative; padding: 12px 12px 12px; margin-bottom: 12px; border: 1px solid var(--q-rule); border-radius: 0; background: linear-gradient(160deg, rgba(184, 115, 51, 0.12), rgba(95, 174, 158, 0.03) 60%, rgba(20, 17, 14, 0.4)); box-shadow: 0 0 18px -8px rgba(217, 138, 74, 0.55); }
+.cm-queue .cm-card::before { content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 2px; background: var(--q-line); box-shadow: var(--q-glow); pointer-events: none; }
+.cm-queue .cm-card-label { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11px; letter-spacing: 0.12em; color: var(--q-mute); }
+.cm-queue .cm-card-label::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(217, 154, 98, 0.55), rgba(134, 210, 193, 0.2), transparent); }
+.cm-queue .cm-card-title { margin-bottom: 8px; font-family: var(--cm-gradient-font); font-weight: 400; font-size: 1.3em; line-height: 1.15; letter-spacing: 0.02em; width: fit-content; max-width: 100%; background: var(--cm-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: var(--cm-gradient-glow); }
+.cm-queue .cm-changes { margin: 0 0 8px; padding: 8px 10px; border: 0; border-left: 2px solid #c8604a; border-radius: 0; background: rgba(12, 10, 8, 0.45); box-shadow: -6px 0 12px -8px rgba(200, 96, 74, 0.8); }
+.cm-queue .cm-changes-head { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #e0894a; }
+.cm-queue .cm-card .cm-ok { margin: 0 0 8px; padding: 7px 10px; border: 0; border-left: 2px solid #5fae9e; border-radius: 0; background: rgba(12, 10, 8, 0.45); box-shadow: -6px 0 12px -8px rgba(95, 174, 158, 0.8); color: var(--q-ink); }
+.cm-queue .cm-card-flags li { border-left-width: 2px; border-radius: 0; }
+.cm-queue .cm-card-buttons { gap: 8px; margin-top: 10px; }
+.cm-queue .cm-card-buttons button { height: auto; padding: 7px 8px; border: 1px solid var(--q-rule); border-radius: 0; background: transparent !important; box-shadow: none !important; color: var(--q-ink); font-size: var(--font-ui-small); transition: border-color 0.15s, box-shadow 0.15s, background 0.15s; }
+.cm-queue .cm-card-buttons button:hover { border-color: var(--cm-copper); background: rgba(184, 115, 51, 0.1) !important; }
+.cm-queue .cm-card-buttons button.mod-cta { color: #f6d3a8; border: 1px solid transparent; border-image: var(--q-line) 1; background: rgba(184, 115, 51, 0.2) !important; box-shadow: 0 0 8px rgba(217, 138, 74, 0.35), 0 0 12px rgba(95, 174, 158, 0.28) !important; }
+.cm-queue .cm-card-buttons button.mod-cta:hover { background: rgba(217, 154, 98, 0.28) !important; box-shadow: 0 0 10px rgba(232, 154, 90, 0.5), 0 0 16px rgba(120, 210, 192, 0.4) !important; }
+.cm-queue .cm-card-buttons button.cm-danger { color: #e8806a; border-color: rgba(200, 96, 74, 0.6); }
+.cm-queue .cm-card-buttons button.cm-danger:hover { border-color: #c8604a; background: rgba(200, 96, 74, 0.12) !important; box-shadow: 0 0 10px rgba(200, 96, 74, 0.45) !important; }
+.cm-queue .cm-card-buttons button:focus-visible, .cm-queue button.cm-qmenu-btn:focus-visible { outline: 1px solid #d99a62; outline-offset: -3px; }
+/* the page type headers fold their rows (4.13.2) */
+.cm-queue .cm-group.is-fold { cursor: pointer; user-select: none; padding: 3px 0; transition: color 0.15s; }
+.cm-queue .cm-group.is-fold:hover { color: #f6d3a8; }
+.cm-queue .cm-group.is-fold:hover::after { background: linear-gradient(90deg, rgba(217, 154, 98, 0.7), rgba(134, 210, 193, 0.35), transparent); }
+.cm-queue .cm-group.is-fold:focus-visible { outline: 1px solid #d99a62; outline-offset: 2px; }
+.cm-queue .cm-group-caret { width: 6px; height: 6px; flex: none; margin: -3px 3px 0 1px; border-right: 1.5px solid #d99a62; border-bottom: 1.5px solid #d99a62; transform: rotate(45deg); transition: transform 0.15s, margin 0.15s; }
+.cm-queue .cm-group.is-closed .cm-group-caret { margin: 0 3px 0 -1px; transform: rotate(-45deg); border-color: #86d2c1; filter: drop-shadow(0 0 4px rgba(95, 174, 158, 0.7)); }
+.cm-queue .cm-group-count { font-size: 10px; color: var(--text-faint); letter-spacing: 0.04em; }
+.cm-queue .cm-group.is-closed { color: #f6d3a8; }
+
+/* ---------- 4.13.2: the Verify, Reject and Resolve dialogs in the CGS look (sharp corners, hairline copper border, glowing copper-to-teal lines), matching the Triage controls ---------- */
+.modal.nicrosil-modal { --q-line: linear-gradient(90deg, #d99a62, #86d2c1); --q-glow: 0 0 12px rgba(217, 138, 74, 0.5), 0 0 18px rgba(95, 174, 158, 0.35); --q-rule: rgba(184, 115, 51, 0.45); position: relative; border: 1px solid var(--q-rule); border-radius: 0; background: linear-gradient(160deg, #241e19, #171310 70%); box-shadow: 0 0 26px -8px rgba(217, 138, 74, 0.55), 0 18px 40px rgba(0, 0, 0, 0.6); }
+.modal.nicrosil-modal::before { content: ""; position: absolute; left: -1px; right: -1px; top: -1px; height: 2px; background: var(--q-line); box-shadow: var(--q-glow); pointer-events: none; z-index: 1; }
+.modal.nicrosil-modal .modal-title, .modal.nicrosil-modal h2 { padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, rgba(217, 154, 98, 0.6), rgba(134, 210, 193, 0.25), transparent) 0 0 1 0; }
+.modal.nicrosil-modal .modal-close-button { border-radius: 0; }
+.modal.nicrosil-modal .modal-close-button:hover { color: #f6d3a8; background: rgba(184, 115, 51, 0.15); }
+.modal.nicrosil-modal .cm-sub { color: #c9b59a; line-height: 1.5; }
+.modal.nicrosil-modal .cm-flags, .modal.nicrosil-modal .cm-links, .modal.nicrosil-modal .cm-resolved, .modal.nicrosil-modal .cm-flagbody, .modal.nicrosil-modal .cm-ok { border-radius: 0; border-left-width: 2px; background-color: rgba(12, 10, 8, 0.45); }
+.modal.nicrosil-modal .cm-flags, .modal.nicrosil-modal .cm-flagbody { border-left-color: #e0a846; box-shadow: -6px 0 12px -8px rgba(224, 168, 70, 0.8); }
+.modal.nicrosil-modal .cm-flagbody-todo { border-left-color: #b87333; box-shadow: -6px 0 12px -8px rgba(184, 115, 51, 0.8); }
+.modal.nicrosil-modal .cm-flagbody-question, .modal.nicrosil-modal .cm-resolved, .modal.nicrosil-modal .cm-ok { border-left-color: #5fae9e; box-shadow: -6px 0 12px -8px rgba(95, 174, 158, 0.8); }
+.modal.nicrosil-modal .cm-flagbody-warning, .modal.nicrosil-modal .cm-links { border-left-color: #c8604a; box-shadow: -6px 0 12px -8px rgba(200, 96, 74, 0.8); }
+.modal.nicrosil-modal .cm-ask { margin: 14px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #c9b59a; }
+.modal.nicrosil-modal textarea { min-height: 96px; padding: 10px 12px; color: #f0e3d0; border: 1px solid var(--q-rule); border-radius: 0; background: rgba(12, 10, 8, 0.55); box-shadow: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.modal.nicrosil-modal textarea:hover { border-color: #b87333; }
+.modal.nicrosil-modal textarea:focus, .modal.nicrosil-modal textarea:focus-visible { border-color: #d99a62; box-shadow: var(--q-glow); outline: none; }
+.modal.nicrosil-modal .cm-buttons { gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(246, 211, 168, 0.12); }
+.modal.nicrosil-modal .cm-buttons button { height: auto; padding: 7px 18px; color: #f0e3d0; border: 1px solid var(--q-rule); border-radius: 0; background: transparent !important; box-shadow: none !important; transition: border-color 0.15s, box-shadow 0.15s, background 0.15s; }
+.modal.nicrosil-modal .cm-buttons button:hover:not(:disabled) { border-color: #b87333; background: rgba(184, 115, 51, 0.1) !important; }
+.modal.nicrosil-modal .cm-buttons button.mod-cta { color: #f6d3a8; border: 1px solid transparent; border-image: var(--q-line) 1; background: rgba(184, 115, 51, 0.2) !important; box-shadow: 0 0 8px rgba(217, 138, 74, 0.35), 0 0 12px rgba(95, 174, 158, 0.28) !important; }
+.modal.nicrosil-modal .cm-buttons button.mod-cta:hover:not(:disabled) { background: rgba(217, 154, 98, 0.28) !important; box-shadow: 0 0 10px rgba(232, 154, 90, 0.5), 0 0 16px rgba(120, 210, 192, 0.4) !important; }
+.modal.nicrosil-modal .cm-buttons button.cm-danger { color: #e8806a; border-color: rgba(200, 96, 74, 0.6); }
+.modal.nicrosil-modal .cm-buttons button.cm-danger:hover:not(:disabled) { border-color: #c8604a; background: rgba(200, 96, 74, 0.12) !important; box-shadow: 0 0 10px rgba(200, 96, 74, 0.45) !important; }
+.modal.nicrosil-modal .cm-buttons button:focus-visible { outline: 1px solid #d99a62; outline-offset: -3px; }
