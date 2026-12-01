@@ -2,8 +2,8 @@
 type: schema
 status: verified
 owner: Harrison Nickles
-updated: 2026-11-29
-verified_on: 2026-11-29
+updated: 2026-12-01
+verified_on: 2026-12-01
 ---
 How to write a page in `Wiki/`, a source card, or (for me) a perspective: what to name it, what goes in its properties, how it links, how it cites, whose voice it is in, and how it reads. Any agent drafting or editing a page reads the sections the edit touches.
 
@@ -19,6 +19,7 @@ How to write a page in `Wiki/`, a source card, or (for me) a perspective: what t
 - **Analyses:** a short descriptive title of the question answered: `Frameworks for Assessing AI Risk`.
 - **Source cards:** `SRC - ` plus the source title: `SRC - SAIL Class Notes (Fall 2026)`.
 - **Original source files** keep a descriptive name: `SAIL Class Notes (Fall 2026).md`. My own assignments keep the course's submission name (e.g., `Nickles_HW1_Unverified_GenAI_Information`).
+- **Assignment guidelines** (handouts on how an assignment is done or graded) are named `<Course> - <Handout title>`; see [[SCHEMA - Ingest#Assignment guidelines]].
 - **No dates in wiki page names.** Dates belong in sources, properties, and the log.
 - **Records are the exception**, because they are not wiki pages: health check reports (`Health Check 2026-11-17`) and the log's month files (`_log 11-26`).
 
@@ -90,6 +91,7 @@ Read each one as a sentence: "this page ___ the target." The types are listed in
 7. **Link to a page that doesn't exist yet only if the agent is proposing to create it** in the same operation. Otherwise use plain text.
 8. **Links inside original source files are left alone**, even if they point to notes outside this vault.
 9. **A typed link is stated or inferred.** *Stated:* the source says the relation in so many words ("X is a kind of Y", "X mitigates Y"). *Inferred:* the relation follows from what the pages say without the source saying it outright, such as a definition that names its kind ("Narrow AI: AI built for one task" → type_of → Artificial Intelligence) or a principle a framework lists. The agent adds both, under the same rules; the report marks each inferred link and gives the words it is inferred from. Infer only from what the two pages say, never from outside knowledge; if a relation needs outside knowledge, leave it out.
+10. **Assignment guidelines take no typed links,** to or from them, except `applies_to` from a handout's source card to the source card of the assignment it governs ([[SCHEMA - Ingest#Assignment guidelines]]).
 
 ### The typing pass
 A typing pass goes back over existing pages, one atlas topic at a time, to give their links the right types. It has three jobs: retype `related` links (and check older links against the current types), add typed links for pages already linked in the text or a property, and add links between pages that are connected but were never linked.
@@ -99,7 +101,7 @@ A typing pass goes back over existing pages, one atlas topic at a time, to give 
 - **Every link is proposed, and written only once I approve it**, stated links as well as inferred links and new connections. Each is marked stated or inferred so I can see how strong its evidence is.
 - **A new connection needs the strongest evidence:** both pages must say enough to show the relation without outside knowledge. At most **3** new connections per page per pass.
 - **Verified pages: my approval is the verification.** Only the typed-link properties change, never the text, and only for a link I have approved: on the typing pass's batch-review screen in [[Nicrosil]], which shows each page's links before and after, or, outside it, from the agent's list of proposed links. Approving a link counts as my verification of it, so a verified page stays `verified`, with no draft and no `changes_since_verified` line for it.
-- **Never touched:** `Ingestion/Raw/`, `The Tinmind/`, `Perspectives/`, `_index.md`, and any page text.
+- **Never touched:** `Ingestion/Raw/`, `The Tinmind/`, `Perspectives/`, `_index.md`, assignment-guideline source cards (rule 10), and any page text.
 - **Records:** one log entry per batch (operation: `typing`), with links I reject listed under **Verify** as usual. The health-check counts are compared before and after each batch.
 
 ## Citations

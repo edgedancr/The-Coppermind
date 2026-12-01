@@ -17,6 +17,8 @@ part_of:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-14
 verified_on:
+threatens:
+  - "[[AI Alignment]]"
 ---
 > [!summary]
 > OWASP defines data and model poisoning as attacks or failures in which an adversary, or an unsafe process, manipulates data or model artifacts to embed harmful behavior, bias, or exploitable weaknesses in an AI system.[^1] ==Poisoning targets the model's learning process, not a single runtime bug==, so fixing it can mean revalidating data, retraining, or replacing the model rather than patching code.[^1]

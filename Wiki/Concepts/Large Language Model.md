@@ -13,13 +13,15 @@ sources:
   - "[[SRC - SAIL Class Notes (Fall 2026)]]"
 type_of:
   - "[[Foundation Model]]"
-part_of:
   - "[[Generative AI]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
 causes:
   - "[[Confirmation Bias]]"
+  - "[[Emergent Behavior]]"
+part_of:
+  - "[[Agentic AI]]"
 ---
 > [!summary]
 > 3Blue1Brown defines a large language model (LLM) as ==a sophisticated mathematical function that predicts what word comes next for any piece of text==, assigning a probability to every possible next word.[^1] A chatbot works by laying out a script of a conversation between a user and an AI assistant and having the model predict the assistant's reply one word at a time.[^2] IBM's explainer calls an LLM an example of a [[Foundation Model|foundation model]].[^3]

@@ -16,6 +16,8 @@ related:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+developed_by:
+  - "[[Richard Sutton]]"
 ---
 > [!summary]
 > Continual learning is learning during an agent's normal interaction with the world, rather than in a separate training phase before deployment.[^1] Dwarkesh Patel's summary of [[Richard Sutton]]'s view: ==[[Large Language Model|LLMs]] can't learn on the job, so no amount of scaling will be enough==; a new architecture will be needed, after which agents will learn on the fly "like all humans, and indeed, like all animals".[^2]

@@ -16,6 +16,8 @@ part_of:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+causes:
+  - "[[Deepfake]]"
 ---
 > [!summary]
 > Generative AI is AI that generates new content, such as text, audio, or video. IBM's explainer places it as the newest layer inside [[Deep Learning|deep learning]], built on [[Foundation Model|foundation models]] such as [[Large Language Model|large language models]], and calls it ==the area "that has really caused all of us to really pay attention to AI"==.[^1] SAIL taught that deep learning shifted AI from discriminative to generative.[^2]

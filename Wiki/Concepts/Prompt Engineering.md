@@ -1,12 +1,20 @@
 ---
 type: concept
 status: draft
-aliases: ["Prompting", "ORTCOW"]
-courses: ["SAIL"]
-sources: ["[[SRC - SAIL Class Notes (Fall 2026)]]", "[[SRC - RAG vs Fine-Tuning vs Prompt Engineering]]", "[[SRC - How to Create Custom GPT]]"]
+aliases:
+  - Prompting
+  - ORTCOW
+courses:
+  - SAIL
+sources:
+  - "[[SRC - SAIL Class Notes (Fall 2026)]]"
+  - "[[SRC - RAG vs Fine-Tuning vs Prompt Engineering]]"
+  - "[[SRC - How to Create Custom GPT]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-11
 verified_on:
+applies_to:
+  - "[[Custom GPT]]"
 ---
 > [!summary]
 > Prompt engineering is the practice of instructing an AI so that it produces useful output. SAIL's fundamentals: explain exactly what you need and the context of the situation, because ==the AI responds from the viewpoint you give it==, and without one its answer will be broad and largely unhelpful.[^1]

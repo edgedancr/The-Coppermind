@@ -5,11 +5,11 @@ courses:
   - SAIL
 sources:
   - "[[SRC - Current AI Models Have 3 Unfixable Problems]]"
-related:
-  - "[[Critiques of Large Language Models]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+summarizes:
+  - "[[Critiques of Large Language Models]]"
 ---
 ## Executive Summary
 Sabine Hossenfelder argues that current AI models will not reach [[Artificial General Intelligence|artificial general intelligence]] with more time, and discusses what would be needed instead.[^1] Both [[Large Language Model|large language models]] and image- and video-generating diffusion models, she notes, are deep [[Neural Network|neural nets]].[^1] Her first problem is that they are "purpose bound," trained to find patterns in particular kinds of data rather than serving as an abstract thinking device.[^2] She considers [[Hallucination|hallucination]] less serious,[^2] but calls [[Prompt Injection|prompt injection]] basically impossible to solve.[^3] Finally, she says the models can't generalize beyond their training data.[^4] Her thesis: for these reasons the current generation of [[Generative AI|generative AI]] "will not go far," and the revenue expected to justify AI companies' valuations will evaporate.[^4]
