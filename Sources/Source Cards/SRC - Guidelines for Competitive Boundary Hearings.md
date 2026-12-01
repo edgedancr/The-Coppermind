@@ -1,6 +1,6 @@
 ---
 type: source
-status: draft
+status: verified
 source_type: course-document
 author: Intro to Intelligence (course handout)
 date:
@@ -13,7 +13,7 @@ ingested:
   - Whole handout, pp. 1–2 (2026-12-01)
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-12-01
-verified_on:
+verified_on: 2026-12-01
 ---
 > [!summary]
 > A two-page Intro to Intelligence handout, given for team preparation for the course's final exam (debate-style "competitive boundary hearings"), setting the standards for a strong boundary constraint on intelligence activities, a strong constitutional or Christian-worldview rationale, and a strong risk assessment.
@@ -26,6 +26,3 @@ A printed two-page handout, "Guidelines for Competitive Boundary Hearings: For T
 
 ## Ingest Progress
 - **Whole handout (pp. 1–2):** ingested 2026-12-01 as this card only, by the assignment-guidelines rule. No wiki pages were made. The text copy was transcribed by hand from the photos (the source-to-text tool couldn't be run from this session).
-
-> [!caution] Accuracy check
-> The text copy stands in for the handout, so check it against the photos before verifying this card.
