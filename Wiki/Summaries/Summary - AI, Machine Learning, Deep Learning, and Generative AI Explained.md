@@ -5,11 +5,11 @@ courses:
   - SAIL
 sources:
   - "[[SRC - AI, Machine Learning, Deep Learning, and Generative AI Explained]]"
-related:
-  - "[[Artificial Intelligence]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+summarizes:
+  - "[[Artificial Intelligence]]"
 ---
 ## Executive Summary
 An IBM Technology video explains how artificial intelligence, machine learning, deep learning, and generative AI relate, warning up front that it simplifies.[^1] It defines AI as trying to simulate with a computer something that would match or exceed human intelligence,[^1] and nests each field inside the last, like a Venn diagram: [[Machine Learning|machine learning]] learns patterns from data,[^2] [[Deep Learning|deep learning]] uses multi-layered [[Neural Network|neural networks]],[^3] and [[Generative AI|generative AI]] builds on [[Foundation Model|foundation models]] such as [[Large Language Model|large language models]].[^4] The narrator argues that generative AI does create new content, comparing it to new music made from existing notes.[^4] He concludes that foundation models changed AI's adoption curve.[^5]

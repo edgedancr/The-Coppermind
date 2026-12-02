@@ -5,11 +5,11 @@ courses:
   - SAIL
 sources:
   - "[[SRC - Artificial General Intelligence's Five Hard National Security Problems]]"
-related:
-  - "[[Five Hard National Security Problems of Artificial General Intelligence]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-14
 verified_on:
+summarizes:
+  - "[[Five Hard National Security Problems of Artificial General Intelligence]]"
 ---
 ## Executive Summary
 Jim Mitre and Joel B. Predd of RAND argue that the emergence of [[Artificial General Intelligence|artificial general intelligence]] (AGI) is plausible and should be taken seriously by the U.S. national security community, though its pace and consequences are deeply uncertain.[^1] They contrast AI with the atomic bomb: frontier AI has not yet had an "atom-splitting moment" showing a clear path to a wonder weapon.[^2] The paper names five hard problems: wonder weapons, systemic shifts in power, nonexperts empowered to build weapons of mass destruction, artificial entities with agency, and instability.[^1] The authors offer the five as a common language and a rubric for judging strategies, because progress on one can undermine another.[^1] They assess current U.S. strategy as constructive but inadequate for a disruptive breakthrough.[^3]

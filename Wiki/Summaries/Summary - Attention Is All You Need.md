@@ -8,6 +8,8 @@ sources:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+summarizes:
+  - "[[Transformer]]"
 ---
 ## Executive Summary
 Eight researchers, most at Google Brain and Google Research, propose the [[Transformer|transformer]], ==a sequence model "based solely on attention mechanisms, dispensing with recurrence and convolutions entirely"==.[^1] At the time, [[Recurrent Neural Network|recurrent neural networks]] were the state of the art for tasks like translation, but they process text one position at a time, which blocks parallel computation.[^2] The transformer instead uses [[Self-Attention|self-attention]] to relate every position to every other at once.[^2] It keeps the [[Encoder-Decoder Architecture|encoder-decoder]] structure, with six layers on each side.[^3] It set new records on two translation benchmarks, including 28.4 BLEU on English-to-German, at a fraction of earlier models' training cost.[^1]

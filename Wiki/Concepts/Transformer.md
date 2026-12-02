@@ -1,12 +1,22 @@
 ---
 type: concept
 status: draft
-aliases: ["GPT", "Generative Pre-trained Transformer"]
-courses: ["SAIL"]
-sources: ["[[SRC - SAIL Class Notes (Fall 2026)]]", "[[SRC - Attention Is All You Need]]", "[[SRC - Large Language Models Explained Briefly]]"]
+aliases:
+  - GPT
+  - Generative Pre-trained Transformer
+courses:
+  - SAIL
+sources:
+  - "[[SRC - SAIL Class Notes (Fall 2026)]]"
+  - "[[SRC - Attention Is All You Need]]"
+  - "[[SRC - Large Language Models Explained Briefly]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-11
 verified_on:
+part_of:
+  - "[[Large Language Model]]"
+type_of:
+  - "[[Deep Learning]]"
 ---
 > [!summary]
 > A transformer is the architecture behind large language models (LLMs). GPT stands for *generative pre-trained transformer*, a general term that has nothing to do with OpenAI specifically.[^1] A text-driven GPT uses its training data to work from a prompt and find ==the most likely next word==.[^1]

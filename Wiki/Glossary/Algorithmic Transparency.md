@@ -9,11 +9,11 @@ sources:
   - "[[SRC - Algorithmic Bias and Fairness (Crash Course AI 18)]]"
   - "[[SRC - AI, Machine Learning, Deep Learning, and Generative AI Explained]]"
   - "[[SRC - Large Language Models Explained Briefly]]"
-related:
-  - "[[Deep Learning]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-14
 verified_on: 2026-11-23
+counters:
+  - "[[Algorithmic Bias]]"
 ---
 > [!summary]
 > **Algorithmic transparency:** the ability to examine an algorithm's inputs and outputs to understand why it gives certain recommendations.[^1] Crash Course AI notes that this is easier said than done for deep-learning methods, whose [[Hidden Layer|hidden layers]] can be hard to interpret.[^1]

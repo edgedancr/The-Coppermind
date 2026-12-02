@@ -12,6 +12,8 @@ sources:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-11
 verified_on: 2026-11-21
+supports:
+  - "[[Intelligence vs. Consciousness]]"
 ---
 > [!summary]
 > The *imago Dei* is the teaching that human beings are made in the image of God. SAIL taught it as a foundation for ethics in intelligence work and AI: ==it is what we are protecting, or potentially violating, in our line of work==, so we must understand it when weighing risks to humanity from AI.[^1]

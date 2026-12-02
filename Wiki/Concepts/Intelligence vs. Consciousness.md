@@ -1,12 +1,19 @@
 ---
 type: concept
 status: draft
-aliases: ["AI Consciousness"]
-courses: ["SAIL", "Intro to Intelligence"]
-sources: ["[[SRC - SAIL Class Notes (Fall 2026)]]", "[[SRC - AI and Biblical Thinking (Bible Study Fellowship)]]"]
+aliases:
+  - AI Consciousness
+courses:
+  - SAIL
+  - Intro to Intelligence
+sources:
+  - "[[SRC - SAIL Class Notes (Fall 2026)]]"
+  - "[[SRC - AI and Biblical Thinking (Bible Study Fellowship)]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-11
 verified_on:
+threatens:
+  - "[[Artificial General Intelligence]]"
 ---
 > [!summary]
 > SAIL distinguished **intelligence**, the capacity to solve problems, from **consciousness**, the capacity to have subjective feelings and experiences (qualia).[^1] In the quotation SAIL used, AI ==acts like a human being; it does not think or feel like a human being==.[^1]

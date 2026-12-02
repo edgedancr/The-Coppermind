@@ -8,11 +8,13 @@ courses:
 sources:
   - "[[SRC - SAIL Class Notes (Fall 2026)]]"
   - "[[SRC - Richard Sutton, Father of RL Thinks LLMs Are a Dead End]]"
-part_of:
-  - "[[Machine Learning]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+type_of:
+  - "[[Machine Learning]]"
+supports:
+  - "[[Critiques of Large Language Models]]"
 ---
 > [!summary]
 > Reinforcement learning (RL) is a learning method in which a system learns how to behave in a situation from feedback on its actions.[^1] SAIL described its key idea as ==learning a policy π(a | s) that maximizes long-term reward==, used for sequential decision-making and control problems.[^2] [[Richard Sutton]], one of its founders, calls it "basic AI" because it is about understanding your world.[^3]

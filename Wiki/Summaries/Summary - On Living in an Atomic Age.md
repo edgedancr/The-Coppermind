@@ -8,6 +8,8 @@ sources:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+summarizes:
+  - "[[Naturalism]]"
 ---
 ## Executive Summary
 In this 1948 essay, [[C. S. Lewis]] argues that we think "a great deal too much" of the atomic bomb.[^1] He says it adds only one more chance of death to a world where death was already certain.[^1] If the bomb comes, it should find us doing "sensible and human things," because it may break our bodies but need not dominate our minds.[^1] Lewis says the real question is whether Nature is the only thing that exists; if it is, civilization ends in nothing anyway.[^2] He then argues that [[Naturalism|naturalism]] undermines the very reasoning that tells us about Nature.[^3] His thesis: we are spirits who come from "another world," and must live by the law of love and temperance, never putting survival first.[^4]

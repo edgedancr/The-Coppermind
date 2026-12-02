@@ -13,6 +13,8 @@ drafted_on: 2026-11-11
 verified_on: 2026-11-23
 type_of:
   - "[[Intelligence (National Security)]]"
+counters:
+  - "[[Strengths and Weaknesses of the Collection Disciplines]]"
 ---
 > [!summary]
 > **All-source intelligence:** intelligence that draws on all types of collection, as appropriate to the topic.[^1] Lowenthal: combining sources compensates for each discipline's shortcomings and profits from their combined strengths. The 2004 [[Intelligence Reform and Terrorism Prevention Act]] made the [[Director of National Intelligence|DNI]] responsible for finished intelligence "based upon all sources of available intelligence".[^2] The 9/11 Commission: "The importance of integrated, all-source analysis cannot be overstated";[^3] the biggest impediment to it is resistance to sharing information.[^4] See [[Need to Share]].

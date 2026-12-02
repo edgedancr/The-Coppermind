@@ -12,6 +12,8 @@ sources:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+applies_to:
+  - "[[Large Language Model]]"
 ---
 > [!summary]
 > IBM Technology's video lays out three ways to get better answers from a [[Large Language Model|large language model]]: search for new information and add it to the prompt ([[Retrieval-Augmented Generation|retrieval-augmented generation]], or RAG), use a model given extra specialized training ([[Fine-Tuning|fine-tuning]]), or ask a query that better specifies what you want ([[Prompt Engineering|prompt engineering]]).[^1] Each has strengths and costs, and ==they are commonly used in combination==.[^2] Use it when deciding how to adapt a model to a task.

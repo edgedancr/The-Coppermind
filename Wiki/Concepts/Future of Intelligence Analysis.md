@@ -1,16 +1,20 @@
 ---
 type: concept
 status: draft
-aliases: ["The Future of Analysis"]
-courses: ["Intro to Intelligence"]
-sources: ["[[SRC - The Future of Analysis]]"]
+aliases:
+  - The Future of Analysis
+courses:
+  - Intro to Intelligence
+sources:
+  - "[[SRC - The Future of Analysis]]"
 type_of: []
 part_of: []
 example_of: []
 causes: []
 counters: []
 applies_to: []
-supports: []
+supports:
+  - "[[AI in Intelligence Production]]"
 contradicts: []
 developed_by: []
 related: []

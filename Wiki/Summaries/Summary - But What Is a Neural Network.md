@@ -8,6 +8,8 @@ sources:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+summarizes:
+  - "[[Neural Network]]"
 ---
 ## Executive Summary
 3Blue1Brown's first [[Deep Learning|deep-learning]] video sets out to show what a [[Neural Network|neural network]] is "not as a buzzword but as a piece of math," using the classic task of recognizing handwritten digits.[^1] It builds a network of 784 input neurons, two [[Hidden Layer|hidden layers]] of 16, and 10 outputs, in which the activations of one layer determine the next.[^2] It explains the hope that layers break recognition into pieces, from edges to loops to digits,[^3] and the [[Parameter|weights and biases]] and [[Sigmoid Function|sigmoid function]] that make that possible.[^4] Its conclusion: the whole network is "just a function," one with about 13,000 parameters.[^5]

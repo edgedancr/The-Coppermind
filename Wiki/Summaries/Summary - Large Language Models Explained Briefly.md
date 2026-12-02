@@ -8,6 +8,8 @@ sources:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+summarizes:
+  - "[[Large Language Model]]"
 ---
 ## Executive Summary
 3Blue1Brown's short video explains that a [[Large Language Model|large language model]] (LLM) is a mathematical function that predicts what word comes next, assigning a probability to every possible next word.[^1] A chatbot repeatedly asks the model to continue a script of a conversation between a user and an AI assistant.[^2] The model's behavior is set by hundreds of billions of [[Parameter|parameters]], refined during [[Pre-Training|pre-training]] with [[Backpropagation|backpropagation]][^3] and then by [[Reinforcement Learning with Human Feedback|reinforcement learning with human feedback]].[^4] Since 2017, the [[Transformer|transformer]] has made this practical by processing text in parallel, using [[Self-Attention|attention]].[^5] Because the behavior emerges from training, it is hard to tell why a model predicts what it does.[^6]

@@ -8,6 +8,8 @@ sources:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-14
 verified_on:
+summarizes:
+  - "[[Algorithmic Bias]]"
 ---
 ## Executive Summary
 The episode argues that because algorithms are created by people and use people's data, biases in the real world are mimicked or even exaggerated by AI systems.[^1] It separates bias, which everyone has, from discrimination, which can be prevented.[^1] It names five types of [[Algorithmic Bias|algorithmic bias]][^1] and illustrates them with image search, facial recognition, essay-grading AI, [[PredPol]], and Microsoft's Tay chatbot.[^2] A hypothetical hiring system, "HireMe!," shows how a feedback loop and an unexplained correlation can produce unfair or illegal decisions.[^3] The episode concludes that humans must stay critical of AI recommendations and monitor them for bias.[^4]

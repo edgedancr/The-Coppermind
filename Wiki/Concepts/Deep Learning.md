@@ -1,13 +1,21 @@
 ---
 type: concept
 status: draft
-aliases: ["DL"]
-courses: ["SAIL"]
-sources: ["[[SRC - SAIL Class Notes (Fall 2026)]]", "[[SRC - AI, Machine Learning, Deep Learning, and Generative AI Explained]]", "[[SRC - But What Is a Neural Network]]"]
-part_of: ["[[Machine Learning]]"]
+aliases:
+  - DL
+courses:
+  - SAIL
+sources:
+  - "[[SRC - SAIL Class Notes (Fall 2026)]]"
+  - "[[SRC - AI, Machine Learning, Deep Learning, and Generative AI Explained]]"
+  - "[[SRC - But What Is a Neural Network]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-11
 verified_on:
+threatens:
+  - "[[Algorithmic Transparency]]"
+type_of:
+  - "[[Machine Learning]]"
 ---
 > [!summary]
 > Deep learning is the form of machine learning that learns implicitly, using depth to build progressively more abstract representations.[^1] SAIL taught that ==deep learning shifted AI from discriminative to generative==.[^1]

@@ -12,6 +12,8 @@ part_of:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on: 2026-11-22
+threatens:
+  - "[[Algorithmic Transparency]]"
 ---
 > [!summary]
 > **Hidden layer:** a layer of a [[Neural Network|neural network]] between the input layer and the output layer.[^1] In 3Blue1Brown's digit example there are two, of 16 neurons each, and the hope is that they pick out edges and then patterns like loops and lines.[^2]

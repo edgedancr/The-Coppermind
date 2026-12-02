@@ -22,6 +22,8 @@ related:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-18
 verified_on: 2026-11-29
+requires:
+  - "[[All-Source Intelligence]]"
 ---
 > [!summary]
 > **Intelligence Reform and Terrorism Prevention Act (IRTPA), 2004:** the first major revision of the [[National Security Act of 1947]]. It created a Director of National Intelligence (DNI) separate from any intelligence agency, and renamed the director of the CIA the Director of the Central Intelligence Agency (DCIA).[^1]

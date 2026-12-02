@@ -15,6 +15,7 @@ drafted_on: 2026-11-11
 verified_on:
 applies_to:
   - "[[Custom GPT]]"
+  - "[[Large Language Model]]"
 ---
 > [!summary]
 > Prompt engineering is the practice of instructing an AI so that it produces useful output. SAIL's fundamentals: explain exactly what you need and the context of the situation, because ==the AI responds from the viewpoint you give it==, and without one its answer will be broad and largely unhelpful.[^1]
