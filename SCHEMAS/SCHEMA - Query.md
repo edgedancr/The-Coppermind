@@ -1,9 +1,11 @@
 ---
 type: schema
-status: verified
+status: draft
 owner: Harrison Nickles
-updated: 2026-11-21
+updated: 2026-12-01
 verified_on: 2026-11-21
+changes_since_verified:
+  - "2026-12-01: added the ACH question type, scored by Tools/ach-matrix (Harrison asked for an ACH analysis kind) [[#Question types]]"
 ---
 How I ask the wiki a question, and how an answer gets filed back.
 
@@ -43,6 +45,7 @@ The type sets the shape of the answer. If a question fits more than one type, th
 | **Compare** | "How does ACH differ from a red team analysis?" | A table with one row per dimension and one column per item, cited in each cell. Then what the difference means. |
 | **Synthesis** | "What do my courses say about trust in AI?" | Themes, each with the course or source it comes from named, so the courses' views stay separate. |
 | **Disagreement** | "Where do my sources disagree on X?" | Each position with who holds it, built from `contradicts` links and `Sources disagree` callouts, then what the disagreement turns on. No winner unless a source gives one. |
+| **ACH** | "Did Atta meet al Ani in Prague?" | An [[Analysis of Competing Hypotheses]] matrix, always filed to `Wiki/Analyses/` as `ACH - <question>`, following the format in `Tools/ach-matrix/README.md`. The agent drafts hypotheses, evidence and ratings; `Tools/ach-matrix/ach.py --write` computes the ranking, linchpins and chart, never the agent. Outside sources are allowed but marked `[Outside source]`. |
 | **Gap** | "What don't I know about X?" | What the wiki covers, what it doesn't, and what kind of source would fill each gap. |
 
 ## Every answer

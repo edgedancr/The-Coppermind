@@ -1,11 +1,12 @@
 ---
 type: changelog
-updated: 2026-11-29
+updated: 2026-12-01
 ---
 The history of every version of the Coppermind's rules (`_AGENTS.md` and the files in `SCHEMAS/`), newest first. Lines before 7.0 name sections of the single `SCHEMA.md` the rules used to be, and they record what was true then. The current version is in the `version` property of [[SCHEMA]]. How changes are made: [[SCHEMA - Changes]].
 
 ## Changelog
 
+- **15.0 (2026-12-01):** New question type, ACH: an Analysis of Competing Hypotheses filed as `ACH - <question>` in `Wiki/Analyses/`, in the table format of `Tools/ach-matrix/README.md`; the script, not the agent, computes ranking, linchpins and chart. Files: `SCHEMA - Query` (Question types), `Analysis` template.
 - **14.3 (2026-11-29):** In a typing pass, no link is written until I approve it, stated links included; approving counts as my verification, so a verified page stays verified with no draft and no note. Files: `SCHEMA - Writing Pages` (The typing pass, and linking rule 2).
 - **14.2 (2026-11-29):** CGS and TGS also name a menu style: when I use them for a menu, card, popup or dialog, the agent reads the rules written beside their definitions in the plugin's CSS and builds with the shared `--cm-menu-*` variables. Files: `SCHEMA - Changes` (Nicrosil and other tools).
 - **14.1 (2026-11-28):** Typing-pass batches may hold about 25 to 50 candidates. A link I approve on the batch-review screen counts as my verification, so a verified page stays verified with no note. Files: `SCHEMA - Writing Pages` (The typing pass), `SCHEMA - Review` (Changing a verified page).

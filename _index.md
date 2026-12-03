@@ -2,13 +2,13 @@
 type: index
 cssclasses:
   - coppermind-index
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 A map of every page in the Coppermind, grouped by type. The AI agent updates this after every operation; I check it during health checks. Within each type, pages are listed alphabetically, each with a one-line summary.
 
-**Total:** 440 pages
+**Total:** 441 pages
 
-**Jump to:** [[#Concepts (96)|Concepts]] [[#Glossary (187)|Glossary]] [[#Frameworks (38)|Frameworks]] [[#Case Studies (17)|Case Studies]] [[#People (10)|People]] [[#Summaries (37)|Summaries]] [[#Prompts (2)|Prompts]] [[#Workflows (2)|Workflows]] [[#Guides (3)|Guides]] [[#Analyses (0)|Analyses]] [[#Perspectives (1)|Perspectives]] [[#Source Cards (47)|Source Cards]]
+**Jump to:** [[#Concepts (96)|Concepts]] [[#Glossary (187)|Glossary]] [[#Frameworks (38)|Frameworks]] [[#Case Studies (17)|Case Studies]] [[#People (10)|People]] [[#Summaries (37)|Summaries]] [[#Prompts (2)|Prompts]] [[#Workflows (2)|Workflows]] [[#Guides (3)|Guides]] [[#Analyses (1)|Analyses]] [[#Perspectives (1)|Perspectives]] [[#Source Cards (47)|Source Cards]]
 
 ## Concepts (96)
 
@@ -553,7 +553,9 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Nicrosil]] — How to run a review session: the queue, the buttons, resolving flags, hotkeys, and the Dashboard
 - [[Setting Up Git for the Coppermind]] — How to put the vault under version control, sync two computers, and commit after each review
 
-## Analyses (0)
+## Analyses (1)
+
+- [[ACH - Did Atta Meet al Ani in Prague]] — A worked ACH example on the alleged 2001 Prague meeting between Mohamed Atta and Ahmad al Ani, built from the 9/11 Commission's evidence to test the…
 
 ## Perspectives (1)
 

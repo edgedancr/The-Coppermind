@@ -1,10 +1,12 @@
 ---
 type: schema
-version: 14.3
-status: verified
+version: 15.0
+status: draft
 owner: Harrison Nickles
-updated: 2026-11-28
+updated: 2026-12-01
 verified_on: 2026-11-28
+changes_since_verified:
+  - "2026-12-01: version 15.0 (ACH question type in SCHEMA - Query)"
 ---
 This is the overview of the Coppermind's rules: what the wiki is for, how it is laid out, and which rule file covers what. It is the rulebook for my personal LLM wiki. The Coppermind follows the SAIL version of the LLM-wiki pattern, not Karpathy's original: **I design, the AI drafts, I verify.** Nothing becomes part of the wiki as final until I have reviewed and approved it.
 
