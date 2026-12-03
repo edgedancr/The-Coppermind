@@ -2,21 +2,13 @@
 type: index
 cssclasses:
   - coppermind-index
-<<<<<<< HEAD
 updated: 2026-11-30
-=======
-updated: 2026-12-01
->>>>>>> origin/master
 ---
 A map of every page in the Coppermind, grouped by type. The AI agent updates this after every operation; I check it during health checks. Within each type, pages are listed alphabetically, each with a one-line summary.
 
 **Total:** 441 pages
 
-<<<<<<< HEAD
 **Jump to:** [[#Concepts (96)|Concepts]] [[#Glossary (187)|Glossary]] [[#Frameworks (38)|Frameworks]] [[#Case Studies (17)|Case Studies]] [[#People (10)|People]] [[#Summaries (37)|Summaries]] [[#Prompts (2)|Prompts]] [[#Workflows (2)|Workflows]] [[#Guides (3)|Guides]] [[#Analyses (1)|Analyses]] [[#Perspectives (1)|Perspectives]] [[#Source Cards (47)|Source Cards]]
-=======
-**Jump to:** [[#Concepts (96)|Concepts]] [[#Glossary (187)|Glossary]] [[#Frameworks (38)|Frameworks]] [[#Case Studies (17)|Case Studies]] [[#People (10)|People]] [[#Summaries (37)|Summaries]] [[#Prompts (2)|Prompts]] [[#Workflows (2)|Workflows]] [[#Guides (3)|Guides]] [[#Analyses (0)|Analyses]] [[#Perspectives (1)|Perspectives]] [[#Source Cards (48)|Source Cards]]
->>>>>>> origin/master
 
 ## Concepts (96)
 

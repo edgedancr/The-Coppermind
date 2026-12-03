@@ -82,6 +82,7 @@ const PANEL_BUTTONS = [ // the review queue and relations panel buttons in the s
 const NOTEBOOK_PAGE = "The Tinmind/Notebook";  // the pinned Notebook (type: notebook, no semester): its card is on the Tinmind Dashboard in every semester (3.10.0)
 const ALL_NOTES_PAGE = "The Tinmind/All Class Notes";  // opened by the All Class Notes row in the Tinmind's course tree
 const SCAN_DIR = "Sources/Scans/";                 // shrunk photos of my handwritten notes, waiting to be checked against their transcription (3.16.0)
+const TIN_HOVER_SOURCE = "nicrosil-tin";           // page previews from note names in the Tinmind (4.14.0)
 const TIN_DRAWINGS_DIR = "_attachments/Tinmind";   // drawings I keep as a screenshot from a scan (3.16.0)
 const TR_VIEW_TYPE = "nicrosil-transcribe";
 
@@ -294,8 +295,8 @@ function leaveOutDrawing(text, d) { return removeLines(text, d.start, d.end); }
 function clearRecheck(text, r) { return removeLines(text, r.line, r.line); }
 
 /** The log entry for a verified transcription. `drawings` is [{ label, decision }]. */
-function transcribeVerifyLogEntry({ name, date, pages, trashed, kept, missing = [], drawings = [], unsure = 0 }) {
-  const lines = [`### [${date}] verify | ${name} (transcription)`, "", "- **Verify:**", `  - Approved: [[${name}]]`];
+function transcribeVerifyLogEntry({ name, link = name, date, pages, trashed, kept, missing = [], drawings = [], unsure = 0 }) {
+  const lines = [`### [${date}] verify | ${name} (transcription)`, "", "- **Verify:**", `  - Approved: [[${link}]]`];
   const bits = [`${trashed.length} moved to the trash`];
   if (kept.length) bits.push(`${kept.length} kept because another unverified note lists it (${kept.join(", ")})`);
   if (missing.length) bits.push(`${missing.length} already gone (${missing.join(", ")})`);
@@ -1498,7 +1499,7 @@ class TranscribeView extends ItemView {
     top.createSpan({ cls: "cm-tr-count", text: `${idx + 1} of ${items.length}` });
     const sel = top.createEl("select", { cls: "dropdown cm-tr-select" });
     items.forEach((i) => {
-      const o = sel.createEl("option", { text: i.file.basename, value: i.file.path });
+      const o = sel.createEl("option", { text: this.plugin.noteLabel(i.file), value: i.file.path });
       if (i.file.path === file.path) o.selected = true;
     });
     sel.addEventListener("change", () => this.go(sel.value));
@@ -1837,7 +1838,7 @@ class TranscribeView extends ItemView {
     const scans = this.pages.map((n) => ({ name: n, keep: used.has(scanKey(n)) }));
     const unsure = findUnsure(text).length;
     new TranscribeVerifyModal(this.app, {
-      name: item.file.basename, scans, unsure,
+      name: p.noteLabel(item.file), scans, unsure,
       onConfirm: async () => {
         const items = p.pendingTranscriptions();
         const idx = items.findIndex((i) => i.file.path === item.file.path);
@@ -1857,7 +1858,7 @@ class TranscribeView extends ItemView {
   async discard(item, items, idx) {
     await this.saveNote();
     const p = this.plugin;
-    const reason = String((await p.tinPrompt({ title: `Discard “${item.file.basename}”?`, label: "This deletes the draft note and keeps its scans, so Claude can try again. Why are you discarding it? (required)", ok: "Discard" })) || "").trim();
+    const reason = String((await p.tinPrompt({ title: `Discard “${p.noteLabel(item.file)}”?`, label: "This deletes the draft note and keeps its scans, so Claude can try again. Why are you discarding it? (required)", ok: "Discard" })) || "").trim();
     if (!reason) { new Notice("A reason is required, so nothing was discarded."); return; }
     try {
       // move the right-hand pane on first, so deleting the note doesn't close the pane with it
@@ -2592,11 +2593,11 @@ Object.assign(TranscribeView.prototype, {
       if (!pages.length) { pages = ctx.pages.slice(); extra.push("A note didn't say which scans it came from, so all the ticked scans are listed on it."); }
       const date = n.date || ctx.date;
       if (!date) extra.push("A note has no class date; its name says so.");
-      const name = cleanName(date ? `${ctx.course.course} ${date}` : `${ctx.course.course} date unknown`);
+      const name = cleanName(date || "date unknown"); // the folder says which course (4.14.0)
       const path = p.tinUniquePath(ctx.course.folder, name, ".md");
       const text = transcriptionNote({ course: ctx.course.course, semester: ctx.course.semester, pages, body: n.body });
       const f = await this.app.vault.create(path, text);
-      files.push(f); names.push(f.basename);
+      files.push(f); names.push(`${f.path.replace(/\.md$/, "")}|${f.basename}`); // full path in the log's link: other courses have the same date
       const c = noteChecks(text);
       drawings += c.drawings; unsure += c.unsure;
     }
@@ -5062,6 +5063,20 @@ class TinPromptModal extends Modal {
 }
 
 /** A yes/no question. `done` gets true or false. */
+/** The same link written with the file's full folder path, keeping what it shows, its heading and whether it embeds (4.14.0). */
+function fullPathLink(original, file, sub, inTable) {
+  const wiki = /^(!?)\[\[([^\]]*?)(?:(\\?\|)([^\]]*))?\]\]$/.exec(original);
+  if (wiki) {
+    const [, bang, , bar, shown] = wiki;
+    const path = file.extension === "md" ? file.path.slice(0, -3) : file.path;
+    const pipe = bar || (inTable ? "\\|" : "|");
+    const alias = bar ? shown : bang ? null : file.basename + sub.replace(/#/g, " > ");
+    return `${bang}[[${path}${sub}${alias === null ? "" : pipe + alias}]]`;
+  }
+  const md = /^(!?\[[^\]]*\])\(.*\)$/.exec(original);
+  return md ? `${md[1]}(${encodeURI(file.path + sub)})` : original;
+}
+
 class TinConfirmModal extends Modal {
   constructor(app, opts, done) {
     super(app);
@@ -7796,6 +7811,7 @@ module.exports = class Nicrosil extends Plugin {
     this.pageLensLists = new Set(); // which of Connections' lists are open, for this session
 
     this.registerView(VIEW_TYPE, (leaf) => new QueueView(leaf, this));
+    this.registerHoverLinkSource(TIN_HOVER_SOURCE, { display: "Nicrosil: Tinmind note names", defaultMod: false }); // preview without holding Ctrl
     this.registerView(TR_VIEW_TYPE, (leaf) => new TranscribeView(leaf, this));
     this.registerView(MAP_VIEW_TYPE, (leaf) => new WikiMapView(leaf, this));
     this.registerView(QUERY_VIEW_TYPE, (leaf) => new QueryView(leaf, this));
@@ -7904,6 +7920,8 @@ module.exports = class Nicrosil extends Plugin {
       this.registerEvent(this.app.metadataCache.on("resolved", () => { if (!this.settings.tinHubsRenamed) this.migrateHubNames(); })); // runs again once the properties are indexed
       if (this.app.vault.getAbstractFileByPath(DASHBOARD_PATH)) await this.fixHomepageSetting(); // the startup page follows the Dashboard's name
       await this.migrateSchemaStub();
+      this.registerEvent(this.app.metadataCache.on("resolved", () => this.offerCourseNameTrim()));
+      this.offerCourseNameTrim(); // not awaited: it waits for my answer, and the steps below shouldn't
       try {
         const r = await this.ensureLog(today());
         if (r.created) new Notice(`Started this month's log: ${r.file.basename}.`, 6000);
@@ -7948,6 +7966,7 @@ module.exports = class Nicrosil extends Plugin {
       if (!checking) fn(f);
       return true;
     };
+    this.addCommand({ id: "trim-course-names", name: "Remove course names from note names", callback: () => this.offerCourseNameTrim(true) });
     this.addCommand({ id: "verify-page", name: "Verify this page", hotkeys: [{ modifiers: ["Alt"], key: "v" }], checkCallback: onPage((f) => this.verify(f)) });
     this.addCommand({ id: "reject-page", name: "Reject this draft (deletes it)", hotkeys: [{ modifiers: ["Alt"], key: "r" }], checkCallback: onPage((f) => this.reject(f)) });
     this.addCommand({ id: "skip-page", name: "Skip this draft for now", hotkeys: [{ modifiers: ["Alt"], key: "s" }], checkCallback: onPage((f) => this.skip(f)) });
@@ -9538,9 +9557,145 @@ module.exports = class Nicrosil extends Plugin {
       } else {
         const row = this.tinRow(parentEl, { depth, icon: "file-text", label: k.basename, active: !!active && active.path === k.path });
         row.addEventListener("click", (e) => this.openTinFile(k, e.ctrlKey || e.metaKey));
+        this.tinHoverPreview(row.querySelector(".cm-tin-label"), k);
         this.tinRowMenu(row, (e) => this.tinItemMenu(e, k, ctx));
       }
     }
+  }
+
+  /** Obsidian's page preview when the pointer is on a note's name, in the sidebar tree and on the course page (4.14.0). */
+  tinHoverPreview(el, file) {
+    el.addEventListener("mouseover", (event) => {
+      const hoverParent = this.tinHover || (this.tinHover = { hoverPopover: null });
+      this.app.workspace.trigger("hover-link", { event, source: TIN_HOVER_SOURCE, hoverParent, targetEl: el, linktext: file.path, sourcePath: "" });
+    });
+  }
+
+  /** A note's name with its course in front, for places where the folder doesn't show (many notes share a date as their name, 4.14.0). */
+  noteLabel(file) {
+    const hub = this.backTarget(file);
+    return hub ? `${this.courseCtx(hub).course} \u00b7 ${file.basename}` : file.basename;
+  }
+
+  /** Every note inside a course whose name starts with the course's name, with the name it would get. A taken name is skipped, never overwritten. */
+  courseNamePlan() {
+    const plan = [], skipped = [], claimed = new Set();
+    for (const hub of this.app.vault.getMarkdownFiles().filter((f) => this.isClassHub(f))) {
+      const ctx = this.courseCtx(hub);
+      const names = [...new Set([ctx.course, hub.basename.replace(/ Notes$/, "")])].sort((a, b) => b.length - a.length);
+      const walk = (dir) => {
+        for (const k of dir.children) {
+          if (k instanceof TFolder) { walk(k); continue; }
+          if (!(k instanceof TFile) || k.extension !== "md") continue;
+          const name = names.find((n) => k.basename.startsWith(n + " "));
+          const rest = name ? k.basename.slice(name.length + 1).trim() : "";
+          if (!rest) continue;
+          const to = `${dir.path}/${rest}.md`, key = to.toLowerCase(); // Windows ignores case in file names
+          if (claimed.has(key) || dir.children.some((c) => c.path.toLowerCase() === key)) { skipped.push(k.path); continue; }
+          claimed.add(key);
+          plan.push({ file: k, from: k.path, to });
+        }
+      };
+      const folder = this.app.vault.getAbstractFileByPath(ctx.folder);
+      if (folder instanceof TFolder) walk(folder);
+    }
+    return { plan, skipped };
+  }
+
+  /** One time (4.14.0): asks, then takes the course's name off the front of every course note's name. Cancel asks again next time Obsidian starts. */
+  async offerCourseNameTrim(byCommand = false) {
+    if (this._trimBusy || (!byCommand && (this.settings.tinNamesTrimmed || this._trimAsked))) return;
+    // wait until every Tinmind note is indexed, so courses are recognized and links are known
+    if (this.app.vault.getMarkdownFiles().some((f) => f.path.startsWith(NOTES_DIR) && !this.app.metadataCache.getFileCache(f))) return;
+    if (!this.app.vault.getMarkdownFiles().some((f) => this.isClassHub(f))) return;
+    const { plan, skipped } = this.courseNamePlan();
+    if (!plan.length) {
+      if (byCommand) new Notice(skipped.length ? `Nothing renamed: ${skipped.length} note(s) would take a name that is already used.` : "No note names start with their course's name.", 8000);
+      if (!skipped.length) { this.settings.tinNamesTrimmed = true; await this.persist(); }
+      return;
+    }
+    this._trimBusy = true;
+    this._trimAsked = true;
+    try {
+      const eg = plan[0];
+      const message = `Rename ${plan.length} note${plan.length === 1 ? "" : "s"} so the name no longer starts with the course's name? For example, "${eg.file.basename}" becomes "${eg.to.replace(/^.*\//, "").replace(/\.md$/, "")}". Links to these notes are updated. To keep an easy way back, press Cancel, commit with git, then run this again from the command palette.`;
+      if (!(await this.tinConfirm({ title: "Remove course names from note names", message, ok: "Rename notes" }))) return;
+      const r = await this.renameWithFullLinks(plan);
+      this.settings.tinNamesTrimmed = true;
+      await this.persist();
+      const left = skipped.length + r.failed.length;
+      new Notice(`Renamed ${r.renamed} note${r.renamed === 1 ? "" : "s"} and updated ${r.links} link${r.links === 1 ? "" : "s"}.${left ? ` ${left} left as before (name taken or an error; see the console).` : ""}`, 12000);
+      if (left) console.warn("Nicrosil: notes not renamed", [...skipped, ...r.failed]);
+      if (r.unfixed.length) {
+        console.warn("Nicrosil: links not updated in", r.unfixed);
+        new Notice(`Couldn't update links in: ${r.unfixed.join(", ")}`, 20000);
+      }
+      this.refreshTin();
+      this.dashboards.forEach((d) => d());
+    } finally {
+      this._trimBusy = false;
+    }
+  }
+
+  /**
+   * Renames the plan's files and rewrites every link to them with the full folder path (4.14.0). Obsidian's own rename writes the shortest
+   * name, which stops being enough once notes in several courses are called the same date, so the links are written here.
+   */
+  async renameWithFullLinks(plan) {
+    const mc = this.app.metadataCache;
+    const moving = new Map(plan.map((p) => [p.file, p]));
+    const edits = []; // read before anything is renamed, while each link still points where it was written to
+    for (const source of this.app.vault.getMarkdownFiles()) {
+      const cache = mc.getFileCache(source) || {};
+      const found = new Map();
+      for (const link of [...(cache.links || []), ...(cache.embeds || []), ...(cache.frontmatterLinks || [])]) {
+        const target = String(link.link || "");
+        const hash = target.indexOf("#");
+        const path = hash < 0 ? target : target.slice(0, hash);
+        if (!path || !link.original) continue;
+        const dest = mc.getFirstLinkpathDest(path, source.path);
+        if (dest && moving.has(dest)) found.set(link.original, { dest, sub: hash < 0 ? "" : target.slice(hash) });
+      }
+      if (found.size) edits.push({ source, found });
+    }
+    const failed = [], moved = new Set();
+    for (const p of plan) {
+      try {
+        await this.app.vault.rename(p.file, p.to);
+        moved.add(p.file);
+        const runs = this.settings.trRuns;
+        if (runs && runs[p.from]) { runs[p.to] = runs[p.from]; delete runs[p.from]; }
+      } catch (e) {
+        console.error("Nicrosil: couldn't rename", p.from, e);
+        failed.push(p.from);
+      }
+    }
+    let links = 0;
+    const unfixed = [];
+    for (const { source, found } of edits) {
+      try {
+        let n = 0;
+        await this.app.vault.process(source, (text) => {
+          n = 0;
+          let out = text;
+          for (const [original, { dest, sub }] of found) {
+            if (!moved.has(dest)) continue;
+            out = out.split("\n").map((line) => {
+              if (!line.includes(original)) return line;
+              const next = fullPathLink(original, dest, sub, line.trimStart().startsWith("|"));
+              n += line.split(original).length - 1;
+              return line.split(original).join(next);
+            }).join("\n");
+          }
+          return out;
+        });
+        links += n;
+      } catch (e) {
+        console.error("Nicrosil: couldn't update links in", source.path, e);
+        unfixed.push(source.path);
+      }
+    }
+    return { renamed: moved.size, links, failed, unfixed };
   }
 
   async openTinFile(file, newTab) {
@@ -9625,11 +9780,11 @@ module.exports = class Nicrosil extends Plugin {
 
   /** Asks for a name and makes a note in `folderPath` (made if it isn't there yet), with the course and semester as properties and a link back to the course page. */
   async tinNewNote(folderPath, ctx, quick = false) {
-    // The name starts as "<course> mm-dd-yy" for today (dashes, because a file name can't hold slashes); Enter takes it, or add to it first. A second note the same day gets " 2".
+    // The name starts as today's "mm-dd-yy" (dashes, because a file name can't hold slashes), without the course's name since the folder says that (4.14.0); Enter takes it, or add to it first. A second note the same day gets " 2".
     const now = new Date(), pad = (n) => String(n).padStart(2, "0");
     const stamp = `${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${String(now.getFullYear()).slice(-2)}`;
     // quick (3.10.0): the Notebook's Quick note takes that name without asking.
-    const name = cleanName(quick ? `${ctx.course} ${stamp}` : await this.tinPrompt({ title: "New note", label: `In ${ctx.course}`, value: `${ctx.course} ${stamp}`, caret: "end", ok: "Create" }));
+    const name = cleanName(quick ? stamp : await this.tinPrompt({ title: "New note", label: `In ${ctx.course}`, value: stamp, caret: "end", ok: "Create" }));
     if (!name) return;
     try {
       await this.tinEnsureFolder(folderPath);
@@ -9645,7 +9800,7 @@ module.exports = class Nicrosil extends Plugin {
     this.refreshTin();
   }
 
-  /** The Notebook card's Quick note (3.10.0): a note named "Notebook mm-dd-yy" in the Notebook folder, made and opened ready to type with no question asked. */
+  /** The Notebook card's Quick note (3.10.0): a note named "mm-dd-yy" in the Notebook folder, made and opened ready to type with no question asked. */
   async tinQuickNote() {
     const nb = this.notebookFile();
     if (!nb) { new Notice("The Notebook page isn't there yet: The Tinmind/Notebook.md with type: notebook."); return; }
@@ -10856,16 +11011,16 @@ module.exports = class Nicrosil extends Plugin {
       trashed.push(name);
     }
     await this.app.fileManager.processFrontMatter(file, (fm) => { delete fm.transcription; delete fm.scan_pages; });
-    await this.appendLog(transcribeVerifyLogEntry({ name: file.basename, date, pages: names, trashed, kept, missing, drawings: decisions, unsure }));
+    await this.appendLog(transcribeVerifyLogEntry({ name: this.noteLabel(file), link: `${file.path.replace(/\.md$/, "")}|${this.noteLabel(file)}`, date, pages: names, trashed, kept, missing, drawings: decisions, unsure }));
     if (this.settings.trRuns && this.settings.trRuns[file.path]) { delete this.settings.trRuns[file.path]; this.persist(); }
-    new Notice(`Verified “${file.basename}”. ${trashed.length} scan${trashed.length === 1 ? "" : "s"} moved to the trash.`, 5000);
+    new Notice(`Verified “${this.noteLabel(file)}”. ${trashed.length} scan${trashed.length === 1 ? "" : "s"} moved to the trash.`, 5000);
     this.scheduleTinRefresh();
     this.dashboards.forEach((r) => r());
   }
 
   /** Discard a transcription: the draft note is deleted and its scans stay, so it can be done again. The reason is logged first. */
   async discardTranscription(file, reason) {
-    await this.appendLog(rejectLogEntry({ name: `${file.basename} (transcription)`, date: today(), reason, dangling: [], resolved: [] }));
+    await this.appendLog(rejectLogEntry({ name: `${this.noteLabel(file)} (transcription)`, date: today(), reason, dangling: [], resolved: [] }));
     const name = file.basename;
     if (this.settings.trRuns && this.settings.trRuns[file.path]) { delete this.settings.trRuns[file.path]; this.persist(); }
     await this.app.fileManager.trashFile(file);

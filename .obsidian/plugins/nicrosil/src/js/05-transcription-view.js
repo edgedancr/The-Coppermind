@@ -381,7 +381,7 @@ class TranscribeView extends ItemView {
     top.createSpan({ cls: "cm-tr-count", text: `${idx + 1} of ${items.length}` });
     const sel = top.createEl("select", { cls: "dropdown cm-tr-select" });
     items.forEach((i) => {
-      const o = sel.createEl("option", { text: i.file.basename, value: i.file.path });
+      const o = sel.createEl("option", { text: this.plugin.noteLabel(i.file), value: i.file.path });
       if (i.file.path === file.path) o.selected = true;
     });
     sel.addEventListener("change", () => this.go(sel.value));
@@ -720,7 +720,7 @@ class TranscribeView extends ItemView {
     const scans = this.pages.map((n) => ({ name: n, keep: used.has(scanKey(n)) }));
     const unsure = findUnsure(text).length;
     new TranscribeVerifyModal(this.app, {
-      name: item.file.basename, scans, unsure,
+      name: p.noteLabel(item.file), scans, unsure,
       onConfirm: async () => {
         const items = p.pendingTranscriptions();
         const idx = items.findIndex((i) => i.file.path === item.file.path);
@@ -740,7 +740,7 @@ class TranscribeView extends ItemView {
   async discard(item, items, idx) {
     await this.saveNote();
     const p = this.plugin;
-    const reason = String((await p.tinPrompt({ title: `Discard “${item.file.basename}”?`, label: "This deletes the draft note and keeps its scans, so Claude can try again. Why are you discarding it? (required)", ok: "Discard" })) || "").trim();
+    const reason = String((await p.tinPrompt({ title: `Discard “${p.noteLabel(item.file)}”?`, label: "This deletes the draft note and keeps its scans, so Claude can try again. Why are you discarding it? (required)", ok: "Discard" })) || "").trim();
     if (!reason) { new Notice("A reason is required, so nothing was discarded."); return; }
     try {
       // move the right-hand pane on first, so deleting the note doesn't close the pane with it

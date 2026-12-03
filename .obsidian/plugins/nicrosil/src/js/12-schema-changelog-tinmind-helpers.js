@@ -165,6 +165,20 @@ class TinPromptModal extends Modal {
 }
 
 /** A yes/no question. `done` gets true or false. */
+/** The same link written with the file's full folder path, keeping what it shows, its heading and whether it embeds (4.14.0). */
+function fullPathLink(original, file, sub, inTable) {
+  const wiki = /^(!?)\[\[([^\]]*?)(?:(\\?\|)([^\]]*))?\]\]$/.exec(original);
+  if (wiki) {
+    const [, bang, , bar, shown] = wiki;
+    const path = file.extension === "md" ? file.path.slice(0, -3) : file.path;
+    const pipe = bar || (inTable ? "\\|" : "|");
+    const alias = bar ? shown : bang ? null : file.basename + sub.replace(/#/g, " > ");
+    return `${bang}[[${path}${sub}${alias === null ? "" : pipe + alias}]]`;
+  }
+  const md = /^(!?\[[^\]]*\])\(.*\)$/.exec(original);
+  return md ? `${md[1]}(${encodeURI(file.path + sub)})` : original;
+}
+
 class TinConfirmModal extends Modal {
   constructor(app, opts, done) {
     super(app);

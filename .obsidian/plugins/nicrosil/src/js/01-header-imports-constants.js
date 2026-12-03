@@ -81,6 +81,7 @@ const PANEL_BUTTONS = [ // the review queue and relations panel buttons in the s
 const NOTEBOOK_PAGE = "The Tinmind/Notebook";  // the pinned Notebook (type: notebook, no semester): its card is on the Tinmind Dashboard in every semester (3.10.0)
 const ALL_NOTES_PAGE = "The Tinmind/All Class Notes";  // opened by the All Class Notes row in the Tinmind's course tree
 const SCAN_DIR = "Sources/Scans/";                 // shrunk photos of my handwritten notes, waiting to be checked against their transcription (3.16.0)
+const TIN_HOVER_SOURCE = "nicrosil-tin";           // page previews from note names in the Tinmind (4.14.0)
 const TIN_DRAWINGS_DIR = "_attachments/Tinmind";   // drawings I keep as a screenshot from a scan (3.16.0)
 const TR_VIEW_TYPE = "nicrosil-transcribe";
 

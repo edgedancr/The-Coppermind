@@ -222,9 +222,145 @@
       } else {
         const row = this.tinRow(parentEl, { depth, icon: "file-text", label: k.basename, active: !!active && active.path === k.path });
         row.addEventListener("click", (e) => this.openTinFile(k, e.ctrlKey || e.metaKey));
+        this.tinHoverPreview(row.querySelector(".cm-tin-label"), k);
         this.tinRowMenu(row, (e) => this.tinItemMenu(e, k, ctx));
       }
     }
+  }
+
+  /** Obsidian's page preview when the pointer is on a note's name, in the sidebar tree and on the course page (4.14.0). */
+  tinHoverPreview(el, file) {
+    el.addEventListener("mouseover", (event) => {
+      const hoverParent = this.tinHover || (this.tinHover = { hoverPopover: null });
+      this.app.workspace.trigger("hover-link", { event, source: TIN_HOVER_SOURCE, hoverParent, targetEl: el, linktext: file.path, sourcePath: "" });
+    });
+  }
+
+  /** A note's name with its course in front, for places where the folder doesn't show (many notes share a date as their name, 4.14.0). */
+  noteLabel(file) {
+    const hub = this.backTarget(file);
+    return hub ? `${this.courseCtx(hub).course} \u00b7 ${file.basename}` : file.basename;
+  }
+
+  /** Every note inside a course whose name starts with the course's name, with the name it would get. A taken name is skipped, never overwritten. */
+  courseNamePlan() {
+    const plan = [], skipped = [], claimed = new Set();
+    for (const hub of this.app.vault.getMarkdownFiles().filter((f) => this.isClassHub(f))) {
+      const ctx = this.courseCtx(hub);
+      const names = [...new Set([ctx.course, hub.basename.replace(/ Notes$/, "")])].sort((a, b) => b.length - a.length);
+      const walk = (dir) => {
+        for (const k of dir.children) {
+          if (k instanceof TFolder) { walk(k); continue; }
+          if (!(k instanceof TFile) || k.extension !== "md") continue;
+          const name = names.find((n) => k.basename.startsWith(n + " "));
+          const rest = name ? k.basename.slice(name.length + 1).trim() : "";
+          if (!rest) continue;
+          const to = `${dir.path}/${rest}.md`, key = to.toLowerCase(); // Windows ignores case in file names
+          if (claimed.has(key) || dir.children.some((c) => c.path.toLowerCase() === key)) { skipped.push(k.path); continue; }
+          claimed.add(key);
+          plan.push({ file: k, from: k.path, to });
+        }
+      };
+      const folder = this.app.vault.getAbstractFileByPath(ctx.folder);
+      if (folder instanceof TFolder) walk(folder);
+    }
+    return { plan, skipped };
+  }
+
+  /** One time (4.14.0): asks, then takes the course's name off the front of every course note's name. Cancel asks again next time Obsidian starts. */
+  async offerCourseNameTrim(byCommand = false) {
+    if (this._trimBusy || (!byCommand && (this.settings.tinNamesTrimmed || this._trimAsked))) return;
+    // wait until every Tinmind note is indexed, so courses are recognized and links are known
+    if (this.app.vault.getMarkdownFiles().some((f) => f.path.startsWith(NOTES_DIR) && !this.app.metadataCache.getFileCache(f))) return;
+    if (!this.app.vault.getMarkdownFiles().some((f) => this.isClassHub(f))) return;
+    const { plan, skipped } = this.courseNamePlan();
+    if (!plan.length) {
+      if (byCommand) new Notice(skipped.length ? `Nothing renamed: ${skipped.length} note(s) would take a name that is already used.` : "No note names start with their course's name.", 8000);
+      if (!skipped.length) { this.settings.tinNamesTrimmed = true; await this.persist(); }
+      return;
+    }
+    this._trimBusy = true;
+    this._trimAsked = true;
+    try {
+      const eg = plan[0];
+      const message = `Rename ${plan.length} note${plan.length === 1 ? "" : "s"} so the name no longer starts with the course's name? For example, "${eg.file.basename}" becomes "${eg.to.replace(/^.*\//, "").replace(/\.md$/, "")}". Links to these notes are updated. To keep an easy way back, press Cancel, commit with git, then run this again from the command palette.`;
+      if (!(await this.tinConfirm({ title: "Remove course names from note names", message, ok: "Rename notes" }))) return;
+      const r = await this.renameWithFullLinks(plan);
+      this.settings.tinNamesTrimmed = true;
+      await this.persist();
+      const left = skipped.length + r.failed.length;
+      new Notice(`Renamed ${r.renamed} note${r.renamed === 1 ? "" : "s"} and updated ${r.links} link${r.links === 1 ? "" : "s"}.${left ? ` ${left} left as before (name taken or an error; see the console).` : ""}`, 12000);
+      if (left) console.warn("Nicrosil: notes not renamed", [...skipped, ...r.failed]);
+      if (r.unfixed.length) {
+        console.warn("Nicrosil: links not updated in", r.unfixed);
+        new Notice(`Couldn't update links in: ${r.unfixed.join(", ")}`, 20000);
+      }
+      this.refreshTin();
+      this.dashboards.forEach((d) => d());
+    } finally {
+      this._trimBusy = false;
+    }
+  }
+
+  /**
+   * Renames the plan's files and rewrites every link to them with the full folder path (4.14.0). Obsidian's own rename writes the shortest
+   * name, which stops being enough once notes in several courses are called the same date, so the links are written here.
+   */
+  async renameWithFullLinks(plan) {
+    const mc = this.app.metadataCache;
+    const moving = new Map(plan.map((p) => [p.file, p]));
+    const edits = []; // read before anything is renamed, while each link still points where it was written to
+    for (const source of this.app.vault.getMarkdownFiles()) {
+      const cache = mc.getFileCache(source) || {};
+      const found = new Map();
+      for (const link of [...(cache.links || []), ...(cache.embeds || []), ...(cache.frontmatterLinks || [])]) {
+        const target = String(link.link || "");
+        const hash = target.indexOf("#");
+        const path = hash < 0 ? target : target.slice(0, hash);
+        if (!path || !link.original) continue;
+        const dest = mc.getFirstLinkpathDest(path, source.path);
+        if (dest && moving.has(dest)) found.set(link.original, { dest, sub: hash < 0 ? "" : target.slice(hash) });
+      }
+      if (found.size) edits.push({ source, found });
+    }
+    const failed = [], moved = new Set();
+    for (const p of plan) {
+      try {
+        await this.app.vault.rename(p.file, p.to);
+        moved.add(p.file);
+        const runs = this.settings.trRuns;
+        if (runs && runs[p.from]) { runs[p.to] = runs[p.from]; delete runs[p.from]; }
+      } catch (e) {
+        console.error("Nicrosil: couldn't rename", p.from, e);
+        failed.push(p.from);
+      }
+    }
+    let links = 0;
+    const unfixed = [];
+    for (const { source, found } of edits) {
+      try {
+        let n = 0;
+        await this.app.vault.process(source, (text) => {
+          n = 0;
+          let out = text;
+          for (const [original, { dest, sub }] of found) {
+            if (!moved.has(dest)) continue;
+            out = out.split("\n").map((line) => {
+              if (!line.includes(original)) return line;
+              const next = fullPathLink(original, dest, sub, line.trimStart().startsWith("|"));
+              n += line.split(original).length - 1;
+              return line.split(original).join(next);
+            }).join("\n");
+          }
+          return out;
+        });
+        links += n;
+      } catch (e) {
+        console.error("Nicrosil: couldn't update links in", source.path, e);
+        unfixed.push(source.path);
+      }
+    }
+    return { renamed: moved.size, links, failed, unfixed };
   }
 
   async openTinFile(file, newTab) {
@@ -309,11 +445,11 @@
 
   /** Asks for a name and makes a note in `folderPath` (made if it isn't there yet), with the course and semester as properties and a link back to the course page. */
   async tinNewNote(folderPath, ctx, quick = false) {
-    // The name starts as "<course> mm-dd-yy" for today (dashes, because a file name can't hold slashes); Enter takes it, or add to it first. A second note the same day gets " 2".
+    // The name starts as today's "mm-dd-yy" (dashes, because a file name can't hold slashes), without the course's name since the folder says that (4.14.0); Enter takes it, or add to it first. A second note the same day gets " 2".
     const now = new Date(), pad = (n) => String(n).padStart(2, "0");
     const stamp = `${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${String(now.getFullYear()).slice(-2)}`;
     // quick (3.10.0): the Notebook's Quick note takes that name without asking.
-    const name = cleanName(quick ? `${ctx.course} ${stamp}` : await this.tinPrompt({ title: "New note", label: `In ${ctx.course}`, value: `${ctx.course} ${stamp}`, caret: "end", ok: "Create" }));
+    const name = cleanName(quick ? stamp : await this.tinPrompt({ title: "New note", label: `In ${ctx.course}`, value: stamp, caret: "end", ok: "Create" }));
     if (!name) return;
     try {
       await this.tinEnsureFolder(folderPath);
@@ -329,7 +465,7 @@
     this.refreshTin();
   }
 
-  /** The Notebook card's Quick note (3.10.0): a note named "Notebook mm-dd-yy" in the Notebook folder, made and opened ready to type with no question asked. */
+  /** The Notebook card's Quick note (3.10.0): a note named "mm-dd-yy" in the Notebook folder, made and opened ready to type with no question asked. */
   async tinQuickNote() {
     const nb = this.notebookFile();
     if (!nb) { new Notice("The Notebook page isn't there yet: The Tinmind/Notebook.md with type: notebook."); return; }

@@ -42,32 +42,32 @@
     ],
     "searchMode": "search",
     "queryDepth": "standard",
-    "queryModel": "haiku",
+    "queryModel": "sonnet",
     "queryEffort": "medium",
     "lastRun": {
-      "tokens": 614280,
-      "at": 1796163965882
+      "tokens": 97730,
+      "at": 1796331666012
     },
     "ingestMode": "plan",
     "ingestModel": "opus",
     "lastUsage": {
-      "pct": 44,
-      "kind": "five_hour",
-      "resetsAt": "2026-12-02T01:40:00.639164+00:00",
+      "pct": 16,
+      "kind": "seven_day",
+      "resetsAt": "2026-12-08T00:59:59.555363+00:00",
       "windows": [
         {
           "kind": "five_hour",
-          "pct": 44,
-          "resetsAt": "2026-12-02T01:40:00.639164+00:00"
+          "pct": 9,
+          "resetsAt": "2026-12-03T22:19:59.555339+00:00"
         },
         {
           "kind": "seven_day",
-          "pct": 11,
-          "resetsAt": "2026-12-08T01:00:00.639189+00:00"
+          "pct": 16,
+          "resetsAt": "2026-12-08T00:59:59.555363+00:00"
         }
       ],
       "source": "live",
-      "at": 1796163968105
+      "at": 1796331668148
     },
     "photosDir": "C:\\Users\\harri\\Downloads\\test",
     "shrunkPhotos": [
@@ -1839,9 +1839,6 @@
       "New drafts|Frameworks",
       "New drafts|Glossary",
       "New drafts|Source Cards",
-<<<<<<< HEAD
-      "New drafts|Summaries"
-=======
       "New drafts|Summaries",
       "Drafts|Frameworks",
       "Drafts|Case Studies",
@@ -1939,7 +1936,6 @@
       "existing|Need to Share|causes|All-Source Intelligence",
       "existing|Systems Model of the Intelligence Cycle|developed_by|Rob Johnston",
       "existing|Intelligence Reform and Terrorism Prevention Act|requires|All-Source Intelligence"
->>>>>>> origin/master
     ]
   },
   "resolved": {}

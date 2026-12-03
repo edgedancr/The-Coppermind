@@ -1,11 +1,9 @@
 ---
 type: schema
-status: draft
+status: verified
 owner: Harrison Nickles
 updated: 2026-12-01
-verified_on: 2026-11-21
-changes_since_verified:
-  - "2026-12-01: added the ACH question type, scored by Tools/ach-matrix (Harrison asked for an ACH analysis kind) [[#Question types]]"
+verified_on: 2026-12-03
 ---
 How I ask the wiki a question, and how an answer gets filed back.
 

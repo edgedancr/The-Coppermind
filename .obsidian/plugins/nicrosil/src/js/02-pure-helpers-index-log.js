@@ -160,8 +160,8 @@ function leaveOutDrawing(text, d) { return removeLines(text, d.start, d.end); }
 function clearRecheck(text, r) { return removeLines(text, r.line, r.line); }
 
 /** The log entry for a verified transcription. `drawings` is [{ label, decision }]. */
-function transcribeVerifyLogEntry({ name, date, pages, trashed, kept, missing = [], drawings = [], unsure = 0 }) {
-  const lines = [`### [${date}] verify | ${name} (transcription)`, "", "- **Verify:**", `  - Approved: [[${name}]]`];
+function transcribeVerifyLogEntry({ name, link = name, date, pages, trashed, kept, missing = [], drawings = [], unsure = 0 }) {
+  const lines = [`### [${date}] verify | ${name} (transcription)`, "", "- **Verify:**", `  - Approved: [[${link}]]`];
   const bits = [`${trashed.length} moved to the trash`];
   if (kept.length) bits.push(`${kept.length} kept because another unverified note lists it (${kept.join(", ")})`);
   if (missing.length) bits.push(`${missing.length} already gone (${missing.join(", ")})`);

@@ -1,9 +1,10 @@
 ---
 type: changelog
-updated: 2026-11-29
+updated: 2026-12-03
 ---
 The changelog of [[Nicrosil]], newest first. It lives here in `_changelogs/`, outside the guide, so an agent reading the guide doesn't also read all of this. Read it only to add a line for a new version or to look up when something changed. Past lines are never rewritten; a correction goes in a new line. How something looks belongs in these lines, in a few words, not in the guide's body. From 4.3.5 on, each line is at most two sentences and covers one session's changes; code details are in git ([[SCHEMA - Changes#Nicrosil and other tools]]).
 
+- **4.14.0:** New notes, Quick notes and transcription drafts are now named by date alone, and Nicrosil asks once to take course names off existing note names, writing links to them with the full folder path. Hovering a note's name in the course tree or on a course page now shows a preview.
 - **4.13.3:** In the Typing pass tab every link now waits for your Approve, stated ones included, and an approved link keeps a verified page verified. The tab also remembers the links it has written, so they no longer come back as older links to check.
 - **4.13.2:** The Review Queue's sort menu is now a custom dropdown and its "Reviewing" card has a new look, both in the Triage style with sharp corners and glowing copper-to-teal lines. The page type headers in the list now fold and unfold, and remember which are folded; the Verify, Reject and Resolve dialogs match. The CGS and TGS styles now have a menu style with shared colors, so the Tinmind's menus can follow.
 - **4.13.1:** Almendra SC and Alegreya are now bundled inside Nicrosil, so the titles, the Dashboard and the Tinmind keep their fonts offline and nothing loads from Google. Exported PDFs and web pages carry Almendra SC too.

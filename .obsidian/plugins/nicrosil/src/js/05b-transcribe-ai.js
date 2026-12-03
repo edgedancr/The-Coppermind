@@ -712,11 +712,11 @@ Object.assign(TranscribeView.prototype, {
       if (!pages.length) { pages = ctx.pages.slice(); extra.push("A note didn't say which scans it came from, so all the ticked scans are listed on it."); }
       const date = n.date || ctx.date;
       if (!date) extra.push("A note has no class date; its name says so.");
-      const name = cleanName(date ? `${ctx.course.course} ${date}` : `${ctx.course.course} date unknown`);
+      const name = cleanName(date || "date unknown"); // the folder says which course (4.14.0)
       const path = p.tinUniquePath(ctx.course.folder, name, ".md");
       const text = transcriptionNote({ course: ctx.course.course, semester: ctx.course.semester, pages, body: n.body });
       const f = await this.app.vault.create(path, text);
-      files.push(f); names.push(f.basename);
+      files.push(f); names.push(`${f.path.replace(/\.md$/, "")}|${f.basename}`); // full path in the log's link: other courses have the same date
       const c = noteChecks(text);
       drawings += c.drawings; unsure += c.unsure;
     }
