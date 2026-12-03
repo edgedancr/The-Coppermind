@@ -5,11 +5,11 @@ courses:
   - SAIL
 sources:
   - "[[SRC - Generative vs Agentic AI]]"
-related:
-  - "[[Generative vs. Agentic AI]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+summarizes:
+  - "[[Generative vs. Agentic AI]]"
 ---
 ## Executive Summary
 IBM Technology's video contrasts two approaches to AI. It describes [[Generative AI|generative AI]], such as chatbots and image generators, as reactive: it waits for a prompt, generates content from patterns learned in training, and stops.[^1] It describes [[Agentic AI|agentic AI]] as proactive, pursuing a goal through a cycle of perceiving, deciding, acting, and learning with minimal human intervention.[^2] Both typically rest on [[Large Language Model|large language models]], which also supply agents' reasoning.[^3] That reasoning is [[Chain-of-Thought Reasoning|chain-of-thought reasoning]], breaking a task into smaller logical steps.[^4] Its thesis: the most powerful future systems will be neither purely generative nor purely agentic, but will know when to generate options and when to act,[^4].[^5]

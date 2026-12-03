@@ -13,11 +13,14 @@ sources:
   - "[[SRC - AI Ethics Framework for the Intelligence Community]]"
 related:
   - "[[Intelligence-to-Action Convergence Matrix]]"
-  - "[[Kill Chain]]"
-  - "[[Human-Centered AI]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-11
 verified_on: 2026-11-28
+example_of:
+  - "[[Human-Centered AI]]"
+applies_to:
+  - "[[Kill Chain]]"
+  - "[[AI in Intelligence Production]]"
 ---
 > [!summary]
 > SAIL's rule for where humans belong once AI enters a pipeline: ==AI belongs in the speed, volume, scale, and language work; humans belong in judgment, accountability, and policy==.[^1]

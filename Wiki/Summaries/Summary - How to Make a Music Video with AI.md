@@ -5,11 +5,11 @@ courses:
   - SAIL
 sources:
   - "[[SRC - How to Make a Music Video with AI]]"
-related:
-  - "[[Generative AI]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+summarizes:
+  - "[[Generative AI]]"
 ---
 ## Executive Summary
 Tao Prompts' tutorial walks through making a music video in a single day using only AI tools, one of the creator's most requested client projects.[^1] Part one is the song: lyrics drafted with ChatGPT over a couple of iterations, then music made with a generator the captions call "sunno" [transcript unclear], which the video says gives 10 free "sounds" a day [transcript unclear].[^2] Part two is the visuals: still images made in Midjourney and kept consistent with a style reference,[^3] then animated with an image-to-video generator the captions call "clean" [transcript unclear].[^4] The creator lip-syncs the singer to the song, builds a transformation effect from a first and last frame,[^5] and edits the clips in CapCut with transitions and lyrics.[^6] The thesis: simple AI tools can create visuals and effects that would otherwise be really difficult to make.[^1]

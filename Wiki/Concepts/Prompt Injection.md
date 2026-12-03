@@ -13,9 +13,14 @@ sources:
   - "[[SRC - Current AI Models Have 3 Unfixable Problems]]"
 part_of:
   - "[[OWASP Top 10 for Large Language Model Applications]]"
+  - "[[MITRE ATLAS]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-14
 verified_on:
+supports:
+  - "[[Critiques of Large Language Models]]"
+causes:
+  - "[[Excessive Agency]]"
 ---
 > [!summary]
 > Prompt injection happens when any input to a [[Large Language Model|large language model]] (LLM), from a user's message to a retrieved web page, an image, or the model's own memory, changes the model's behavior in ways the developer did not intend.[^1] OWASP ranks it first among LLM application risks and explains why it can't simply be filtered out: ==LLMs make no architectural distinction between instructions and data==, since both are tokens on the same stream.[^1]

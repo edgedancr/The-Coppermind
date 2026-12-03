@@ -2,13 +2,21 @@
 type: index
 cssclasses:
   - coppermind-index
+<<<<<<< HEAD
 updated: 2026-11-30
+=======
+updated: 2026-12-01
+>>>>>>> origin/master
 ---
 A map of every page in the Coppermind, grouped by type. The AI agent updates this after every operation; I check it during health checks. Within each type, pages are listed alphabetically, each with a one-line summary.
 
 **Total:** 441 pages
 
+<<<<<<< HEAD
 **Jump to:** [[#Concepts (96)|Concepts]] [[#Glossary (187)|Glossary]] [[#Frameworks (38)|Frameworks]] [[#Case Studies (17)|Case Studies]] [[#People (10)|People]] [[#Summaries (37)|Summaries]] [[#Prompts (2)|Prompts]] [[#Workflows (2)|Workflows]] [[#Guides (3)|Guides]] [[#Analyses (1)|Analyses]] [[#Perspectives (1)|Perspectives]] [[#Source Cards (47)|Source Cards]]
+=======
+**Jump to:** [[#Concepts (96)|Concepts]] [[#Glossary (187)|Glossary]] [[#Frameworks (38)|Frameworks]] [[#Case Studies (17)|Case Studies]] [[#People (10)|People]] [[#Summaries (37)|Summaries]] [[#Prompts (2)|Prompts]] [[#Workflows (2)|Workflows]] [[#Guides (3)|Guides]] [[#Analyses (0)|Analyses]] [[#Perspectives (1)|Perspectives]] [[#Source Cards (48)|Source Cards]]
+>>>>>>> origin/master
 
 ## Concepts (96)
 
@@ -561,7 +569,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 
 - [[My Worldview]] — The foundational convictions behind my perspectives, by layer of worldview
 
-## Source Cards (47)
+## Source Cards (48)
 
 - [[SRC - A Disneyland Without Children]] — L Rudolf L, LessWrong, 2023; fiction (rating proposed F-6)
 - [[SRC - About Us (Arena)]] — Arena's About Us page, saved 2026-11-17 (rating proposed B-2)
@@ -582,6 +590,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[SRC - Full Stack, China's Evolving Industrial Policy for AI]] — Chan et al., RAND, 2025 (rating proposed B-2)
 - [[SRC - Generative vs Agentic AI]] — IBM Technology video transcript (rating proposed B-2)
 - [[SRC - Grammar Summaries, Weeks 2-7]] — Intro to Intelligence glossary of Lowenthal and 9/11 Commission terms, weeks 2–7 (rating proposed B-3)
+- [[SRC - Guidelines for Competitive Boundary Hearings]] — A two-page Intro to Intelligence handout, given for team preparation for the course's final exam (debate-style "competitive boundary hearings"),…
 - [[SRC - How to Create Custom GPT]] — Kevin Stratvert tutorial transcript (rating proposed C-2)
 - [[SRC - How to Make a Music Video with AI]] — Tao Prompts tutorial transcript (rating proposed C-3)
 - [[SRC - How to Write an Intelligence Product in BLUF Format]] — Henley-Putnam handout on the BLUF format (rating proposed B-3)

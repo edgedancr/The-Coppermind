@@ -10,7 +10,6 @@ sources:
   - "[[SRC - AI and Biblical Thinking (Bible Study Fellowship)]]"
 related:
   - "[[Intelligence-to-Action Convergence Matrix]]"
-  - "[[Law of Armed Conflict]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-11
 verified_on: 2026-11-23

@@ -11,7 +11,8 @@ sources:
 type_of: []
 part_of: []
 example_of: []
-causes: []
+causes:
+  - "[[All-Source Intelligence]]"
 counters:
   - "[[Stovepipe]]"
 applies_to: []

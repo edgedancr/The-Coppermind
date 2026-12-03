@@ -18,6 +18,8 @@ applies_to:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+developed_by:
+  - "[[Richard Sutton]]"
 ---
 > [!summary]
 > Some researchers and commentators argue that [[Large Language Model|large language models]] (LLMs), however much they are scaled, will not reach [[Artificial General Intelligence|artificial general intelligence]]. Sabine Hossenfelder argues they can't reason abstractly, can't be protected from prompt injection, and can't generalize.[^1] [[Richard Sutton]] argues they are ==about mimicking people, not figuring out what to do==.[^2]

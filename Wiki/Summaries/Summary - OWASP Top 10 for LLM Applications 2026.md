@@ -5,11 +5,11 @@ courses:
   - SAIL
 sources:
   - "[[SRC - OWASP Top 10 for LLM Applications 2026]]"
-related:
-  - "[[OWASP Top 10 for Large Language Model Applications]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-14
 verified_on:
+summarizes:
+  - "[[OWASP Top 10 for Large Language Model Applications]]"
 ---
 ## Executive Summary
 The OWASP GenAI Security Project's 2026 list ranks the ten most critical security risks for applications built on [[Large Language Model|large language models]] (LLMs).[^1] The project leads' thesis is to stop trying to build a model that cannot be fooled and instead build the system around it, so nothing important breaks when it is.[^2] For the first time, the ranking weights a practitioner vote at three-quarters and a corpus of real incidents at one-quarter.[^2] The leads report that the two sometimes disagree: [[Prompt Injection|prompt injection]] ranks first by vote but falls out of the top ten by incident count, while misinformation shows the reverse.[^2] The 2026 order moved [[Excessive Agency]] to third and renamed System Prompt Leakage as [[Hidden Context Exposure]].[^3] The list covers the model as a component; when the model acts with tools and memory, it points to the OWASP Agentic Top 10.[^3]

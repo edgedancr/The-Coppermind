@@ -57,6 +57,8 @@ The agent never deletes anything except a draft it created that Harrison rejecte
 
 **No unsourced claims.** Every factual claim is cited. Background no source in the vault provides goes in a `> [!warning] Unsourced background — verify or remove` callout.
 
+**Assignment guidelines.** When a task concerns how an assignment or exam is to be done or graded, read the full handout, never just its source card. The card in `Sources/Source Cards/` links the handout (its text copy, if it was photographed), and the handout itself is in `Sources/My Work/Assignment Guidelines/`. The card's summary is one line and leaves out requirements. Rules: `SCHEMA - Ingest.md` (Assignment guidelines).
+
 **Bookkeeping at the end of every operation.**
 - **Index:** don't edit `_index.md`. Nicrosil adds, removes, renames and files every page in `Wiki/`, `Perspectives/`, and `Sources/Source Cards/` by itself, using the one-line summary from the page's `> [!summary]` callout. So **give every page a good summary callout**: it is what the index shows.
 - **Log:** add one entry at the top of the current month's log file, `_logs/_log MM-YY.md` (for example `_logs/_log 11-26.md`), under the header's closing `---` line and above the newest entry (each file is newest first), for every ingest, query, health check, transcription, verification, schema change, and tool change. Past entries are never rewritten; corrections go in a new entry. Format:

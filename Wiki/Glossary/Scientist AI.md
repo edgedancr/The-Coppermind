@@ -7,6 +7,7 @@ sources:
   - "[[SRC - The Catastrophic Risks of AI and a Safer Path]]"
 counters:
   - "[[Agentic AI]]"
+  - "[[AI Deception]]"
 developed_by:
   - "[[Yoshua Bengio]]"
 drafted_by: Claude (claude-opus-5-5)

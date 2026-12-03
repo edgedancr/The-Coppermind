@@ -9,6 +9,7 @@ sources:
   - "[[SRC - Richard Sutton, Father of RL Thinks LLMs Are a Dead End]]"
 supports:
   - "[[Critiques of Large Language Models]]"
+  - "[[Continual Learning]]"
 developed_by:
   - "[[Richard Sutton]]"
 drafted_by: Claude (claude-opus-5-5)

@@ -9,11 +9,13 @@ sources:
   - "[[SRC - Algorithmic Bias and Fairness (Crash Course AI 18)]]"
   - "[[SRC - SAIL Class Notes (Fall 2026)]]"
   - "[[SRC - AI Ethics Framework for the Intelligence Community]]"
-related:
-  - "[[Data and Model Poisoning]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-14
 verified_on: 2026-11-28
+related:
+  - "[[Data and Model Poisoning]]"
+part_of:
+  - "[[Cascade of Unintended Consequences]]"
 ---
 > [!summary]
 > Algorithmic bias is the idea that, because algorithms are created by people and use people's data, ==biases that exist in the real world are mimicked or even exaggerated by AI systems==.[^1] Crash Course AI separates bias, which everyone has because our brains take shortcuts by finding patterns, from discrimination against [[Protected Class|protected classes]], which society has laws to prevent.[^1]

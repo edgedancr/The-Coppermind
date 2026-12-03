@@ -16,6 +16,8 @@ part_of:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+applies_to:
+  - "[[Embedding]]"
 ---
 > [!summary]
 > Self-attention is an attention mechanism that relates different positions in a single sequence, such as the words of a sentence, to compute a representation of that sequence.[^1] It is the core of the [[Transformer|transformer]]: Vaswani et al. built ==the first sequence model "relying entirely on self-attention,"== without the recurrence that earlier models used.[^1] 3Blue1Brown describes it as giving each word's list of numbers "a chance to talk to one another" and refine their meanings based on context, all in parallel.[^2]

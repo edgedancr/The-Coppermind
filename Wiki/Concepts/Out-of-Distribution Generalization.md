@@ -17,6 +17,8 @@ related:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+threatens:
+  - "[[Artificial General Intelligence]]"
 ---
 > [!summary]
 > Generalization is how training on one thing affects what a system does on other things;[^1] out-of-distribution generalization is handling cases beyond the examples a model was trained on. Sabine Hossenfelder argues current models can't truly do this; quoting Gary Marcus, ==they "interpolate, they don't extrapolate"==.[^2]

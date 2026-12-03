@@ -11,6 +11,8 @@ sources:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-14
 verified_on:
+applies_to:
+  - "[[AI Technology Stack]]"
 ---
 > [!summary]
 > RAND researchers describe how China, aiming to lead the world in AI by 2030, is deploying industrial policy across the full [[AI Technology Stack|AI technology stack]], from chips to applications.[^1] They judge that ==the policy will likely accelerate China's AI progress but can't easily overcome U.S.-led export controls==, and that China will likely remain at least a close second to the United States.[^1]

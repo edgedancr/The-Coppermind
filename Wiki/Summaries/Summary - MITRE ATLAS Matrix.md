@@ -8,6 +8,8 @@ sources:
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-14
 verified_on:
+summarizes:
+  - "[[MITRE ATLAS]]"
 ---
 ## Executive Summary
 The source is the main matrix page of [[MITRE ATLAS]], the MITRE Corporation's "ATLAS Matrix for AI Systems".[^1] It states no thesis; it is a reference table [inferred]. The matrix arranges 16 tactics as columns, from Reconnaissance to Impact, with 111 techniques beneath them.[^1] Users can filter it by platform (predictive AI, [[Generative AI|generative AI]], [[Agentic AI|agentic AI]], and enterprise) and by maturity (feasible, demonstrated, realized).[^1] A marker shows which tactics and techniques are adapted from MITRE ATT&CK.[^1]

@@ -5,11 +5,11 @@ courses:
   - SAIL
 sources:
   - "[[SRC - Richard Sutton, Father of RL Thinks LLMs Are a Dead End]]"
-related:
-  - "[[Critiques of Large Language Models]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on:
+summarizes:
+  - "[[Critiques of Large Language Models]]"
 ---
 ## Executive Summary
 Dwarkesh Patel interviews [[Richard Sutton]], a founder of [[Reinforcement Learning|reinforcement learning]] (RL), who argues that [[Large Language Model|large language models]] (LLMs) are a dead end.[^1] Sutton says LLMs mimic what people say rather than learning what happens, so they lack a real [[World Model|world model]], a goal, and any ground truth.[^2] He holds that intelligence comes from experience: a stream of sensation, action, and reward that an agent learns from continually.[^3] He expects experience-based systems to supersede LLMs, another instance of his [[Bitter Lesson]].[^2] Patel argues LLMs could be the foundation for that learning.[^1] Sutton also sees succession to AI as inevitable and urges people to view it positively.[^4]

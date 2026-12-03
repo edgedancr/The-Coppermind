@@ -9,8 +9,8 @@ sources:
   - "[[SRC - Large Language Models Explained Briefly]]"
 applies_to:
   - "[[Parameter]]"
-related:
   - "[[Pre-Training]]"
+  - "[[Fine-Tuning]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
 verified_on: 2026-11-20

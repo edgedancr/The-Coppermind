@@ -2,8 +2,8 @@
 type: schema
 status: verified
 owner: Harrison Nickles
-updated: 2026-11-28
-verified_on: 2026-11-28
+updated: 2026-12-01
+verified_on: 2026-12-01
 ---
 How a source becomes wiki pages. Read this with [[SCHEMA - Writing Pages]], which covers naming, properties, links, citations, attribution, and style.
 
@@ -34,7 +34,7 @@ Before thinking about pages, break the in-scope part of the source into its idea
 - its kind: term, concept, framework, case, person, or procedure
 - its relations: any link between this idea and another idea, in the source or already in the wiki ("X is a kind of Y", "X is part of Y", "X is an example of Y", "X causes Y", "X counters Y", "X threatens Y", "X is used on Y", "X requires Y", "X is evidence for or against Y", "X was developed by Y"), with its location. Note whether the source **states** it or the pages only **imply** it, for example a definition that names the idea's kind, or a principle a framework lists ([[SCHEMA - Writing Pages#Linking rules]], rule 9). These become the typed links.
 
-If the source is my own work (`Sources/My Work/`), its arguments are my voice. Don't turn them into wiki claims; list them in the report as material for Perspectives, which I write. Facts my paper takes from another source can be used only if that source is in the vault.
+If the source is my own work (`Sources/My Work/`, except `Assignment Guidelines/`, which is the course's voice: see [[#Assignment guidelines]]), its arguments are my voice. Don't turn them into wiki claims; list them in the report as material for Perspectives, which I write. Facts my paper takes from another source can be used only if that source is in the vault.
 
 If the source is a video transcript, skip the timestamps when dissecting and summarizing it.
 
@@ -43,7 +43,8 @@ Check each idea against the wiki:
 - **Append** when an existing page already covers the same idea, under any title or alias. Put the new material under the heading of that page's template where it belongs, cite it to the new source with footnotes that continue the page's numbering, and add the new source card to the page's `sources`. A new name for an existing idea becomes an alias, not a new page.
 - **Create** when the idea is distinct and the source gives enough to write the page properly: a definition for a glossary term; roughly 150 words of sourced content for a concept, framework, or case study. Anything thinner becomes a glossary term or a bullet on its parent page. One idea per page; if an append would push a page past about 500 words, propose a split instead.
 - **Skip** anything out of scope, anything the page already says with nothing new, and anything WHAT MATTERS rules out. List skips in the report.
-- For a reading or course document, also draft one summary page following the "In the Coppermind" rules of [[Intelligence Community Style Summaries]]. Not for class notes.
+- For a reading or course document, also draft one summary page following the "In the Coppermind" rules of [[Intelligence Community Style Summaries]]. Not for class notes, and not for assignment guidelines.
+- **Assignment guidelines get only a source card, no summary page:** nothing is created or appended elsewhere ([[#Assignment guidelines]]).
 
 ### 4. Reconcile with what's there
 - If the new source fills an open flag on an existing page (a gap, an accuracy check, or unsourced background), add the sourced content but leave the callout in place, with one added line: `> Possibly resolved by [[SRC - ...]], <location>.` I resolve it with the Resolve button.
@@ -52,7 +53,7 @@ Check each idea against the wiki:
   > [!caution] Sources disagree
   > <claim A> (source A) vs. <claim B> (source B)
   ```
-- Typed links ([[SCHEMA - Writing Pages#Typed links]]): for each relation from step 2, stated or inferred, pick the type in the order of the table and use `related` only when none fits. **Add the link; don't just propose it.** Put it on the page the sentence starts with, which may be an existing page, not the page you are drafting. Never store the reverse as well. Links that only mean "see also" stay in the page text, not in `related`. If a "Sources disagree" callout sets a claim on one page against another page, add `contradicts` between them. A summary page gets `summarizes` for the page or pages its source is centered on.
+- Typed links ([[SCHEMA - Writing Pages#Typed links]]): for each relation from step 2, stated or inferred, pick the type in the order of the table and use `related` only when none fits. **Add the link; don't just propose it.** Put it on the page the sentence starts with, which may be an existing page, not the page you are drafting. Never store the reverse as well. Links that only mean "see also" stay in the page text, not in `related`. If a "Sources disagree" callout sets a claim on one page against another page, add `contradicts` between them. A summary page gets `summarizes` for the page or pages its source is centered on. Assignment guidelines are the exception: no typed links at all, except `applies_to` → their assignment ([[#Assignment guidelines]]).
 - **Typed links on verified pages: add them directly too, whatever VERIFIED PAGES says.** This is a standing edit, like the backfill in step 5, because a property line is quick to re-verify. In the same edit, set `status: draft`, keep `verified_on`, and add one `changes_since_verified` line per page per ingest naming each link, for example: `"2026-11-28: added typed link counters → Model Drift (ODNI ingest, inferred)"`. Only the property changes; any change to the page's text still follows VERIFIED PAGES.
 - Use only these four flag callouts, so the review queue sees them: `[!question] Whose view is this?`, `[!warning] Unsourced background — verify or remove`, `[!caution] Accuracy check` (or "Sources disagree"), `[!todo] Gap in my notes` (or "Gap in the source").
 - Verified pages: by default (VERIFIED PAGES: "propose changes only"), don't edit them. Put the exact proposed change in the report as a before/after. If VERIFIED PAGES is "edit", make the change and follow [[SCHEMA - Review#Changing a verified page]]. The two exceptions, which edit verified pages directly in every mode, are typed links (above) and the link backfill in step 5.
@@ -67,6 +68,7 @@ Pages written before a page existed name it without linking to it, and nothing e
 - **Drafts:** edit them directly. A draft under re-review (one with `verified_on`) gets a `changes_since_verified` line like a verified page.
 - **Verified pages: edit them directly too, whatever VERIFIED PAGES says.** I've asked for this standing edit because I can re-verify a backfilled page quickly when I know exactly what changed. In the same edit, set `status: draft`, keep `verified_on`, and add one `changes_since_verified` line per page per ingest naming each link added and the words linked, ending with a link to the section when it is in one place ([[SCHEMA - Review#Changing a verified page]]), for example: `"2026-11-24: linked first mention of 'LLMs' to [[Large Language Model]] (backfill, Module 6 ingest) [[#Key Points]]"`.
 - **In "plan first" mode,** the plan doesn't list the backfill; it runs during the calculate step and is reported in section C.
+- **An assignment-guidelines ingest skips this step and step 6** ([[#Assignment guidelines]]).
 
 ### 6. Check the topic list
 `_topics.md` lists the wiki's major topics for the atlas in [[Nicrosil]]: each is a `##` heading, one line on what it covers, and a list of its anchor pages (the pages at its center). Nicrosil places every other page from its links, so pages get no topic property and the agent never sorts pages into topics.
@@ -87,6 +89,17 @@ Create the card if it doesn't exist, or update it: propose an Admiralty rating w
 - **D.** Typed links added, grouped by type: `[[A]] → relation → [[B]]` — a one-line reason each, marked *stated* (pointing to where the source says it) or *inferred* (giving the words it is inferred from), and marked *verified → draft* when it reset a verified page. Each `related` link also says which type came closest and why it doesn't fit. If more than about a third of the links are `related`, re-check them before reporting. In an ingest run from Nicrosil, the same links also go in the `typed_links` list Nicrosil asks for, so the tab can show them.
 - **E.** Flags: whose view, unsourced background, accuracy checks, sources disagree, gaps, and flags this source may resolve
 - **F.** Skipped on purpose, and Perspectives material from my own work
+
+## Assignment guidelines
+
+Course handouts that say how an assignment or exam is to be done or graded: guidelines, rubrics, prompts, and instructions, from any course. They describe what the course expects of my work, not the subject itself, so they are kept apart from the rest of the wiki. They are short (usually a page or two), and a summary could miss a requirement, so the card links the handout itself.
+
+- **Where:** `Sources/My Work/Assignment Guidelines/`, named `<Course> - <Handout title>` (for example, `Intro to Intelligence - Guidelines for Competitive Boundary Hearings`).
+- **What the card links:** the handout itself, in the card's `file` property and in What It Is. A PDF or Word file is linked directly. A photographed handout keeps one photo per page, `<name> (p. N).jpg`, plus one text copy beside them, `<name> (text).md`, with a `## Page N` heading per page; the card links the text copy, and names the photos beside it. If the source-to-text tool can't be run, the agent transcribes the photos itself and says so in the report and in the copy's first line. I check a transcribed copy against the photos, since the card stands in for the handout.
+- **Voice:** the course's (or the instructor's, by name), not mine, even though the folder is under `My Work/`. The my-work rule in step 2 doesn't apply.
+- **What an ingest makes:** a source card (`source_type: course-document`) and nothing else. No summary page, no concept, glossary, or framework pages, and no appends to existing pages, even where the handout covers an idea a page already has. No backfill (step 5) and no topic-list change (step 6). The report says what was made and that no wiki pages were.
+- **No typed links,** in either direction: the card carries none, and no other page gets one pointing to it. Step 4 and the typing pass skip it.
+- **The one exception: the assignment it is for.** Once I add the assignment that a handout governs (my own work, in `Sources/My Work/`), the handout's card gets an `applies_to` property pointing to the assignment's source card (stored once, on the handout's card), and What It Is names the assignment. That is the only typed link these cards ever have.
 
 ## Raw sources
 
