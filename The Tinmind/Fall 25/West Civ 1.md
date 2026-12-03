@@ -4,4 +4,5 @@ course: West Civ 1
 semester: Fall 25
 current: false
 order: 2
+code: WC1
 ---

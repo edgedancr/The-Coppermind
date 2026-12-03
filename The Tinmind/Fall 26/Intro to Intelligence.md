@@ -4,6 +4,7 @@ course: Intro to Intelligence
 semester: Fall 26
 current: true
 order: 3
+code: I-I
 ---
 
 ## Assignment Notes

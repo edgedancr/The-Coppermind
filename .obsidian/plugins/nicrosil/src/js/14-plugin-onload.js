@@ -130,8 +130,8 @@ module.exports = class Nicrosil extends Plugin {
       this.registerEvent(this.app.metadataCache.on("resolved", () => { if (!this.settings.tinHubsRenamed) this.migrateHubNames(); })); // runs again once the properties are indexed
       if (this.app.vault.getAbstractFileByPath(DASHBOARD_PATH)) await this.fixHomepageSetting(); // the startup page follows the Dashboard's name
       await this.migrateSchemaStub();
-      this.registerEvent(this.app.metadataCache.on("resolved", () => this.offerCourseNameTrim()));
-      this.offerCourseNameTrim(); // not awaited: it waits for my answer, and the steps below shouldn't
+      this.registerEvent(this.app.metadataCache.on("resolved", () => this.offerCodeNames()));
+      this.offerCodeNames(); // not awaited: it waits for my answer, and the steps below shouldn't
       try {
         const r = await this.ensureLog(today());
         if (r.created) new Notice(`Started this month's log: ${r.file.basename}.`, 6000);
@@ -176,7 +176,7 @@ module.exports = class Nicrosil extends Plugin {
       if (!checking) fn(f);
       return true;
     };
-    this.addCommand({ id: "trim-course-names", name: "Remove course names from note names", callback: () => this.offerCourseNameTrim(true) });
+    this.addCommand({ id: "rename-notes-to-codes", name: "Rename notes to course codes", callback: () => this.offerCodeNames(true) });
     this.addCommand({ id: "verify-page", name: "Verify this page", hotkeys: [{ modifiers: ["Alt"], key: "v" }], checkCallback: onPage((f) => this.verify(f)) });
     this.addCommand({ id: "reject-page", name: "Reject this draft (deletes it)", hotkeys: [{ modifiers: ["Alt"], key: "r" }], checkCallback: onPage((f) => this.reject(f)) });
     this.addCommand({ id: "skip-page", name: "Skip this draft for now", hotkeys: [{ modifiers: ["Alt"], key: "s" }], checkCallback: onPage((f) => this.skip(f)) });

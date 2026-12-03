@@ -223,7 +223,7 @@ function trCourses(app) {
     const fm = (app.metadataCache.getFileCache(f) || {}).frontmatter;
     if (!fm || fm.type !== "class-notes" || !fm.course || !fm.semester) continue;
     const course = String(fm.course), semester = String(fm.semester);
-    out.push({ course, semester, current: fm.current === true || fm.current === "true", folder: `${f.parent.path}/${course}`, key: `${semester}|${course}` });
+    out.push({ hub: f, course, semester, current: fm.current === true || fm.current === "true", folder: `${f.parent.path}/${course}`, key: `${semester}|${course}` });
   }
   return out.sort((a, b) => (b.current - a.current) || ((semesterKey(b.semester) || 0) - (semesterKey(a.semester) || 0)) || a.course.localeCompare(b.course));
 }
@@ -656,6 +656,9 @@ Object.assign(TranscribeView.prototype, {
     const course = trCourses(this.app).find((c) => c.key === trx.course);
     if (!course) { trx.err = "Pick a course first."; this.drawTrx(); return; }
     const date = trx.date ? normDate(trx.date) : "";
+    // draft names start with the course's code (4.15.0): asked for here, before anything is changed or spent
+    const code = await this.plugin.ensureCourseCode({ hub: course.hub });
+    if (!code) { trx.err = "Nothing was started: this course needs a code for its note names."; trx.mode = "form"; trx.open = true; this.drawTrx(); return; }
     const photoNames = trx.shrink ? [...trx.photoSel] : [];
     let shrunk = 0;
 
@@ -687,7 +690,7 @@ Object.assign(TranscribeView.prototype, {
       kind: "transcribe", title: `Transcribing ${label} of ${course.course}`,
       sub: "Claude reads each scan and writes it out. Nothing is saved until it finishes, and every draft waits for your check.",
       model, effort, prompt, cap: pages.length,
-      finish: (res) => this.finishTranscribe(res, { course, pages, date, model, effort, shrunk, startedAt: Date.now() }),
+      finish: (res) => this.finishTranscribe(res, { course: { ...course, code }, pages, date, model, effort, shrunk, startedAt: Date.now() }),
     });
   },
 
@@ -712,11 +715,11 @@ Object.assign(TranscribeView.prototype, {
       if (!pages.length) { pages = ctx.pages.slice(); extra.push("A note didn't say which scans it came from, so all the ticked scans are listed on it."); }
       const date = n.date || ctx.date;
       if (!date) extra.push("A note has no class date; its name says so.");
-      const name = cleanName(date || "date unknown"); // the folder says which course (4.14.0)
+      const name = cleanName(`${ctx.course.code} ${date || "date unknown"}`);
       const path = p.tinUniquePath(ctx.course.folder, name, ".md");
       const text = transcriptionNote({ course: ctx.course.course, semester: ctx.course.semester, pages, body: n.body });
       const f = await this.app.vault.create(path, text);
-      files.push(f); names.push(`${f.path.replace(/\.md$/, "")}|${f.basename}`); // full path in the log's link: other courses have the same date
+      files.push(f); names.push(f.basename);
       const c = noteChecks(text);
       drawings += c.drawings; unsure += c.unsure;
     }

@@ -1,6 +1,7 @@
 ---
 type: class-notes
 course: Freedom's Foundations 1
+code: FREE1
 semester: Fall 26
 current: true
 order: 1

@@ -31,7 +31,7 @@
 
   courseCtx(hub) {
     const fm = (this.app.metadataCache.getFileCache(hub) || {}).frontmatter || {};
-    return { hub, course: String(fm.course || hub.basename.replace(/ Notes$/, "")), semester: String(fm.semester || "").trim(), folder: this.courseFolderPath(hub), notebook: this.isNotebook(hub) };
+    return { hub, course: String(fm.course || hub.basename.replace(/ Notes$/, "")), code: cleanName(fm.code), semester: String(fm.semester || "").trim(), folder: this.courseFolderPath(hub), notebook: this.isNotebook(hub) };
   }
 
   /** The semesters and courses found in the Tinmind, and which semester is showing (the saved pick, else the current or newest). */
@@ -236,131 +236,137 @@
     });
   }
 
-  /** A note's name with its course in front, for places where the folder doesn't show (many notes share a date as their name, 4.14.0). */
-  noteLabel(file) {
-    const hub = this.backTarget(file);
-    return hub ? `${this.courseCtx(hub).course} \u00b7 ${file.basename}` : file.basename;
+  /* --- course codes (4.15.0): a course's note names start with its short code, kept in the `code` property of the course page --- */
+
+  /** The course's code. Asks for one and saves it when the page has none; "" if I press Cancel, and then nothing should be made. */
+  async ensureCourseCode(ctx) {
+    return this.courseCtx(ctx.hub).code || this.setCourseCode(ctx.hub);
   }
 
-  /** Every note inside a course whose name starts with the course's name, with the name it would get. A taken name is skipped, never overwritten. */
-  courseNamePlan() {
-    const plan = [], skipped = [], claimed = new Set();
-    for (const hub of this.app.vault.getMarkdownFiles().filter((f) => this.isClassHub(f))) {
-      const ctx = this.courseCtx(hub);
-      const names = [...new Set([ctx.course, hub.basename.replace(/ Notes$/, "")])].sort((a, b) => b.length - a.length);
-      const walk = (dir) => {
-        for (const k of dir.children) {
-          if (k instanceof TFolder) { walk(k); continue; }
-          if (!(k instanceof TFile) || k.extension !== "md") continue;
-          const name = names.find((n) => k.basename.startsWith(n + " "));
-          const rest = name ? k.basename.slice(name.length + 1).trim() : "";
-          if (!rest) continue;
-          const to = `${dir.path}/${rest}.md`, key = to.toLowerCase(); // Windows ignores case in file names
-          if (claimed.has(key) || dir.children.some((c) => c.path.toLowerCase() === key)) { skipped.push(k.path); continue; }
-          claimed.add(key);
-          plan.push({ file: k, from: k.path, to });
-        }
-      };
-      const folder = this.app.vault.getAbstractFileByPath(ctx.folder);
-      if (folder instanceof TFolder) walk(folder);
-    }
-    return { plan, skipped };
-  }
-
-  /** One time (4.14.0): asks, then takes the course's name off the front of every course note's name. Cancel asks again next time Obsidian starts. */
-  async offerCourseNameTrim(byCommand = false) {
-    if (this._trimBusy || (!byCommand && (this.settings.tinNamesTrimmed || this._trimAsked))) return;
-    // wait until every Tinmind note is indexed, so courses are recognized and links are known
-    if (this.app.vault.getMarkdownFiles().some((f) => f.path.startsWith(NOTES_DIR) && !this.app.metadataCache.getFileCache(f))) return;
-    if (!this.app.vault.getMarkdownFiles().some((f) => this.isClassHub(f))) return;
-    const { plan, skipped } = this.courseNamePlan();
-    if (!plan.length) {
-      if (byCommand) new Notice(skipped.length ? `Nothing renamed: ${skipped.length} note(s) would take a name that is already used.` : "No note names start with their course's name.", 8000);
-      if (!skipped.length) { this.settings.tinNamesTrimmed = true; await this.persist(); }
-      return;
-    }
-    this._trimBusy = true;
-    this._trimAsked = true;
-    try {
-      const eg = plan[0];
-      const message = `Rename ${plan.length} note${plan.length === 1 ? "" : "s"} so the name no longer starts with the course's name? For example, "${eg.file.basename}" becomes "${eg.to.replace(/^.*\//, "").replace(/\.md$/, "")}". Links to these notes are updated. To keep an easy way back, press Cancel, commit with git, then run this again from the command palette.`;
-      if (!(await this.tinConfirm({ title: "Remove course names from note names", message, ok: "Rename notes" }))) return;
-      const r = await this.renameWithFullLinks(plan);
-      this.settings.tinNamesTrimmed = true;
-      await this.persist();
-      const left = skipped.length + r.failed.length;
-      new Notice(`Renamed ${r.renamed} note${r.renamed === 1 ? "" : "s"} and updated ${r.links} link${r.links === 1 ? "" : "s"}.${left ? ` ${left} left as before (name taken or an error; see the console).` : ""}`, 12000);
-      if (left) console.warn("Nicrosil: notes not renamed", [...skipped, ...r.failed]);
-      if (r.unfixed.length) {
-        console.warn("Nicrosil: links not updated in", r.unfixed);
-        new Notice(`Couldn't update links in: ${r.unfixed.join(", ")}`, 20000);
-      }
-      this.refreshTin();
-      this.dashboards.forEach((d) => d());
-    } finally {
-      this._trimBusy = false;
-    }
+  /** Why `code` can't be this course's code, or "" if it can. Two courses in one semester can't share one. */
+  courseCodeProblem(code, course) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9-]{0,11}$/.test(code)) return "Use letters, numbers or hyphens, up to 12, with no spaces.";
+    const other = this.app.vault.getMarkdownFiles()
+      .filter((f) => f !== course.hub && this.isClassHub(f))
+      .map((f) => this.courseCtx(f))
+      .find((c) => c.semester === course.semester && c.code.toLowerCase() === code.toLowerCase());
+    return other ? `${other.course} already uses ${other.code} this semester.` : "";
   }
 
   /**
-   * Renames the plan's files and rewrites every link to them with the full folder path (4.14.0). Obsidian's own rename writes the shortest
-   * name, which stops being enough once notes in several courses are called the same date, so the links are written here.
+   * Asks for the course's code (starting from the one it has), saves it on the course page, then offers to rename the notes to match.
+   * Returns the code, or "" on Cancel. `fresh` describes a course page too new to be indexed.
    */
-  async renameWithFullLinks(plan) {
-    const mc = this.app.metadataCache;
-    const moving = new Map(plan.map((p) => [p.file, p]));
-    const edits = []; // read before anything is renamed, while each link still points where it was written to
-    for (const source of this.app.vault.getMarkdownFiles()) {
-      const cache = mc.getFileCache(source) || {};
-      const found = new Map();
-      for (const link of [...(cache.links || []), ...(cache.embeds || []), ...(cache.frontmatterLinks || [])]) {
-        const target = String(link.link || "");
-        const hash = target.indexOf("#");
-        const path = hash < 0 ? target : target.slice(0, hash);
-        if (!path || !link.original) continue;
-        const dest = mc.getFirstLinkpathDest(path, source.path);
-        if (dest && moving.has(dest)) found.set(link.original, { dest, sub: hash < 0 ? "" : target.slice(hash) });
-      }
-      if (found.size) edits.push({ source, found });
+  async setCourseCode(hub, fresh) {
+    const course = fresh || this.courseCtx(hub);
+    const old = course.code || "";
+    let value = old || (/^[A-Z][A-Z0-9-]{1,7}$/.test(course.course) ? course.course : ""); // a name like SAIL is already a code
+    for (;;) {
+      const typed = await this.tinPrompt({ title: "Course code", label: `A short code for ${course.course}, such as PHI or FREE1. Its note names start with it.`, value, ok: "Save code" });
+      if (typed === null) return "";
+      value = String(typed).trim();
+      const problem = this.courseCodeProblem(value, course);
+      if (!problem) break;
+      new Notice(problem, 6000);
     }
-    const failed = [], moved = new Set();
-    for (const p of plan) {
+    try {
+      if (value !== old) await this.app.fileManager.processFrontMatter(hub, (fm) => { fm.code = value; });
+    } catch (e) {
+      console.error("Nicrosil: couldn't save the course code", e);
+      new Notice("Couldn't save the code on the course page. See the console for why.");
+      return "";
+    }
+    await this.offerCodeRename([{ hub, code: value, old }]);
+    this.refreshTin();
+    return value;
+  }
+
+  /**
+   * The new names for a course's notes: "<course name> …", a name with the old code, or a bare date becomes "<code> …".
+   * A name that is already taken is skipped, never overwritten.
+   */
+  courseRenamePlan(hub, code, old = "") {
+    const ctx = this.courseCtx(hub);
+    const prefixes = [...new Set([ctx.course, hub.basename.replace(/ Notes$/, ""), old].filter(Boolean))].sort((a, b) => b.length - a.length);
+    const plan = [], skipped = [], claimed = new Set();
+    const walk = (dir) => {
+      for (const k of dir.children) {
+        if (k instanceof TFolder) { walk(k); continue; }
+        if (!(k instanceof TFile) || k.extension !== "md") continue;
+        const prefix = prefixes.find((p) => k.basename.startsWith(p + " "));
+        const rest = prefix ? k.basename.slice(prefix.length + 1).trim()
+          : /^(\d{2}-\d{2}-\d{2}|date unknown)( \d+)?$/.test(k.basename) ? k.basename : "";
+        const name = rest ? `${code} ${rest}` : "";
+        if (!name || name === k.basename) continue;
+        const to = `${dir.path}/${name}.md`, key = to.toLowerCase(); // Windows ignores case in file names
+        if (claimed.has(key) || dir.children.some((c) => c !== k && c.path.toLowerCase() === key)) { skipped.push(k.path); continue; }
+        claimed.add(key);
+        plan.push({ file: k, to });
+      }
+    };
+    const folder = this.app.vault.getAbstractFileByPath(ctx.folder);
+    if (folder instanceof TFolder) walk(folder);
+    return { plan, skipped };
+  }
+
+  /** Asks before renaming the notes of `courses` ([{ hub, code, old }]). False if I press Cancel; true once there is nothing left to ask. */
+  async offerCodeRename(courses) {
+    const plan = [], skipped = [];
+    for (const c of courses) {
+      const r = this.courseRenamePlan(c.hub, c.code, c.old);
+      plan.push(...r.plan);
+      skipped.push(...r.skipped);
+    }
+    if (skipped.length) {
+      console.warn("Nicrosil: names already taken, notes not renamed", skipped);
+      new Notice(`${skipped.length} note${skipped.length === 1 ? "" : "s"} can't take the new name because it is already used.`, 10000);
+    }
+    if (!plan.length) return true;
+    const eg = plan[0];
+    const message = `Rename ${plan.length} note${plan.length === 1 ? "" : "s"} so the name starts with the course code? For example, "${eg.file.basename}" becomes "${eg.to.replace(/^.*\//, "").replace(/\.md$/, "")}". Obsidian updates the links to them. Cancel leaves the names as they are for now.`;
+    if (!(await this.tinConfirm({ title: "Rename notes to course codes", message, ok: "Rename notes" }))) return false;
+    let renamed = 0;
+    const failed = [];
+    for (const { file, to } of plan) {
+      const from = file.path;
       try {
-        await this.app.vault.rename(p.file, p.to);
-        moved.add(p.file);
+        await this.app.fileManager.renameFile(file, to); // Obsidian updates links to it
         const runs = this.settings.trRuns;
-        if (runs && runs[p.from]) { runs[p.to] = runs[p.from]; delete runs[p.from]; }
+        if (runs && runs[from]) { runs[to] = runs[from]; delete runs[from]; }
+        renamed++;
       } catch (e) {
-        console.error("Nicrosil: couldn't rename", p.from, e);
-        failed.push(p.from);
+        console.error("Nicrosil: couldn't rename", from, e);
+        failed.push(from);
       }
     }
-    let links = 0;
-    const unfixed = [];
-    for (const { source, found } of edits) {
-      try {
-        let n = 0;
-        await this.app.vault.process(source, (text) => {
-          n = 0;
-          let out = text;
-          for (const [original, { dest, sub }] of found) {
-            if (!moved.has(dest)) continue;
-            out = out.split("\n").map((line) => {
-              if (!line.includes(original)) return line;
-              const next = fullPathLink(original, dest, sub, line.trimStart().startsWith("|"));
-              n += line.split(original).length - 1;
-              return line.split(original).join(next);
-            }).join("\n");
-          }
-          return out;
-        });
-        links += n;
-      } catch (e) {
-        console.error("Nicrosil: couldn't update links in", source.path, e);
-        unfixed.push(source.path);
-      }
+    await this.persist();
+    new Notice(`Renamed ${renamed} note${renamed === 1 ? "" : "s"}.${failed.length ? ` ${failed.length} couldn't be renamed (see the console).` : ""}`, 8000);
+    this.refreshTin();
+    this.dashboards.forEach((d) => d());
+    return true;
+  }
+
+  /** One time (4.15.0): offers to rename the notes of courses that already have a code. Cancel asks again the next time Obsidian starts. */
+  async offerCodeNames(byCommand = false) {
+    if (this._codeBusy || (!byCommand && (this.settings.tinCodeNames || this._codeAsked))) return;
+    // wait until every Tinmind note is indexed, so courses and their codes are known
+    if (this.app.vault.getMarkdownFiles().some((f) => f.path.startsWith(NOTES_DIR) && !this.app.metadataCache.getFileCache(f))) return;
+    const courses = this.app.vault.getMarkdownFiles()
+      .filter((f) => this.isClassHub(f) && !this.isNotebook(f))
+      .map((f) => ({ hub: f, code: this.courseCtx(f).code }))
+      .filter((c) => c.code);
+    if (!courses.length) {
+      if (byCommand) new Notice("No course has a code yet. Right-click a course and choose Course code.", 8000);
+      return;
     }
-    return { renamed: moved.size, links, failed, unfixed };
+    this._codeBusy = true;
+    this._codeAsked = true;
+    try {
+      if (byCommand && !courses.some((c) => this.courseRenamePlan(c.hub, c.code).plan.length)) new Notice("No notes to rename.", 6000);
+      if (await this.offerCodeRename(courses)) { this.settings.tinCodeNames = true; await this.persist(); }
+    } finally {
+      this._codeBusy = false;
+    }
   }
 
   async openTinFile(file, newTab) {
@@ -374,6 +380,7 @@
     menu.addSeparator();
     menu.addItem((i) => i.setTitle(ctx.notebook ? "Open the Notebook page" : "Open the course page").setIcon("book-open").onClick(() => this.openTinFile(ctx.hub, false)));
     if (!ctx.notebook) { // 3.20.0: the Notebook is pinned and has no delete
+      menu.addItem((i) => i.setTitle("Course code\u2026").setIcon("tag").onClick(() => this.setCourseCode(ctx.hub)));
       menu.addSeparator();
       menu.addItem((i) => i.setTitle("Delete course").setIcon("trash-2").setWarning(true).onClick(() => this.tinDeleteCourse(ctx)));
     }
@@ -445,9 +452,12 @@
 
   /** Asks for a name and makes a note in `folderPath` (made if it isn't there yet), with the course and semester as properties and a link back to the course page. */
   async tinNewNote(folderPath, ctx, quick = false) {
-    // The name starts as today's "mm-dd-yy" (dashes, because a file name can't hold slashes), without the course's name since the folder says that (4.14.0); Enter takes it, or add to it first. A second note the same day gets " 2".
+    // The name starts as "<code> mm-dd-yy" for today (dashes, because a file name can't hold slashes); Enter takes it, or add to it first. A second note the same day gets " 2".
+    // A course with no code is asked for one first (4.15.0). The Notebook has no code: its notes start "Notebook".
+    const code = ctx.notebook ? ctx.course : await this.ensureCourseCode(ctx);
+    if (!code) return;
     const now = new Date(), pad = (n) => String(n).padStart(2, "0");
-    const stamp = `${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${String(now.getFullYear()).slice(-2)}`;
+    const stamp = `${code} ${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${String(now.getFullYear()).slice(-2)}`;
     // quick (3.10.0): the Notebook's Quick note takes that name without asking.
     const name = cleanName(quick ? stamp : await this.tinPrompt({ title: "New note", label: `In ${ctx.course}`, value: stamp, caret: "end", ok: "Create" }));
     if (!name) return;
@@ -465,7 +475,7 @@
     this.refreshTin();
   }
 
-  /** The Notebook card's Quick note (3.10.0): a note named "mm-dd-yy" in the Notebook folder, made and opened ready to type with no question asked. */
+  /** The Notebook card's Quick note (3.10.0): a note named "Notebook mm-dd-yy" in the Notebook folder, made and opened ready to type with no question asked. */
   async tinQuickNote() {
     const nb = this.notebookFile();
     if (!nb) { new Notice("The Notebook page isn't there yet: The Tinmind/Notebook.md with type: notebook."); return; }
@@ -575,6 +585,8 @@
       this.settings.tinOpen = this.settings.tinOpen || {};
       this.settings.tinOpen[file.path] = true;
       this.persist();
+      this.refreshTin();
+      await this.setCourseCode(file, { hub: file, course: name, code: "", semester: st.chosen }); // 4.15.0; Cancel asks at the first note instead
     } catch (e) {
       console.error("Nicrosil: couldn't make the course", e);
       new Notice("Couldn't make that course. See the console for why.");

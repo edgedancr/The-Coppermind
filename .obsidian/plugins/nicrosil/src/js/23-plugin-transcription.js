@@ -66,16 +66,16 @@
       trashed.push(name);
     }
     await this.app.fileManager.processFrontMatter(file, (fm) => { delete fm.transcription; delete fm.scan_pages; });
-    await this.appendLog(transcribeVerifyLogEntry({ name: this.noteLabel(file), link: `${file.path.replace(/\.md$/, "")}|${this.noteLabel(file)}`, date, pages: names, trashed, kept, missing, drawings: decisions, unsure }));
+    await this.appendLog(transcribeVerifyLogEntry({ name: file.basename, date, pages: names, trashed, kept, missing, drawings: decisions, unsure }));
     if (this.settings.trRuns && this.settings.trRuns[file.path]) { delete this.settings.trRuns[file.path]; this.persist(); }
-    new Notice(`Verified “${this.noteLabel(file)}”. ${trashed.length} scan${trashed.length === 1 ? "" : "s"} moved to the trash.`, 5000);
+    new Notice(`Verified “${file.basename}”. ${trashed.length} scan${trashed.length === 1 ? "" : "s"} moved to the trash.`, 5000);
     this.scheduleTinRefresh();
     this.dashboards.forEach((r) => r());
   }
 
   /** Discard a transcription: the draft note is deleted and its scans stay, so it can be done again. The reason is logged first. */
   async discardTranscription(file, reason) {
-    await this.appendLog(rejectLogEntry({ name: `${this.noteLabel(file)} (transcription)`, date: today(), reason, dangling: [], resolved: [] }));
+    await this.appendLog(rejectLogEntry({ name: `${file.basename} (transcription)`, date: today(), reason, dangling: [], resolved: [] }));
     const name = file.basename;
     if (this.settings.trRuns && this.settings.trRuns[file.path]) { delete this.settings.trRuns[file.path]; this.persist(); }
     await this.app.fileManager.trashFile(file);

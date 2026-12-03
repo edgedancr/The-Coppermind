@@ -12,7 +12,7 @@
     "pageLens": true,
     "pageLensOpen": true,
     "milestone": 50,
-    "tinmindSemester": "Fall 26",
+    "tinmindSemester": "Spring 26",
     "tinmindMode": false,
     "tinOpen": {
       "The Tinmind/Spring 26/Euclidean Geometry": true,
@@ -32,7 +32,12 @@
       "The Tinmind/Fall 26/SAIL": true,
       "The Tinmind/Fall 26/Chinese I": true,
       "The Tinmind/Fall 26/Chinese I/Vocab by Lesson": false,
-      "The Tinmind/Fall 26/Chinese I/Study Guides": false
+      "The Tinmind/Fall 26/Chinese I/Study Guides": false,
+      "The Tinmind/Fall 26/SABER.md": false,
+      "The Tinmind/Fall 25/West Civ 1.md": false,
+      "The Tinmind/Fall 25/Theology 1.md": false,
+      "The Tinmind/Fall 25/Rhetoric & Comp.md": false,
+      "The Tinmind/Fall 25/Recitation.md": false
     },
     "tinBacklinksRemoved": true,
     "tinHubsRenamed": true,
@@ -51,23 +56,23 @@
     "ingestMode": "plan",
     "ingestModel": "opus",
     "lastUsage": {
-      "pct": 16,
-      "kind": "seven_day",
-      "resetsAt": "2026-12-08T00:59:59.555363+00:00",
+      "pct": 26,
+      "kind": "five_hour",
+      "resetsAt": "2026-12-03T22:20:00.327347+00:00",
       "windows": [
         {
           "kind": "five_hour",
-          "pct": 9,
-          "resetsAt": "2026-12-03T22:19:59.555339+00:00"
+          "pct": 26,
+          "resetsAt": "2026-12-03T22:20:00.327347+00:00"
         },
         {
           "kind": "seven_day",
-          "pct": 16,
-          "resetsAt": "2026-12-08T00:59:59.555363+00:00"
+          "pct": 18,
+          "resetsAt": "2026-12-08T01:00:00.327370+00:00"
         }
       ],
       "source": "live",
-      "at": 1796331668148
+      "at": 1796335282990
     },
     "photosDir": "C:\\Users\\harri\\Downloads\\test",
     "shrunkPhotos": [
@@ -1936,7 +1941,8 @@
       "existing|Need to Share|causes|All-Source Intelligence",
       "existing|Systems Model of the Intelligence Cycle|developed_by|Rob Johnston",
       "existing|Intelligence Reform and Terrorism Prevention Act|requires|All-Source Intelligence"
-    ]
+    ],
+    "tinCodeNames": true
   },
   "resolved": {}
 }
