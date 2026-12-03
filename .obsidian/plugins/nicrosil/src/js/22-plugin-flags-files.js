@@ -79,6 +79,7 @@
   /** Runs soon after the last change, so a burst of new pages makes one update. */
   scheduleIndexSync(delay = 3000) {
     if (this.settings.autoIndex === false) return;
+    if (Platform.isMobile) return; // 4.15.1: a phone mid-sync sees only some of the pages and would write a short index; the computer keeps it, "Update the index now" still works
     clearTimeout(this.indexTimer);
     this.indexTimer = setTimeout(() => this.syncIndex({}), delay);
   }

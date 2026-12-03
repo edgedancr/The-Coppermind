@@ -1,6 +1,6 @@
 ---
 type: guide
-status: verified
+status: draft
 aliases:
   - Nicrosil
   - Nicrosil Guide
@@ -15,6 +15,8 @@ related:
 drafted_by: Claude (claude-sonnet-5-5, claude-opus-5-5)
 drafted_on: 2026-11-11
 verified_on: 2026-12-03
+changes_since_verified:
+  - "2026-12-03: Added the section on using Nicrosil on a phone: it no longer runs the automatic index, log and startup clean-ups there, and it saves settings without overwriting the other device (shared vault through Sync) [[#On a phone]]"
 ---
 > [!summary]
 > **Nicrosil** is the plugin that does the Coppermind's bookkeeping: the review loop for drafts, the [[_dashboard|Dashboard]], search, query mode, ingesting from Raw, keeping [[_index|index]] and log in step, the atlas and Connections, schema-change logging, and the Tinmind (my class notes). ==It does the bookkeeping, but the checking is still mine.==[^1]
@@ -75,6 +77,11 @@ My class notes in `The Tinmind/`, kept apart from the wiki. **The Tinmind** butt
 - **Unsure words** (`[?word?]`): **Next unsure word**, **Accept the guess**, or **✦ Look again**.
 - **Verify** (only once drawings are settled): removes the transcription properties, trashes the scans, logs it. **Discard transcription** deletes the draft and keeps the scans.
 - Needs Claude Code, and Python with Pillow for shrinking.
+
+## On a phone
+Nicrosil loads in Obsidian mobile, with everything that runs Claude Code switched off (Query, Triage, transcribing with Claude, the typing pass, Usage): each says it needs a computer.
+- **Not done by itself on a phone:** updating [[_index|index]], starting a month's log, the startup renames and clean-ups, and asking for course codes. The computer does these and Sync carries the result. **Update the index now** still works on a phone, best run after Sync has finished.
+- **Settings:** Nicrosil saves only what changed on that device, on top of `data.json` as it is then, so the other device's changes (the typing pass's progress, resolved flags) are kept.
 
 ## The index and the log
 - **Index:** Verify checks the page is listed; Reject removes its line and fixes the counts. Otherwise Nicrosil keeps [[_index|index]] up to date itself.

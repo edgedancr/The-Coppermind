@@ -7782,6 +7782,7 @@ module.exports = class Nicrosil extends Plugin {
     const data = (await this.loadData()) || {};
     this.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings || {});
     this.resolved = data.resolved || {}; // path -> [{kind,label,title,decision,date}]
+    this.diskSnapshot = { settings: JSON.parse(JSON.stringify(this.settings)), resolved: JSON.parse(JSON.stringify(this.resolved)) }; // what this device last read or wrote (4.15.1): persist() writes only what changed since, so a synced second device's changes survive
     this.skipped = [];                   // this session only
     this.items = [];
     this.dashboards = new Set();
@@ -7901,17 +7902,18 @@ module.exports = class Nicrosil extends Plugin {
       this.syncSchemaButtons(); this.syncHomeButtons();
       this.syncAtlasSidebars();
       this.syncTriageSidebar();
-      await this.migrateHome();
-      await this.migrateTinDashboard();
-      await this.migrateTinBacklinks();
-      await this.migrateHubNames();
-      await this.migrateCourseLinks();
-      this.registerEvent(this.app.metadataCache.on("resolved", () => { if (!this.settings.tinHubsRenamed) this.migrateHubNames(); })); // runs again once the properties are indexed
-      if (this.app.vault.getAbstractFileByPath(DASHBOARD_PATH)) await this.fixHomepageSetting(); // the startup page follows the Dashboard's name
-      await this.migrateSchemaStub();
-      this.registerEvent(this.app.metadataCache.on("resolved", () => this.offerCodeNames()));
-      this.offerCodeNames(); // not awaited: it waits for my answer, and the steps below shouldn't
-      try {
+      const phone = Platform.isMobile; // 4.15.1: on a phone, nothing below that edits notes or settings files runs by itself; the computer does it and Sync carries the result
+      if (!phone) await this.migrateHome();
+      if (!phone) await this.migrateTinDashboard();
+      if (!phone) await this.migrateTinBacklinks();
+      if (!phone) await this.migrateHubNames();
+      if (!phone) await this.migrateCourseLinks();
+      if (!phone) this.registerEvent(this.app.metadataCache.on("resolved", () => { if (!this.settings.tinHubsRenamed) this.migrateHubNames(); })); // runs again once the properties are indexed
+      if (!phone && this.app.vault.getAbstractFileByPath(DASHBOARD_PATH)) await this.fixHomepageSetting(); // the startup page follows the Dashboard's name
+      if (!phone) await this.migrateSchemaStub();
+      if (!phone) this.registerEvent(this.app.metadataCache.on("resolved", () => this.offerCodeNames()));
+      if (!phone) this.offerCodeNames(); // not awaited: it waits for my answer, and the steps below shouldn't
+      if (!phone) try { // a phone never starts the month's log by itself: two devices starting the same file would clash
         const r = await this.ensureLog(today());
         if (r.created) new Notice(`Started this month's log: ${r.file.basename}.`, 6000);
       } catch (e) { console.error("Nicrosil: could not start this month's log", e); new Notice(`Could not start this month's log: ${e.message}`, 10000); }
@@ -7944,8 +7946,26 @@ module.exports = class Nicrosil extends Plugin {
     this.app.workspace.getLeavesOfType("markdown").forEach((l) => { if (l.view && l.view.containerEl) { l.view.containerEl.classList.remove("cm-strip-leaf", "cm-props-open"); l.view.containerEl.querySelectorAll(".cm-propstrip, .cm-ratebar, .cm-mytake, .cm-typedbar").forEach((e) => e.remove()); l.view.__cmStripObs = null; } });
   }
 
+  /**
+   * Saves settings (4.15.1). Reads data.json as it is now, then writes only the settings and resolved flags this device changed since it
+   * last read or wrote them, so a second device's changes to other settings (the typing pass's progress, say) are not overwritten by an
+   * older copy held in memory.
+   */
   async persist() {
-    await this.saveData({ settings: this.settings, resolved: this.resolved });
+    const snap = this.diskSnapshot || { settings: {}, resolved: {} };
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const merge = (disk, mine, before) => {
+      const out = Object.assign({}, disk || {});
+      for (const k of Object.keys(mine)) if (!(k in before) || !same(mine[k], before[k])) out[k] = mine[k];
+      for (const k of Object.keys(before)) if (!(k in mine)) delete out[k];
+      return out;
+    };
+    let disk = {};
+    try { disk = (await this.loadData()) || {}; } catch (e) { disk = {}; }
+    const settings = merge(disk.settings, this.settings, snap.settings);
+    const resolved = merge(disk.resolved, this.resolved, snap.resolved);
+    await this.saveData({ settings, resolved });
+    this.diskSnapshot = { settings: JSON.parse(JSON.stringify(this.settings)), resolved: JSON.parse(JSON.stringify(this.resolved)) };
   }
 
   registerCommands() {
@@ -10862,6 +10882,7 @@ module.exports = class Nicrosil extends Plugin {
   /** Runs soon after the last change, so a burst of new pages makes one update. */
   scheduleIndexSync(delay = 3000) {
     if (this.settings.autoIndex === false) return;
+    if (Platform.isMobile) return; // 4.15.1: a phone mid-sync sees only some of the pages and would write a short index; the computer keeps it, "Update the index now" still works
     clearTimeout(this.indexTimer);
     this.indexTimer = setTimeout(() => this.syncIndex({}), delay);
   }

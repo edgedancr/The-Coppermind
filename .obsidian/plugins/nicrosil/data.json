@@ -56,23 +56,23 @@
     "ingestMode": "plan",
     "ingestModel": "opus",
     "lastUsage": {
-      "pct": 26,
-      "kind": "five_hour",
-      "resetsAt": "2026-12-03T22:20:00.327347+00:00",
+      "pct": 18,
+      "kind": "seven_day",
+      "resetsAt": "2026-12-08T00:59:59.718972+00:00",
       "windows": [
         {
           "kind": "five_hour",
-          "pct": 26,
-          "resetsAt": "2026-12-03T22:20:00.327347+00:00"
+          "pct": 0,
+          "resetsAt": null
         },
         {
           "kind": "seven_day",
           "pct": 18,
-          "resetsAt": "2026-12-08T01:00:00.327370+00:00"
+          "resetsAt": "2026-12-08T00:59:59.718972+00:00"
         }
       ],
       "source": "live",
-      "at": 1796335282990
+      "at": 1796338938355
     },
     "photosDir": "C:\\Users\\harri\\Downloads\\test",
     "shrunkPhotos": [
