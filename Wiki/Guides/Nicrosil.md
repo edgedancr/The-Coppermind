@@ -1,6 +1,6 @@
 ---
 type: guide
-status: draft
+status: verified
 aliases:
   - Nicrosil
   - Nicrosil Guide
@@ -14,9 +14,7 @@ related:
   - "[[SCHEMA]]"
 drafted_by: Claude (claude-sonnet-5-5, claude-opus-5-5)
 drafted_on: 2026-11-11
-verified_on: 2026-12-03
-changes_since_verified:
-  - "2026-12-03: Added the section on using Nicrosil on a phone: it no longer runs the automatic index, log and startup clean-ups there, and it saves settings without overwriting the other device (shared vault through Sync) [[#On a phone]]"
+verified_on: 2026-12-04
 ---
 > [!summary]
 > **Nicrosil** is the plugin that does the Coppermind's bookkeeping: the review loop for drafts, the [[_dashboard|Dashboard]], search, query mode, ingesting from Raw, keeping [[_index|index]] and log in step, the atlas and Connections, schema-change logging, and the Tinmind (my class notes). ==It does the bookkeeping, but the checking is still mine.==[^1]

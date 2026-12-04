@@ -12,7 +12,7 @@
     "pageLens": true,
     "pageLensOpen": true,
     "milestone": 50,
-    "tinmindSemester": "Spring 26",
+    "tinmindSemester": "Fall 26",
     "tinmindMode": false,
     "tinOpen": {
       "The Tinmind/Spring 26/Euclidean Geometry": true,
@@ -56,23 +56,23 @@
     "ingestMode": "plan",
     "ingestModel": "opus",
     "lastUsage": {
-      "pct": 18,
+      "pct": 19,
       "kind": "seven_day",
-      "resetsAt": "2026-12-08T00:59:59.718972+00:00",
+      "resetsAt": "2026-12-08T00:59:59.570799+00:00",
       "windows": [
         {
           "kind": "five_hour",
-          "pct": 0,
-          "resetsAt": null
+          "pct": 7,
+          "resetsAt": "2026-12-04T04:09:59.570779+00:00"
         },
         {
           "kind": "seven_day",
-          "pct": 18,
-          "resetsAt": "2026-12-08T00:59:59.718972+00:00"
+          "pct": 19,
+          "resetsAt": "2026-12-08T00:59:59.570799+00:00"
         }
       ],
       "source": "live",
-      "at": 1796338938355
+      "at": 1796343337939
     },
     "photosDir": "C:\\Users\\harri\\Downloads\\test",
     "shrunkPhotos": [

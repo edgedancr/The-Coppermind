@@ -42,7 +42,7 @@ All of them, `_AGENTS.md` included, are one rulebook with one version number, ke
 
 The Coppermind has two jobs, in priority order:
 
-1. **A productivity tool for life.** It should help me in later courses, apprenticeships, and work.
+1. **A garden of what I find interesting, and a productivity tool for life.** It holds anything I want to know about, from any field, and should help me in later courses, apprenticeships, and work.
 2. **A record of my developing perspective.** My own views sit next to outside sources and show how my thinking grows.
 
 What is in and out of scope is in `_AGENTS.md`, because every task needs it.
