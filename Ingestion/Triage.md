@@ -4,6 +4,19 @@ Status marks: `[ ]` waiting · `[~]` partly ingested (what is left is listed). *
 
 ---
 
+## Split sources
+
+Long sources split into batches from the Triage tab (**Split into batches**). Each batch runs as its own ingest with the scope on its line. Nicrosil deletes a batch here once its drafts are written, updates the file line when the source moves to `Sources/`, and rewrites this section each time, so keep each line's format and put other notes outside it. You can edit a batch's title or scope, or delete a line.
+
+### Gifts Differing
+- file: `Sources/Readings/Myers and Myers - Gifts Differing (1995).pdf`
+- `[ ]` 1. Chapters 1–2: Jung's theory and its extensions — scope: PDF pages 28–53 (chapters 1–2)
+- `[ ]` 2. Chapter 3: Type tables for comparison and discovery — scope: PDF pages 54–79 (chapter 3)
+- `[ ]` 3. Chapters 4–8: Effects of each preference, and extraverted and introverted forms — scope: PDF pages 80–109 (chapters 4–8)
+- `[ ]` 4. Chapter 9: Descriptions of the sixteen types — scope: PDF pages 110–141 (chapter 9)
+- `[ ]` 5. Chapters 10–14: Opposites, marriage, early learning, learning styles, occupation — scope: PDF pages 142–193 (chapters 10–14)
+- `[ ]` 6. Chapters 15–19: Type development — scope: PDF pages 194–229 (chapters 15–19)
+
 ## Intro to Intelligence course resources (Fall 2026)
 
 The files Col. Middleton supplied for Intro to Intelligence, triaged on 2026-11-17. File names below are as they appear in the course's Resources folder; each source is copied into `Sources/Readings/` under a descriptive name when it is ingested.

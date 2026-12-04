@@ -44,7 +44,124 @@
   }
 
   refreshTriage() {
-    this.app.workspace.getLeavesOfType(TRIAGE_VIEW_TYPE).forEach((l) => { if (l.view instanceof TriageView) l.view.render(); });
+    this.loadSplits().then(() => this.app.workspace.getLeavesOfType(TRIAGE_VIEW_TYPE).forEach((l) => { if (l.view instanceof TriageView) l.view.render(); }));
+  }
+
+  /* ---------- Split sources (4.16.0) ---------- */
+
+  /** Reads the Split sources section of Ingestion/Triage.md into `this.splits`. */
+  async loadSplits() {
+    const f = this.app.vault.getAbstractFileByPath(TRIAGE_PAGE);
+    try { this.splits = f instanceof TFile ? parseSplitSection(await this.app.vault.cachedRead(f)).sources : []; }
+    catch (e) { console.warn("Nicrosil: couldn't read", TRIAGE_PAGE, e); this.splits = this.splits || []; }
+    return this.splits;
+  }
+
+  /** Changes the Split sources section: `fn` gets the sources and returns the new list. Creates Triage.md if it is missing. */
+  async updateSplits(fn) {
+    let f = this.app.vault.getAbstractFileByPath(TRIAGE_PAGE);
+    if (!(f instanceof TFile)) f = await this.app.vault.create(TRIAGE_PAGE, "");
+    await this.app.vault.process(f, (text) => writeSplitSection(text, fn(parseSplitSection(text).sources.map((s) => ({ ...s, parts: s.parts.map((p) => ({ ...p })) })))));
+    await this.loadSplits();
+    this.refreshTriage();
+  }
+
+  /** The split source whose file is this path, or null. */
+  splitFor(path) { return (this.splits || []).find((s) => s.file === path) || null; }
+
+  /** One Triage row per waiting batch, with what an ingest needs (`part`). */
+  splitEntries(raw) {
+    const byPath = new Map((raw || []).map((e) => [e.path, e]));
+    const out = [];
+    (this.splits || []).forEach((s) => {
+      const there = !!this.app.vault.getAbstractFileByPath(s.file);
+      const inRaw = s.file.startsWith(RAW_DIR);
+      const r = byPath.get(s.file);
+      const name = s.file.split("/").pop();
+      const ext = (/\.([^.]+)$/.exec(name) || ["", ""])[1].toLowerCase();
+      const hasCopy = !!this.app.vault.getAbstractFileByPath(s.file.replace(/\.[^.]+$/, "") + TEXT_COPY_SUFFIX);
+      const status = r ? r.status : ext === "md" || ext === "txt" ? "text" : hasCopy ? "ready" : "convert";
+      s.parts.forEach((p) => out.push({
+        key: `part|${s.title}|${p.n}`, path: s.file, name: `${s.title} · batch ${p.n}`, ext, size: r ? r.size : 0, status, there, inRaw, inSources: false,
+        part: { source: s.title, n: p.n, title: p.title, scope: p.scope, mark: p.mark, file: s.file, others: s.parts.filter((o) => o.n !== p.n).map((o) => `${o.n} (${o.scope})`) },
+      }));
+    });
+    return out;
+  }
+
+  /** A batch's drafts are written: take its line off Triage.md, and point the source's file line at Sources/ if this batch moved it. */
+  async finishSplitPart(part, movedTo) {
+    try {
+      await this.updateSplits((sources) => sources.map((s) => {
+        if (s.title !== part.source) return s;
+        return { ...s, file: movedTo || s.file, parts: s.parts.filter((p) => p.n !== part.n) };
+      }));
+    } catch (e) {
+      console.error("Nicrosil: couldn't update the split batches", e);
+      new Notice(`Couldn't take batch ${part.n} off ${TRIAGE_PAGE}: ${e.message}. Delete its line yourself.`, 10000);
+    }
+  }
+
+  /**
+   * Splits one Raw source into batches: makes its text copy if it has none (kept in Raw as "<name> (text).md" until its first batch
+   * moves it), stages that copy in Ingestion/.selected for Claude, asks Claude for batches, and opens them for me to edit. Approved
+   * batches go to Triage.md. One split at a time; `this.splitJob` is what Triage shows while it runs.
+   */
+  async startSplit(entry, opts) {
+    if (Platform.isMobile) { new Notice("Splitting needs Obsidian on a computer: it runs Claude Code."); return; }
+    if (this.splitJob) { new Notice("A split is already running."); return; }
+    const ad = this.app.vault.adapter;
+    const job = this.splitJob = { path: entry.path, name: entry.name, stage: "Starting", cancel: null, cancelled: false };
+    const stage = (t, cancel) => { job.stage = t; job.cancel = cancel || null; this.refreshTriage(); };
+    const temp = [];
+    try {
+      if (!(await ad.exists(INGEST_STAGE_DIR))) await ad.mkdir(INGEST_STAGE_DIR);
+      const stem = entry.name.replace(/\.[^.]+$/, "");
+      const isText = entry.status === "text";
+      const rawCopy = RAW_DIR + stem + TEXT_COPY_SUFFIX;
+      let read = isText ? entry.path : rawCopy;
+      if (!isText && !(await ad.exists(rawCopy))) {
+        stage("Making the text copy. A scanned book is read with OCR, which can take ten minutes or more.");
+        const staged = await this.stageForIngest(entry.path);
+        temp.push(staged);
+        const r = await this.runPython(["Tools/source-to-text/source_to_text.py", staged]);
+        const made = staged.replace(/\.[^./]+$/, "") + TEXT_COPY_SUFFIX;
+        if (r.missing) throw new Error("Nicrosil couldn't find Python to make the text copy. Install it (python.org), or set its path under Settings → Nicrosil.");
+        if (!(await ad.exists(made))) throw new Error("The text tool didn't make a copy: " + ((r.err || r.out || "").trim().split(/\r?\n/).slice(-2).join(" ") || `exit code ${r.code}`));
+        await ad.rename(made, rawCopy);
+      }
+      if (job.cancelled) throw Object.assign(new Error("cancelled"), { cancelled: true });
+      let copy = `${INGEST_STAGE_DIR}/${stem}${isText ? entry.name.slice(stem.length) : TEXT_COPY_SUFFIX}`;
+      for (let i = 2; await ad.exists(copy); i++) copy = `${INGEST_STAGE_DIR}/${stem} (${i})${isText ? entry.name.slice(stem.length) : TEXT_COPY_SUFFIX}`;
+      await ad.copy(read, copy);
+      temp.push(copy);
+      const run = this.claudeJob(claudeArgs({ model: opts.model, effort: opts.effort }), buildSplitPrompt(entry.name, copy, entry.ext === "pdf"), (ev) => {
+        if (ev.type === "tool" && ev.text) stage(`Claude: ${ev.text}`, () => { job.cancelled = true; run.cancel(); });
+      });
+      stage("Claude is reading the contents and the chapter openings.", () => { job.cancelled = true; run.cancel(); });
+      const res = await run.done;
+      const plan = parseSplitReply(res.text);
+      if (!plan) throw new Error("Claude's reply had no batches Nicrosil could read. Try again, or another model.");
+      this.splitJob = null;
+      this.refreshTriage();
+      new SplitPlanModal(this.app, { name: entry.name, plan }, async (out) => {
+        if (!out) { new Notice("Nothing was added to Triage. The text copy stays in Ingestion/Raw for next time."); return; }
+        await this.updateSplits((sources) => {
+          const taken = new Set(sources.filter((s) => s.file !== entry.path).map((s) => s.title));
+          let title = out.title;
+          for (let i = 2; taken.has(title); i++) title = `${out.title} (${i})`;
+          return [...sources.filter((s) => s.file !== entry.path), { title, file: entry.path, parts: out.parts }];
+        });
+        new Notice(`Added ${out.parts.length} batch${out.parts.length === 1 ? "" : "es"} to ${TRIAGE_PAGE}.`);
+      }).open();
+    } catch (e) {
+      if (!e.cancelled) { console.error("Nicrosil: split failed", e); new Notice("Couldn't split it: " + (e.message || e), 12000); }
+      else new Notice("Split cancelled.");
+    } finally {
+      for (const p of temp) { try { if (await ad.exists(p)) await ad.remove(p); } catch (e) { /* cleared at startup */ } }
+      if (this.splitJob === job) this.splitJob = null;
+      this.refreshTriage();
+    }
   }
 
   /** Starts a run over the chosen sources: one ingest tab each, in list order. auto: the next starts when the last one's first turn ends. */
@@ -99,6 +216,20 @@
   }
 
   /**
+   * A text copy kept in Raw beside the original (from Split into batches) is copied beside the staged copy, named to match, so Claude
+   * can read it (4.16.0). Returns its staged path, or "".
+   */
+  async stagedTextCopy(staged, raw) {
+    if (!staged || !raw) return "";
+    const ad = this.app.vault.adapter;
+    const rawCopy = raw.replace(/\.[^./]+$/, "") + TEXT_COPY_SUFFIX;
+    const dest = staged.replace(/\.[^./]+$/, "") + TEXT_COPY_SUFFIX;
+    if (dest === staged || !(await ad.exists(rawCopy)) || (await ad.exists(dest))) return "";
+    await ad.copy(rawCopy, dest);
+    return dest;
+  }
+
+  /**
    * Moves an ingested original from Ingestion/Raw into Sources/ under the name Claude chose (4.7.0), and its text copy, if the run made one
    * beside the staged copy, with it. Only Nicrosil does this, and only once the drafts are written, so a cancelled run leaves Raw alone.
    * Nothing is overwritten. Returns { ok, to, textCopy } or { ok: false, note }.
@@ -115,11 +246,14 @@
       const newText = `Sources/${dest.folder}/${dot > 0 ? dest.name.slice(0, dot) : dest.name} (text).md`;
       const sdot = stagedPath ? stagedPath.lastIndexOf(".") : -1;
       const oldText = stagedPath ? `${sdot > stagedPath.lastIndexOf("/") ? stagedPath.slice(0, sdot) : stagedPath} (text).md` : "";
-      const hasText = !!oldText && oldText !== stagedPath && (await ad.exists(oldText)) && !(await ad.exists(newText));
+      const rawText = rawPath.replace(/\.[^./]+$/, "") + TEXT_COPY_SUFFIX; // 4.16.0: a text copy kept in Raw by Split into batches
+      const rawHasText = rawText !== rawPath && (await ad.exists(rawText)) && !(await ad.exists(newText));
+      const hasText = !rawHasText && !!oldText && oldText !== stagedPath && (await ad.exists(oldText)) && !(await ad.exists(newText));
       if (!(await ad.exists(`Sources/${dest.folder}`))) await this.app.vault.createFolder(`Sources/${dest.folder}`);
       await this.app.fileManager.renameFile(file, dest.path); // a real move and rename: links to it follow
+      if (rawHasText) { const t = this.app.vault.getAbstractFileByPath(rawText); if (t instanceof TFile) await this.app.fileManager.renameFile(t, newText); else await ad.rename(rawText, newText); }
       if (hasText) await ad.rename(oldText, newText);
-      return { ok: true, to: dest.path, textCopy: hasText };
+      return { ok: true, to: dest.path, textCopy: hasText || rawHasText };
     } catch (e) {
       console.warn("Nicrosil: couldn't move the ingested source", e);
       return { ok: false, note: `The move failed (${e && e.message ? e.message : e}), so check where the file is.` };
@@ -127,9 +261,10 @@
   }
 
   /** Removes a staged copy, and the folder once it is empty. */
-  async unstageIngest(p) {
+  async unstageIngest(p, textCopy) {
     const ad = this.app.vault.adapter;
     try { if (await ad.exists(p)) await ad.remove(p); } catch (e) { console.warn("Nicrosil: couldn't remove the staged copy", p, e); }
+    try { if (textCopy && (await ad.exists(textCopy))) await ad.remove(textCopy); } catch (e) { /* cleared at startup */ } // 4.16.0: only a copy of Raw's, never one Claude made
     try {
       if (await ad.exists(INGEST_STAGE_DIR)) {
         const l = await ad.list(INGEST_STAGE_DIR);

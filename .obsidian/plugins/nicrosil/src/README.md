@@ -34,7 +34,7 @@ Obsidian loads only `main.js` and `styles.css` in the folder above. Both are **b
 | `js/11-search-box.js` | The search index and the Dashboard search box |
 | `js/12-schema-changelog-tinmind-helpers.js` | Schema changelog helpers, Tinmind prompt dialogs, the Log a schema change dialog |
 | `js/13-query-mode-view.js` | Query mode: the prompt, reply parsing, Analysis page, query log entries, the query tab (`QueryView`) |
-| `js/13b-triage-ingest-view.js` | The Triage dashboard (`TriageView`), its Raw list (`triageEntries`), and the ingest tab (`IngestView`, built on `QueryView`) |
+| `js/13b-triage-ingest-view.js` | The Triage dashboard (`TriageView`), its Raw list (`triageEntries`), split sources (4.16.0: reading and writing the Split sources section of `Ingestion/Triage.md`, the split prompt and reply parser, `SplitPlanModal`), and the ingest tab (`IngestView`, built on `QueryView`) |
 | `js/13c-typing-pass-view.js` | The typing pass (4.12.0): picking a topic from the health-check script's candidates, the prompt and reply parser, what to write or propose (`planTyping`), the batch's change-note line and log entries, and the tab (`TypingView`, built on `QueryView`) with its before-and-after screen |
 | `js/13d-export.js` | Export (4.13.0): which pages can be exported, a page's details line, the rebuild of a rendered page for a reader (links, footnotes into one Sources list, handwriting marks), the document and its print styles, and the Export dialog (`ExportModal`) |
 | `js/14-plugin-onload.js` | Start of the plugin class: `onload`, `onunload`, `persist`, `registerCommands` |
@@ -47,7 +47,7 @@ Obsidian loads only `main.js` and `styles.css` in the folder above. Both are **b
 | `js/21-plugin-typed-links.js` | The Add typed link button; Verify (with its animations) and Reject |
 | `js/22-plugin-flags-files.js` | Resolving flags; keeping `_index.md` up to date; the month's log file |
 | `js/23-plugin-transcription.js` | Opening and running the transcription queue |
-| `js/23b-plugin-triage-ingest.js` | Opening Triage, ingest runs and batches, staging the chosen file in `Ingestion/.selected/` |
+| `js/23b-plugin-triage-ingest.js` | Opening Triage, ingest runs and batches, staging the chosen file in `Ingestion/.selected/`, and splitting a source into batches (`startSplit`, `splitEntries`, `finishSplitPart`) |
 | `js/23c-plugin-transcribe-ai.js` | Running a Claude Code job (`claudeJob`), listing new photos and shrinking them with `shrink_scans.py` (`listPhotos`, `shrinkPhotos`, `runPython`) |
 | `js/23d-plugin-typing-pass.js` | Opening the typing pass, running the script for its candidates (`typingCandidates`), and writing or undoing a decision on a page's properties (`writeTypingLink`, `undoTypingLink`) |
 | `js/23e-plugin-export.js` | Export's commands, file menus and header button; rendering each page, printing to PDF, reading page numbers back for the contents list, saving |

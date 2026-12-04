@@ -235,10 +235,10 @@ module.exports = class Nicrosil extends Plugin {
     this.addCommand({ id: "open-triage", name: "Open Triage (the sources waiting in Ingestion/Raw)", hotkeys: [{ modifiers: ["Alt"], key: "i" }], callback: () => this.activateTriage() });
     // Triage keeps itself current: a file added, removed, renamed or changed in Raw (or a text copy in Sources/) redraws it.
     this.scheduleTriageRefresh = debounce(() => this.refreshTriage(), 300, true);
-    const forTriage = (p) => typeof p === "string" && (p.startsWith(RAW_DIR) || p.startsWith("Sources/"));
+    const forTriage = (p) => typeof p === "string" && (p.startsWith(RAW_DIR) || p.startsWith("Sources/") || p === TRIAGE_PAGE); // 4.16.0: and the split batches in Triage.md
     ["create", "delete", "modify"].forEach((ev) => this.registerEvent(this.app.vault.on(ev, (f) => { if (f && forTriage(f.path)) this.scheduleTriageRefresh(); })));
     this.registerEvent(this.app.vault.on("rename", (f, old) => { if ((f && forTriage(f.path)) || forTriage(old)) this.scheduleTriageRefresh(); }));
-    this.app.workspace.onLayoutReady(() => this.clearIngestStage());
+    this.app.workspace.onLayoutReady(() => { this.clearIngestStage(); this.loadSplits(); });
     this.registerExport(); // 4.13.0
   }
 

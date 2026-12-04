@@ -2,8 +2,8 @@
 type: schema
 status: verified
 owner: Harrison Nickles
-updated: 2026-12-01
-verified_on: 2026-12-01
+updated: 2026-12-04
+verified_on: 2026-12-04
 ---
 How a source becomes wiki pages. Read this with [[SCHEMA - Writing Pages]], which covers naming, properties, links, citations, attribution, and style.
 
@@ -22,6 +22,15 @@ Every operation follows the think-calculate-verify loop, then a commit. Revision
 ### 1. Orient
 - If I attached the source and it isn't in `Sources/` yet, copy it unchanged into the right subfolder and tell me where it went. A source I name in `Ingestion/Raw/` is handled the same way in a chat ingest: leave the original in `Raw/` and tell me I can delete it. In an ingest run from Nicrosil, don't copy it: choose its subfolder of `Sources/` and a file name (`Author - Title (Year)`), cite it by that path, and Nicrosil moves and renames the original there ([[#Raw sources]]).
 - **Read text, not page images.** If the source is a PDF, a Word, PowerPoint or Excel file, or a saved web page, and has no text copy beside it yet (`<name> (text).md`), make one with `python Tools/source-to-text/source_to_text.py "<path to the source in Sources/>"`. It reads the PDF's own text, uses OCR on scanned pages, and puts a `## Page N` heading before each PDF page. Read the copy instead of the original. Cite the original, never the copy ([[SCHEMA - Writing Pages#Citations]]), and check a quote or figure against the original, because OCR can garble words. Say in the report if a copy had to be made, or if OCR pages look garbled.
+- **Type out the figures.** A web page saved by `Tools/page-to-coppermind/` keeps its pictures in `_attachments/Web/` and embeds them; a PDF's figures are on its pages. Text copies leave pictures out, so for each figure, table or diagram in scope that carries content (not portraits, logos or decoration), look at the picture itself.
+  - When its content goes on a wiki page, type it out as a table or nested bullets, keeping its labels as written, cite it like any other claim, and embed the picture beside it if it is a file in `_attachments/`.
+  - Put this under what was typed, so I check it before verifying:
+    ```
+    > [!caution] Accuracy check
+    > Typed by the agent from <figure name>: check it against the picture.
+    ```
+  - Never guess a label or cell you can't read: write `[unreadable]`. If a figure the source refers to is missing or can't be viewed, add a "Gap in the source" flag.
+  - Under E in the report, list each figure typed, skipped or unreadable.
 - **Read only the part in scope.** For class notes, find the date heading being ingested and read from it to the next date heading, not the whole file. For a text copy, read the `## Page` or `## Slide` headings in range. Read the rest of a source only if SCOPE says so.
 - Read the source's card in `Sources/Source Cards/` if it has one (check Ingest Progress so nothing is ingested twice), and every existing page this source is likely to touch.
 - Find those pages by searching file names and `aliases:` lines in `Wiki/`, not just exact names. Read `_index.md` whole only if you can't search.

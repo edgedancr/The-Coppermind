@@ -1,9 +1,10 @@
 ---
 type: changelog
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 The changelog of [[Nicrosil]], newest first. It lives here in `_changelogs/`, outside the guide, so an agent reading the guide doesn't also read all of this. Read it only to add a line for a new version or to look up when something changed. Past lines are never rewritten; a correction goes in a new line. How something looks belongs in these lines, in a few words, not in the guide's body. From 4.3.5 on, each line is at most two sentences and covers one session's changes; code details are in git ([[SCHEMA - Changes#Nicrosil and other tools]]).
 
+- **4.16.0:** Triage can now split a long source into batches: Claude proposes batches at chapter breaks from the source's text copy, I edit them, and they go to a Split sources section of `Ingestion/Triage.md`. Each batch then shows in Triage and runs as its own ingest with that scope, and Nicrosil takes it off the page once its drafts are written.
 - **4.15.1:** On a phone, Nicrosil no longer updates the index, starts the month's log or runs its startup clean-ups by itself, so a phone and a computer sharing the vault through Sync don't write over each other. Saving settings now keeps changes made on the other device, such as the typing pass's progress.
 - **4.15.0:** Course note names now start with the course's code, kept in a new `code` property (as in `PHI 08-24-26`), in place of 4.14.0's date-only names, and Nicrosil asks for a missing code when a course, note or transcription is made. It asks before renaming existing notes, and right-clicking a course now offers **Course code…**.
 - **4.14.0:** New notes, Quick notes and transcription drafts are now named by date alone, and Nicrosil asks once to take course names off existing note names, writing links to them with the full folder path. Hovering a note's name in the course tree or on a course page now shows a preview.

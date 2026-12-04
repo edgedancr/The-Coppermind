@@ -453,3 +453,25 @@ body.cm-quiet .cm-qstats .cm-qnext { height: 40px; padding: 0 20px; }
 .modal.nicrosil-modal .cm-buttons button.cm-danger { color: #e8806a; border-color: rgba(200, 96, 74, 0.6); }
 .modal.nicrosil-modal .cm-buttons button.cm-danger:hover:not(:disabled) { border-color: #c8604a; background: rgba(200, 96, 74, 0.12) !important; box-shadow: 0 0 10px rgba(200, 96, 74, 0.45) !important; }
 .modal.nicrosil-modal .cm-buttons button:focus-visible { outline: 1px solid var(--cm-menu-accent); outline-offset: -3px; }
+/* ---------- 4.16.0: Split into batches: the batch rows under the Triage list, the split box, and the dialog (CGS menu style) ---------- */
+.cm-tri-group { margin: 22px 0 4px; padding-bottom: 6px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cm-menu-mute); border-bottom: 1px solid var(--cm-menu-rule); }
+.cm-tri-splithead { display: flex; flex-direction: column; gap: 2px; padding: 12px 6px 4px; }
+.cm-tri-splittitle { font-family: var(--cm-gradient-font); color: var(--cm-menu-bright); }
+.cm-tri-view button.cm-tri-row.is-part { padding-left: 18px; }
+.cm-tri-chip.is-split { background: transparent; color: var(--cm-menu-accent-2); box-shadow: inset 0 0 0 1px var(--cm-menu-accent-2); }
+.cm-tri-splitbox { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.cm-tri-view button.cm-tri-split[disabled] { opacity: 0.45; cursor: not-allowed; }
+.modal.nicrosil-modal.cm-split-modal { width: min(820px, 94vw); }
+.cm-split-label { margin: 14px 0 6px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cm-menu-mute); }
+.cm-split-rows { display: flex; flex-direction: column; gap: 6px; max-height: 48vh; overflow-y: auto; }
+.cm-split-row { display: grid; grid-template-columns: 22px 1.2fr 1fr 28px; gap: 8px; align-items: center; }
+.cm-split-row.is-head { font-size: 11px; color: var(--cm-menu-mute); }
+.cm-split-n { font-family: var(--cm-gradient-font); color: var(--cm-menu-accent-2); text-align: right; }
+.cm-split-modal input.cm-split-input { width: 100%; border-radius: 0; border: 1px solid var(--cm-menu-rule); background: var(--cm-menu-panel-lo); color: var(--cm-menu-ink); }
+.cm-split-modal input.cm-split-input:focus { border-color: var(--cm-menu-accent); box-shadow: var(--cm-menu-glow); }
+.cm-split-modal button.cm-split-x { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 0; background: transparent !important; box-shadow: none !important; color: var(--cm-menu-mute); }
+.cm-split-modal button.cm-split-x:hover { color: #e8806a; }
+.cm-split-modal button.cm-split-add { margin-top: 8px; border-radius: 0; border: 1px solid var(--cm-menu-rule); background: transparent !important; box-shadow: none !important; color: var(--cm-menu-ink); }
+.cm-split-modal button.cm-split-add:hover { border-color: var(--cm-menu-accent-dim); }
+.cm-split-skips { margin: 0; padding-left: 18px; font-size: var(--font-ui-smaller); color: var(--cm-menu-mute); }
+.cm-split-notes { margin-top: 10px; font-size: var(--font-ui-small); color: var(--cm-menu-ink); }

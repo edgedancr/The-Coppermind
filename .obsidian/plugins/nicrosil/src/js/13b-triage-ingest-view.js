@@ -121,6 +121,192 @@ function parseIngestPlan(text) {
   return { plan: { items, questions, skipped: asList(p.skipped), notes: str(p.notes), sourceTo: str(p.source_to) }, rest };
 }
 
+/* ---------- Split sources (4.16.0): a long source split into ingest batches, kept in Ingestion/Triage.md ---------- */
+/*
+ * "Split into batches" in Triage makes the source's text copy (kept beside it in Raw until its first batch moves it), has Claude read only
+ * that copy's contents and chapter openings, and shows the batches it proposes for me to edit. Approved batches are written to a
+ * "## Split sources" section of Ingestion/Triage.md, one "### <title>" per source, with its file and one line per batch:
+ *   - file: `Ingestion/Raw/Some Book.pdf`
+ *   - `[ ]` 1. Chapters 1–2: what they cover — scope: PDF pages 28–53 (chapters 1–2)
+ * Each batch is ingested like a source, with that scope. When a batch's drafts are written, Nicrosil deletes its line, updates the
+ * file line once the first batch has moved the source into Sources/, and deletes the source's block when no batch is left.
+ * Nicrosil rewrites the whole section each time, so anything else typed inside it is not kept; the rest of Triage.md is left alone.
+ */
+const TRIAGE_PAGE = "Ingestion/Triage.md";
+const SPLIT_HEADING = "## Split sources";
+const SPLIT_INTRO = "Long sources split into batches from the Triage tab (**Split into batches**). Each batch runs as its own ingest with the scope on its line. Nicrosil deletes a batch here once its drafts are written, updates the file line when the source moves to `Sources/`, and rewrites this section each time, so keep each line's format and put other notes outside it. You can edit a batch's title or scope, or delete a line.";
+const SPLIT_SEP = " — scope: ";
+const PART_TRIAGE_LINE = "- This batch is listed in Ingestion/Triage.md under Split sources. Nicrosil deletes its line there once the drafts are written, so leave that file alone.";
+
+/** The SCOPE input for one batch of a split source: its scope, and the batches still waiting, so they are recorded as not yet ingested. */
+function partScopeLine(part) {
+  const others = (part.others || []).length ? ` The other batches still waiting are ${part.others.join("; ")}: record them on the source card's Ingest Progress as not yet ingested, and don't ingest them now.` : " It is the last batch still waiting.";
+  return `- SCOPE: batch ${part.n} of a split source, "${part.title}": ${part.scope}. Ingest only this part, and in the text copy read only the \`## Page\` headings (or the headings) in this range (SCHEMA - Ingest, Orient).${others}`;
+}
+
+/** One line of text, safe for a Triage.md line: no line breaks, and no copy of the separator. */
+function splitClean(s) {
+  return String(s == null ? "" : s).replace(/\s+/g, " ").replace(/\s+—\s+scope:/gi, " – scope:").replace(/`/g, "'").trim();
+}
+
+/** Reads the Split sources section: { sources: [{ title, file, parts: [{ n, title, scope, mark }] }], start, end, lines } (start -1 when absent). */
+function parseSplitSection(text) {
+  const lines = String(text || "").replace(/\r\n/g, "\n").split("\n");
+  const start = lines.findIndex((l) => l.trim() === SPLIT_HEADING);
+  if (start < 0) return { sources: [], start: -1, end: -1, lines };
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) if (/^#{1,2} /.test(lines[i])) { end = i; break; }
+  const sources = [];
+  let cur = null;
+  for (let i = start + 1; i < end; i++) {
+    const l = lines[i];
+    const h = /^### (.+?)\s*$/.exec(l);
+    if (h) { cur = { title: h[1].trim(), file: "", parts: [] }; sources.push(cur); continue; }
+    if (!cur) continue;
+    const f = /^\s*- file: `(.+)`\s*$/.exec(l);
+    if (f) { cur.file = f[1].trim(); continue; }
+    const p = /^\s*- `\[([ ~])\]` (\d+)\. (.*?) — scope: (.+?)\s*$/.exec(l);
+    if (p) cur.parts.push({ mark: p[1], n: Number(p[2]), title: p[3].trim(), scope: p[4].trim() });
+  }
+  return { sources: sources.filter((s) => s.file && s.parts.length), start, end, lines };
+}
+
+/** Triage.md with its Split sources section rewritten from `sources` (removed when there are none); every other line is kept as it was. */
+function writeSplitSection(text, sources) {
+  const { start, end, lines } = parseSplitSection(text);
+  const body = [];
+  const keep = sources.filter((s) => s.file && s.parts.length);
+  if (keep.length) {
+    body.push(SPLIT_HEADING, "", SPLIT_INTRO, "");
+    keep.forEach((s) => {
+      body.push(`### ${splitClean(s.title)}`, `- file: \`${s.file}\``);
+      s.parts.forEach((p) => body.push(`- \`[${p.mark === "~" ? "~" : " "}]\` ${p.n}. ${splitClean(p.title)}${SPLIT_SEP}${splitClean(p.scope)}`));
+      body.push("");
+    });
+  }
+  let out;
+  if (start >= 0) out = [...lines.slice(0, start), ...body, ...lines.slice(end)];
+  else if (!body.length) return String(text || "");
+  else {
+    const fm = lines[0] === "---" ? lines.indexOf("---", 1) + 1 : 0; // skip properties, if the page ever gets them
+    const at = lines.slice(fm).findIndex((l) => l.trim() === "---");
+    const rule = at >= 0 ? fm + at : -1; // under the status key, above the first course's batches
+    out = rule >= 0 ? [...lines.slice(0, rule + 1), "", ...body, ...lines.slice(rule + 1)] : [...lines, "", ...body];
+  }
+  const eol = /\r\n/.test(String(text || "")) ? "\r\n" : "\n"; // keep the page's line endings
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").replace(/\s*$/, "\n").replace(/\n/g, eol);
+}
+
+/** Takes the ```nicrosil-batches block out of a split reply: { title, parts, skipped, notes }, or null. */
+function parseSplitReply(text) {
+  const m = /```nicrosil-batches[^\n]*\n([\s\S]*?)```/.exec(String(text || ""));
+  if (!m) return null;
+  let p;
+  try { p = JSON.parse(m[1]); } catch (e) { return null; }
+  if (!p || typeof p !== "object") return null;
+  const parts = (Array.isArray(p.batches) ? p.batches : []).map((b) => ({ title: splitClean(b && b.title), scope: splitClean(b && b.scope) })).filter((b) => b.title && b.scope);
+  if (!parts.length) return null;
+  return { title: splitClean(p.title).replace(/^#+\s*/, ""), parts: parts.map((b, i) => ({ ...b, n: i + 1, mark: " " })), skipped: asList(p.skipped), notes: splitClean(p.notes) };
+}
+
+/** The message for the split job. `copy` is the staged text copy, the only file Claude is told to read. */
+function buildSplitPrompt(name, copy, isPdf) {
+  return [
+    "Nicrosil's Triage tab asks you to split one long source into ingest batches. Don't ingest anything and don't write or edit any file: read, then propose.",
+    "",
+    `The source: \`${name}\`. Nicrosil copied its text to \`${copy}\`; read only that file.${isPdf ? " Each `## Page N` heading in it is page N of the PDF." : ""}`,
+    "",
+    "How to split:",
+    "- Find the structure first: the contents page, then the page where each chapter or section starts (search the copy for chapter and part headings). Don't read the whole text; read only what you need to place each boundary and name each batch.",
+    "- Each batch is one ingest that Harrison reviews in one sitting. Break only at chapter or section boundaries. Group short chapters that share a subject, aim for about 25 to 55 pages a batch, and keep a long chapter whole rather than cutting it.",
+    "- Put first the part that defines the source's main terms, so later batches can link to its pages.",
+    "- Leave out front matter, endnotes, references, bibliography and index, and list them under `skipped`. A preface or foreword with substance (the source's history or purpose) may join the first batch; say so in `notes`.",
+    isPdf
+      ? "- Give each batch's scope as `PDF pages A–B (chapters X–Y)`, using the `## Page` numbers, never the printed page numbers. A batch's first page is where its first chapter starts, and its last page is the one before the next batch starts: check each boundary in the copy."
+      : "- Give each batch's scope as the headings it runs from and to, worded as they appear in the text, so an ingest can find them without guessing.",
+    "- Title each batch with its chapters and a few words on what they cover, for example `Chapters 1–2: Jung's theory and its extensions`.",
+    "- Give the source a short title for the Triage page, for example `Gifts Differing`.",
+    "- If the text copy was made with OCR, say in `notes` whether tables or figures look garbled, so Harrison checks them against the original.",
+    "",
+    "Keep the prose short. End your reply with this block and nothing after it (valid JSON):",
+    "```nicrosil-batches",
+    '{"title": "Short title", "batches": [{"title": "Chapters 1–2: what they cover", "scope": "PDF pages 28–53 (chapters 1–2)"}], "skipped": ["Front matter, PDF pages 1–27"], "notes": "One line on anything Harrison should check"}',
+    "```",
+  ].join("\n");
+}
+
+/** The batches Claude proposed, for me to edit before they go to Triage.md. `done` gets { title, parts } or null. */
+class SplitPlanModal extends Modal {
+  constructor(app, opts, done) {
+    super(app);
+    this.opts = opts;
+    this.done = done;
+    this.finished = false;
+    this.parts = opts.plan.parts.map((p) => ({ ...p }));
+    this.title = opts.plan.title || opts.name.replace(/\.[^.]+$/, "");
+  }
+
+  onOpen() {
+    this.modalEl.addClass("nicrosil-modal");
+    this.modalEl.addClass("cm-split-modal");
+    this.titleEl.setText("Split into batches");
+    this.draw();
+  }
+
+  draw() {
+    const c = this.contentEl;
+    c.empty();
+    const n = this.opts.plan.parts.length;
+    c.createDiv({ cls: "cm-sub", text: `${this.opts.name}: Claude proposes ${n} batch${n === 1 ? "" : "es"}. Edit any title or scope, remove or add a batch, then add them to Triage. Each batch runs as its own ingest.` });
+    c.createDiv({ cls: "cm-split-label", text: "Title on the Triage page" });
+    const t = c.createEl("input", { cls: "cm-split-input", attr: { type: "text", "aria-label": "Title on the Triage page" } });
+    t.value = this.title;
+    t.addEventListener("input", () => { this.title = t.value; });
+    c.createDiv({ cls: "cm-split-label", text: "Batches" });
+    const rows = c.createDiv({ cls: "cm-split-rows" });
+    const head = rows.createDiv({ cls: "cm-split-row is-head" });
+    ["", "What it covers", "Scope (what the ingest reads)", ""].forEach((x) => head.createSpan({ text: x }));
+    this.parts.forEach((p, i) => {
+      const r = rows.createDiv({ cls: "cm-split-row" });
+      r.createSpan({ cls: "cm-split-n", text: String(i + 1) });
+      const a = r.createEl("input", { cls: "cm-split-input", attr: { type: "text", "aria-label": `Batch ${i + 1} title` } });
+      a.value = p.title;
+      a.addEventListener("input", () => { p.title = a.value; });
+      const b = r.createEl("input", { cls: "cm-split-input", attr: { type: "text", "aria-label": `Batch ${i + 1} scope` } });
+      b.value = p.scope;
+      b.addEventListener("input", () => { p.scope = b.value; });
+      const x = r.createEl("button", { cls: "cm-split-x", attr: { "aria-label": `Remove batch ${i + 1}`, type: "button" } });
+      setIcon(x, "x");
+      x.addEventListener("click", () => { this.parts.splice(i, 1); this.draw(); });
+    });
+    const add = c.createEl("button", { cls: "cm-split-add", text: "Add a batch", attr: { type: "button" } });
+    add.addEventListener("click", () => { this.parts.push({ title: "", scope: "", mark: " " }); this.draw(); });
+    const plan = this.opts.plan;
+    if (plan.skipped.length) {
+      c.createDiv({ cls: "cm-split-label", text: "Left out" });
+      const ul = c.createEl("ul", { cls: "cm-split-skips" });
+      plan.skipped.forEach((s) => ul.createEl("li", { text: s }));
+    }
+    if (plan.notes) c.createDiv({ cls: "cm-split-notes", text: plan.notes });
+    const btns = c.createDiv({ cls: "cm-buttons" });
+    btns.createEl("button", { text: "Cancel" }).addEventListener("click", () => this.close());
+    const ok = btns.createEl("button", { cls: "mod-cta", text: "Add to Triage" });
+    ok.addEventListener("click", () => {
+      const parts = this.parts.filter((p) => splitClean(p.title) && splitClean(p.scope)).map((p, i) => ({ n: i + 1, mark: " ", title: splitClean(p.title), scope: splitClean(p.scope) }));
+      if (!parts.length) { new Notice("Give at least one batch a title and a scope."); return; }
+      if (!splitClean(this.title)) { new Notice("Give the source a title for the Triage page."); return; }
+      this.finished = true;
+      this.done({ title: splitClean(this.title), parts });
+      this.close();
+    });
+  }
+
+  onClose() {
+    this.contentEl.empty();
+    if (!this.finished) { this.finished = true; this.done(null); }
+  }
+}
+
 /** The Triage tab: every source in Raw, the filter tabs, the queue, model, effort and mode, and the two Ingest buttons. */
 class TriageView extends ItemView {
   constructor(leaf, plugin) {
@@ -139,6 +325,7 @@ class TriageView extends ItemView {
     this.wrap = this.contentEl.createDiv({ cls: "cm-tri" });
     listenUsage(this, () => redrawUsage(this));
     this.render();
+    this.plugin.loadSplits().then(() => this.render()); // 4.16.0
     this.registerInterval(window.setInterval(() => this.render(), 60000)); // keeps "added 5 min ago" and NEW true
   }
 
@@ -147,8 +334,9 @@ class TriageView extends ItemView {
     const now = Date.now();
     const st = this.plugin.settings;
     const all = this.plugin.rawEntries(now);
-    const live = new Set(all.map((e) => e.path));
-    [...this.selected].forEach((p) => { if (!live.has(p)) this.selected.delete(p); }); // a file that left Raw leaves the queue
+    const parts = this.plugin.splitEntries(all); // 4.16.0: the batches of split sources, from Ingestion/Triage.md
+    const live = new Set([...all.map((e) => e.path), ...parts.map((e) => e.key)]);
+    [...this.selected].forEach((p) => { if (!live.has(p)) this.selected.delete(p); }); // a file that left Raw, or a finished batch, leaves the queue
     const tests = {
       all: () => true,
       ready: (e) => e.status === "ready" || e.status === "text",
@@ -156,7 +344,8 @@ class TriageView extends ItemView {
       new: (e) => e.isNew,
     };
     const shown = all.filter(tests[this.filter] || tests.all);
-    const chosen = all.filter((e) => this.selected.has(e.path));
+    const chosen = [...all.filter((e) => this.selected.has(e.path)), ...parts.filter((e) => this.selected.has(e.key))];
+    const splitJob = this.plugin.splitJob;
     const w = this.wrap;
     const keepScroll = w.querySelector(".cm-tri-list");
     const top = keepScroll ? keepScroll.scrollTop : 0;
@@ -201,11 +390,14 @@ class TriageView extends ItemView {
 
     // the list
     const list = main.createDiv({ cls: "cm-tri-list" });
-    if (!all.length) list.createDiv({ cls: "cm-tri-empty", text: `Nothing is waiting. Put a source in ${RAW_DIR.replace(/\/$/, "")} and it shows up here.` });
+    if (!all.length && !parts.length) list.createDiv({ cls: "cm-tri-empty", text: `Nothing is waiting. Put a source in ${RAW_DIR.replace(/\/$/, "")} and it shows up here.` });
+    else if (!all.length) list.createDiv({ cls: "cm-tri-empty", text: `Nothing new in ${RAW_DIR.replace(/\/$/, "")}.` });
     else if (!shown.length) list.createDiv({ cls: "cm-tri-empty", text: "No sources match this filter." });
     shown.forEach((e) => {
       const on = this.selected.has(e.path);
-      const off = e.status === "empty";
+      const split = this.plugin.splitFor(e.path);
+      const splitting = !!(splitJob && splitJob.path === e.path);
+      const off = e.status === "empty" || !!split || splitting;
       const row = list.createEl("button", { cls: "cm-tri-row" + (on ? " is-on" : "") + (off ? " is-off" : "") });
       row.setAttr("aria-pressed", on ? "true" : "false");
       if (off) row.setAttr("aria-disabled", "true");
@@ -215,14 +407,19 @@ class TriageView extends ItemView {
       txt.createSpan({ cls: "cm-tri-meta", text: `${e.ext || "file"} · ${fileSize(e.size)} · ${addedWhen(e.ctime, now)}` });
       if (e.isNew) row.createSpan({ cls: "cm-tri-chip is-new", text: "New" });
       if (e.inSources) row.createSpan({ cls: "cm-tri-chip is-insources", text: "Already in Sources" });
+      if (split) row.createSpan({ cls: "cm-tri-chip is-split", text: `Split · ${split.parts.length} batch${split.parts.length === 1 ? "" : "es"}` });
+      if (splitting) row.createSpan({ cls: "cm-tri-chip is-split", text: "Splitting…" });
       const s = TRIAGE_STATUS[e.status];
       row.createSpan({ cls: "cm-tri-chip " + s.cls, text: s.label });
       row.addEventListener("click", () => {
+        if (split) { new Notice("This source is split into batches. Pick its batches under Split sources, below."); return; }
+        if (splitting) { new Notice("This source is being split into batches."); return; }
         if (off) { new Notice("This file is empty (0 bytes). Download it again, then it can be ingested."); return; }
         if (on) this.selected.delete(e.path); else this.selected.add(e.path);
         this.render();
       });
     });
+    this.drawParts(list, parts);
     if (keepScroll) list.scrollTop = top;
 
     // the queue and the run settings
@@ -244,6 +441,7 @@ class TriageView extends ItemView {
     const model = st.ingestModel || "sonnet";
     const effort = st.ingestEffort || "medium";
     const mode = st.ingestMode || "plan";
+    this.drawSplitBox(side, chosen, splitJob, { model, effort });
     const seg = (label, opts, value, key, disabled) => {
       side.createDiv({ cls: "cm-tri-flabel", text: label });
       const g = side.createDiv({ cls: "cm-tri-seg" + (disabled ? " is-off" : "") });
@@ -281,6 +479,65 @@ class TriageView extends ItemView {
     go.addEventListener("click", () => start(true));
     one.addEventListener("click", () => start(false));
   }
+
+  /** The batches of split sources (4.16.0), under the Raw list: one group per source, one row per batch, picked like a source. */
+  drawParts(list, parts) {
+    if (!parts.length) return;
+    const groups = new Map();
+    parts.forEach((p) => { if (!groups.has(p.part.source)) groups.set(p.part.source, []); groups.get(p.part.source).push(p); });
+    list.createDiv({ cls: "cm-tri-group", text: "Split sources" });
+    groups.forEach((rows, title) => {
+      const first = rows[0];
+      const head = list.createDiv({ cls: "cm-tri-splithead" });
+      head.createSpan({ cls: "cm-tri-splittitle", text: title });
+      head.createSpan({ cls: "cm-tri-meta", text: !first.there ? `${first.path} not found` : first.inRaw ? "in Ingestion/Raw · its first batch moves it to Sources/" : `in ${first.path.replace(/\/[^/]*$/, "/")}` });
+      rows.forEach((e) => {
+        const on = this.selected.has(e.key);
+        const off = !e.there;
+        const row = list.createEl("button", { cls: "cm-tri-row is-part" + (on ? " is-on" : "") + (off ? " is-off" : "") });
+        row.setAttr("aria-pressed", on ? "true" : "false");
+        if (off) row.setAttr("aria-disabled", "true");
+        row.createSpan({ cls: "cm-tri-box" });
+        const txt = row.createSpan({ cls: "cm-tri-text" });
+        txt.createSpan({ cls: "cm-tri-name", text: `${e.part.n}. ${e.part.title}` });
+        txt.createSpan({ cls: "cm-tri-meta", text: e.part.scope });
+        if (e.part.mark === "~") row.createSpan({ cls: "cm-tri-chip is-image", text: "Partly ingested" });
+        row.addEventListener("click", () => {
+          if (off) { new Notice(`Nicrosil can't find ${e.path}. Put the source back, or fix its file line in Ingestion/Triage.md.`, 8000); return; }
+          if (!on && e.inRaw && parts.some((o) => o !== e && o.part.source === e.part.source && this.selected.has(o.key))) {
+            new Notice("Run one batch of this source first: its first ingest moves the source into Sources/, where the later batches cite it.", 9000);
+            return;
+          }
+          if (on) this.selected.delete(e.key); else this.selected.add(e.key);
+          this.render();
+        });
+      });
+    });
+  }
+
+  /** Split into batches (4.16.0): the button for one picked source, or the progress of a split that is running. */
+  drawSplitBox(side, chosen, job, opts) {
+    const box = side.createDiv({ cls: "cm-tri-splitbox" });
+    if (job) {
+      box.createDiv({ cls: "cm-tri-flabel", text: "Splitting" });
+      box.createDiv({ cls: "cm-tri-qname", text: job.name });
+      box.createDiv({ cls: "cm-tri-hint", text: job.stage });
+      if (job.cancel) {
+        const x = box.createEl("button", { cls: "cm-tri-link is-mute", text: "Cancel the split" });
+        x.addEventListener("click", () => job.cancel());
+      }
+      return;
+    }
+    const one = chosen.length === 1 && !chosen[0].part && ["ready", "text", "convert"].includes(chosen[0].status) ? chosen[0] : null;
+    const b = box.createEl("button", { cls: "cm-tri-one cm-tri-split", text: "Split into batches" });
+    if (!one) b.setAttr("disabled", "true");
+    box.createDiv({ cls: "cm-tri-hint", text: one ? "Makes its text copy if it needs one, then Claude proposes batches at chapter breaks for you to edit. They go to Ingestion/Triage.md and show up below the list." : "For a long source: pick just that one source to split it into batches." });
+    b.addEventListener("click", () => {
+      if (!one) return;
+      this.selected.delete(one.path);
+      this.plugin.startSplit(one, opts);
+    });
+  }
 }
 
 /** One source's ingest: Query mode's runner and answer page, with ingest rules, wider tools, and its own side panel. */
@@ -310,8 +567,10 @@ class IngestView extends QueryView {
     this.q = Object.assign({ question: q.entry.name, depth: "standard" }, q);
     this.sessionId = newUuid();
     this.leaf.updateHeader && this.leaf.updateHeader();
+    if (!q.entry.path.startsWith(RAW_DIR)) { this.run(this.firstMessage(), false); return; } // 4.16.0: a later batch of a split source, already in Sources/
     try {
       this.staged = await this.plugin.stageForIngest(q.entry.path);
+      this.stagedText = await this.plugin.stagedTextCopy(this.staged, q.entry.path); // 4.16.0: a text copy kept in Raw comes along
     } catch (e) {
       this.wrap.empty();
       this.drawHeader(this.wrap, "Couldn't start");
@@ -324,9 +583,9 @@ class IngestView extends QueryView {
 
   async unstage() {
     if (!this.staged) return;
-    const p = this.staged;
-    this.staged = null;
-    await this.plugin.unstageIngest(p);
+    const p = this.staged, t = this.stagedText;
+    this.staged = null; this.stagedText = "";
+    await this.plugin.unstageIngest(p, t);
   }
 
   /** Tells the plugin this source's first turn is over, once, so a batch can start the next source. */
@@ -379,6 +638,7 @@ class IngestView extends QueryView {
     ];
     if (followUp) return [`Harrison's reply, in the same ingest: ${question}`, "", "Carry on by SCHEMA - Ingest. Give the report sections that changed, and a new nicrosil-meta block.", "In nicrosil-meta, `edited_verified` lists every verified page changed in this ingest so far and `proposed` every verified-page change still not made (empty when none).", ...plan, ...meta].join("\n");
     const e = this.q.entry;
+    if (e.part && !e.path.startsWith(RAW_DIR)) return this.partPrompt(e, plan, meta);
     const staged = this.staged;
     const s = TRIAGE_STATUS[e.status] || TRIAGE_STATUS.unknown;
     return [
@@ -388,7 +648,8 @@ class IngestView extends QueryView {
       "",
       "The inputs (SCHEMA - Ingest, Think):",
       `- SOURCE: \`${e.path}\` (the original in Raw). Nicrosil copied it unchanged to \`${staged}\` for this run. Read that copy; Ingestion/Raw itself stays closed to you, as the rules say.`,
-      "- SCOPE: the whole source.",
+      ...(this.stagedText ? [`  Its text copy is staged beside it at \`${this.stagedText}\`: read that, not the original, and don't make another.`] : []),
+      e.part ? partScopeLine(e.part) : "- SCOPE: the whole source.",
       `- WHAT MATTERS: ${this.q.focus || "not given; use the course it belongs to and your judgment, and say which reading you took."}`,
       `- MODE: ${this.q.mode === "plan" ? "plan first" : "draft directly"}.`,
       ...(this.q.mode === "plan" ? [
@@ -403,10 +664,43 @@ class IngestView extends QueryView {
       "",
       "How this differs from a chat ingest (Harrison designed it this way):",
       `- Orient: don't copy or move the source yourself. Nicrosil moves the original from Ingestion/Raw into Sources/ once the drafts are written. Choose where it goes first: a subfolder of Sources/ (${SOURCE_FOLDERS.map((f) => "\`" + f + "\`").join(", ")}) and a file name in the vault's style, \`Author - Title (Year)\` plus the original's extension. Cite the source by that name and path everywhere (wiki citations, the source card's \`file:\` property) as if it were already there, and give the same \`<subfolder>/<file name>\` as \`source_to\` in the nicrosil-plan block and in the nicrosil-meta block. If it needs a text copy, make it from the staged copy with \`python Tools/source-to-text/source_to_text.py "${staged}"\`; it appears beside the staged copy, and Nicrosil moves it into Sources/ with the original, renamed to match.`,
-      "- This source didn't come from Ingestion/Triage.md, so leave that file alone.",
+      e.part ? PART_TRIAGE_LINE : "- This source didn't come from Ingestion/Triage.md, so leave that file alone.",
       "- Harrison reads your reply in an ingest tab and answers in its reply box, which continues this session. In plan-first mode, stop after the plan (sections A–C of the report) and wait for him.",
       "- When the drafts are written, add the `ingest` log entry yourself, by _AGENTS.md, with **Verify:** pending Harrison's review. Don't log the plan on its own. List verified pages you changed as `Changed (verified → draft): [[Page]]`, and any change you proposed but did not make as `Proposed, NOT made: [[Page]]`.",
       "- Don't tell him to delete or move the original: Nicrosil moves it and reports where it went. If it can't (the name is taken, say), Nicrosil tells him.",
+      "- Write the report in Markdown with its sections as `##` headings. Don't start with a `# Title` line.",
+      ...plan,
+      ...meta,
+    ].join("\n");
+  }
+
+  /** The first message for a later batch of a split source (4.16.0): the source is already in Sources/, so nothing is staged or moved. */
+  partPrompt(e, plan, meta) {
+    const stem = e.path.replace(/\.[^.]+$/, "");
+    const hasCopy = !!this.app.vault.getAbstractFileByPath(stem + TEXT_COPY_SUFFIX);
+    return [
+      "This is an ingest from Nicrosil's Triage dashboard: one batch of a long source Harrison split into batches.",
+      "",
+      "First read `_AGENTS.md`, then `SCHEMAS/SCHEMA - Ingest.md` and `SCHEMAS/SCHEMA - Writing Pages.md`, and ingest by those rules.",
+      "",
+      "The inputs (SCHEMA - Ingest, Think):",
+      `- SOURCE: \`${e.path}\`. It is already in Sources/. If it has a source card, read its Ingest Progress first so nothing is ingested twice; if not, this batch makes the card.${hasCopy ? ` Its text copy is \`${stem}${TEXT_COPY_SUFFIX}\`: read that, not the original.` : " It has no text copy yet: make one by SCHEMA - Ingest, Orient."}`,
+      partScopeLine(e.part),
+      `- WHAT MATTERS: ${this.q.focus || "not given; use the course it belongs to and your judgment, and say which reading you took."}`,
+      `- MODE: ${this.q.mode === "plan" ? "plan first" : "draft directly"}.`,
+      ...(this.q.mode === "plan" ? [
+        "- VERIFIED PAGES: propose changes only in the plan. Put each verified page you would change in the plan as an item with `\"verified\": true` and the gist of the change in `add`.",
+        "  When Harrison approves the plan, every verified page he leaves ticked is his request for that change (VERIFIED PAGES becomes \"edit\" for those pages only): make it while drafting, by SCHEMA - Review (Changing a verified page). Never leave an approved change as a before/after.",
+      ] : [
+        "- VERIFIED PAGES: propose changes only. Give each as a before/after in the report, and list each such page under `proposed` in the nicrosil-meta block so Nicrosil can show that it hasn't been made.",
+      ]),
+      "- Typed links are the exception (SCHEMA - Ingest, step 4): add them directly, on verified pages too, stated and inferred alike, and list them under `typed_links`.",
+      "",
+      "How this differs from a chat ingest (Harrison designed it this way):",
+      "- Orient: the source is already where it belongs. Don't copy, move or rename it, and leave `source_to` empty in both blocks.",
+      PART_TRIAGE_LINE,
+      "- Harrison reads your reply in an ingest tab and answers in its reply box, which continues this session. In plan-first mode, stop after the plan (sections A–C of the report) and wait for him.",
+      "- When the drafts are written, add the `ingest` log entry yourself, by _AGENTS.md, with **Verify:** pending Harrison's review, naming the batch in its subject. Don't log the plan on its own. List verified pages you changed as `Changed (verified → draft): [[Page]]`, and any change you proposed but did not make as `Proposed, NOT made: [[Page]]`.",
       "- Write the report in Markdown with its sections as `##` headings. Don't start with a `# Title` line.",
       ...plan,
       ...meta,
@@ -423,6 +717,7 @@ class IngestView extends QueryView {
     if (this.q.model !== "haiku") chips.createSpan({ cls: "cm-query-chip", text: `${name(QUERY_EFFORTS, this.q.effort)} effort` });
     chips.createSpan({ cls: "cm-query-chip", text: name(INGEST_MODES, this.q.mode) });
     if (this.q.batch) chips.createSpan({ cls: "cm-query-chip is-type", text: `${this.q.batch.n} of ${this.q.batch.of}` });
+    if (this.q.entry.part) chips.createSpan({ cls: "cm-query-chip", text: `Batch ${this.q.entry.part.n}: ${this.q.entry.part.scope}`.slice(0, 60) });
     mountUsageButton(this, chips, { cls: "cm-ingest-usagewrap" }); // 4.6.3
     return head;
   }
@@ -436,7 +731,9 @@ class IngestView extends QueryView {
     if (ev && ev.usage) this.plugin.noteRun(ev);
     if (meta.stage === "drafted") {
       this.drafted = true;
-      if (!this.moved) this.moved = await this.plugin.moveIngestSource(this.q.entry.path, this.staged, meta.source_to); // 4.7.0
+      const inRaw = this.q.entry.path.startsWith(RAW_DIR);
+      if (!this.moved) this.moved = inRaw ? await this.plugin.moveIngestSource(this.q.entry.path, this.staged, meta.source_to) : { ok: true, to: this.q.entry.path, already: true }; // 4.7.0
+      if (this.q.entry.part && !this.partDone) { this.partDone = true; await this.plugin.finishSplitPart(this.q.entry.part, this.moved && this.moved.ok && !this.moved.already ? this.moved.to : ""); } // 4.16.0
       await this.unstage(); this.plugin.scheduleRefresh && this.plugin.scheduleRefresh(); }
     this.drawAnswer(metaOk);
     this.report();
@@ -525,7 +822,8 @@ class IngestView extends QueryView {
     }
     if (plan.notes) side.createDiv({ cls: "cm-plan-notes", text: plan.notes });
     const dest = sourceDestination(plan.sourceTo, this.q.entry.path);
-    side.createDiv({ cls: "cm-plan-notes", text: dest ? `Once the drafts are written, Nicrosil moves the original from Ingestion/Raw to ${dest.path}.` : "Claude hasn't named a place in Sources/ for the original, so it will stay in Ingestion/Raw. Adjust the plan to ask for one." });
+    if (!this.q.entry.path.startsWith(RAW_DIR)) side.createDiv({ cls: "cm-plan-notes", text: `The source is already at ${this.q.entry.path}, so nothing moves.` });
+    else side.createDiv({ cls: "cm-plan-notes", text: dest ? `Once the drafts are written, Nicrosil moves the original from Ingestion/Raw to ${dest.path}.` : "Claude hasn't named a place in Sources/ for the original, so it will stay in Ingestion/Raw. Adjust the plan to ask for one." });
     if (items.some((i) => i.verified)) side.createDiv({ cls: "cm-plan-notes", text: "Saving an update to a verified page sets it back to draft, with a note of what changed." });
 
     const next = this.plugin.ingestNextFor(this);
@@ -660,8 +958,10 @@ class IngestView extends QueryView {
       rq.appendText("Open the review queue");
       rq.addEventListener("click", () => this.plugin.activateView());
       const mv = this.moved;
-      if (mv && mv.ok) side.createDiv({ cls: "cm-query-hint", text: `Moved the original from Ingestion/Raw to ${mv.to}` + (mv.textCopy ? ", with its text copy." : ".") });
+      if (mv && mv.already) side.createDiv({ cls: "cm-query-hint", text: `The source stays at ${mv.to}.` });
+      else if (mv && mv.ok) side.createDiv({ cls: "cm-query-hint", text: `Moved the original from Ingestion/Raw to ${mv.to}` + (mv.textCopy ? ", with its text copy." : ".") });
       else side.createDiv({ cls: "cm-ing-unmade" }).createDiv({ cls: "cm-ing-unmade-note", text: `The original is still in Ingestion/Raw. ${mv ? mv.note : ""}` });
+      if (this.q.entry.part) side.createDiv({ cls: "cm-query-hint", text: `Batch ${this.q.entry.part.n} is done, so Nicrosil took it off Ingestion/Triage.md.` });
     }
     const next = this.plugin.ingestNextFor(this);
     if (next) {

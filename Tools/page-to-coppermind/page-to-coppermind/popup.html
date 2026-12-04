@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Save to the Coppermind</title>
+<style>
+  :root { --bg: #fff; --fg: #222; --dim: #6b6b6b; --line: #d9d4ce; --soft: #f7f1ea; --accent: #b87333; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #202020; --fg: #e8e6e3; --dim: #a3a09b; --line: #444; --soft: #2e2822; --accent: #d08a48; }
+  }
+  body { width: 400px; margin: 0; padding: 12px; background: var(--bg); color: var(--fg); font: 13px/1.4 system-ui, sans-serif; }
+  h1 { font-size: 14px; margin: 0 0 8px; color: var(--accent); }
+  [hidden] { display: none !important; }
+  label { display: block; margin: 8px 0 2px; font-weight: 600; }
+  input[type=text], textarea { width: 100%; box-sizing: border-box; padding: 5px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--fg); font: inherit; }
+  textarea { resize: vertical; min-height: 34px; }
+  .hint { color: var(--dim); font-size: 12px; margin-top: 2px; }
+  .chip { border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--fg); padding: 1px 8px; margin: 3px 4px 0 0; cursor: pointer; font-size: 12px; }
+  .box { border: 1px solid var(--accent); background: var(--soft); border-radius: 6px; padding: 8px; margin-bottom: 8px; }
+  .warn { color: #c0392b; margin-top: 6px; }
+  button.go { border: 0; border-radius: 6px; background: var(--accent); color: #fff; padding: 7px 12px; font: 600 13px system-ui, sans-serif; cursor: pointer; }
+  button.go:disabled { opacity: .5; cursor: default; }
+  button.second { background: none; border: 1px solid var(--accent); color: var(--accent); }
+  #images { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-height: 190px; overflow-y: auto; margin-top: 4px; }
+  .thumb { border: 1px solid var(--line); border-radius: 5px; padding: 4px; font-size: 11px; font-weight: 400; margin: 0; cursor: pointer; overflow: hidden; }
+  .thumb img { display: block; width: 100%; height: 60px; object-fit: contain; }
+  .thumb span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--dim); }
+  details { margin-top: 8px; }
+  #status { margin-top: 8px; font-weight: 600; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+  <h1>Save to the Coppermind</h1>
+  <div id="pdf" class="box" hidden>
+    <strong>This page offers a PDF of the article.</strong>
+    <div id="pdf-label" class="hint"></div>
+    <div style="margin-top:6px"><button id="pdf-save" class="go">Save the PDF instead</button></div>
+    <div class="hint">Open it afterward and check that it has the figures. The PDF won't record this page's address.</div>
+  </div>
+
+  <form id="form" hidden>
+    <label for="title">Title</label>
+    <input type="text" id="title">
+    <label for="author">Author</label>
+    <input type="text" id="author">
+    <div id="author-from" class="hint"></div>
+    <div id="author-others"></div>
+    <label for="site">Site</label>
+    <input type="text" id="site">
+    <label for="published">Published on the web</label>
+    <input type="text" id="published" placeholder="YYYY-MM-DD">
+    <label for="original">Originally published (if the page says)</label>
+    <textarea id="original" rows="2"></textarea>
+
+    <label id="images-label">Images</label>
+    <div id="images"></div>
+    <div id="unsavable" class="warn" hidden></div>
+
+    <div style="margin-top:10px"><button type="submit" id="save" class="go">Save page</button></div>
+  </form>
+
+  <details id="more-pdfs" hidden>
+    <summary>Other PDF links on this page</summary>
+    <div id="more-list"></div>
+  </details>
+
+  <div id="status" role="status">Reading the page…</div>
+  <script src="convert.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
