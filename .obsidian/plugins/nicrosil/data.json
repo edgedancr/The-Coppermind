@@ -10,7 +10,7 @@
     "autoIndex": true,
     "liveUsage": true,
     "pageLens": true,
-    "pageLensOpen": false,
+    "pageLensOpen": true,
     "tinOpen": {},
     "milestone": 25,
     "tinBacklinksRemoved": true,
@@ -19,27 +19,27 @@
     "tinCodeNames": true,
     "ingestModel": "opus",
     "lastUsage": {
-      "pct": 70,
-      "kind": "five_hour",
-      "resetsAt": "2026-12-05T04:40:00.490907+00:00",
+      "pct": 39,
+      "kind": "seven_day",
+      "resetsAt": "2026-12-08T01:00:00.762426+00:00",
       "windows": [
         {
           "kind": "five_hour",
-          "pct": 70,
-          "resetsAt": "2026-12-05T04:40:00.490907+00:00"
+          "pct": 8,
+          "resetsAt": "2026-12-05T19:40:00.762403+00:00"
         },
         {
           "kind": "seven_day",
-          "pct": 38,
-          "resetsAt": "2026-12-08T01:00:00.490933+00:00"
+          "pct": 39,
+          "resetsAt": "2026-12-08T01:00:00.762426+00:00"
         }
       ],
       "source": "live",
-      "at": 1796435633055
+      "at": 1796484710748
     },
     "lastRun": {
-      "tokens": 2780990,
-      "at": 1796432720732
+      "tokens": 29124,
+      "at": 1796482050811
     },
     "searchMode": "search",
     "foldedGroups": [
@@ -58,5 +58,15 @@
       "New drafts|topic|No topic yet"
     ]
   },
-  "resolved": {}
+  "resolved": {
+    "Wiki/Concepts/Auxiliary Function.md": [
+      {
+        "kind": "caution",
+        "label": "Accuracy check",
+        "title": "Sources disagree",
+        "decision": "I agree with the ruling",
+        "date": "2026-12-05"
+      }
+    ]
+  }
 }

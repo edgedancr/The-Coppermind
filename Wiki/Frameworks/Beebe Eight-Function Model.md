@@ -1,6 +1,6 @@
 ---
 type: framework
-status: draft
+status: verified
 aliases:
   - Eight-Function, Eight-Archetype Model
   - Eight-Function Model
@@ -24,29 +24,24 @@ developed_by:
 related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-12-04
-verified_on:
+verified_on: 2026-12-05
 ---
 > [!summary]
 > [[John Beebe]]'s model of psychological type, in which ==eight archetypes guide how the eight [[Function-Attitude|function-attitudes]] are expressed in one person's psyche==, each archetype tied to a position in that person's type.[^1] The first four positions carry the conscious functions; the other four carry the same functions with the opposite attitude, in shadow.[^2] Beebe uses it to see which function-attitude a person is using in an interaction and how its position colors it.[^3]
 
 ## Components
-The eight positions and their archetypes (Figure 7.1):[^4]
+The eight positions and their archetypes
 
-![[Evolving the Eight-Function Model ve2eys 1.jpg]]
-
-| Position | Archetype | Function |
-| --- | --- | --- |
-| #1 | Hero/heroine | *superior* or [[Dominant Function\|*dominant* function]] |
-| #2 | Father/mother | [[Auxiliary Function\|*auxiliary* function]] |
-| #3 | *Puer/puella* | *tertiary* function |
-| #4 | Anima/animus | *inferior* function |
-| #5 | Opposing personality | same function as #1 but with opposite attitude |
-| #6 | *Senex*/witch | same function as #2 but with opposite attitude |
-| #7 | Trickster | same function as #3 but with opposite attitude |
-| #8 | Demonic personality | same function as #4 but with opposite attitude |
-
-> [!caution] Accuracy check
-> Typed by the agent from Figure 7.1: check it against the picture.
+| Position | Archetype            | Function                                                 |
+| -------- | -------------------- | -------------------------------------------------------- |
+| #1       | Hero/heroine         | *superior* or [[Dominant Function\|*dominant* function]] |
+| #2       | Father/mother        | [[Auxiliary Function\|*auxiliary* function]]             |
+| #3       | *Puer/puella*        | *tertiary* function                                      |
+| #4       | Anima/animus         | *inferior* function                                      |
+| #5       | Opposing personality | same function as #1 but with opposite attitude           |
+| #6       | *Senex*/witch        | same function as #2 but with opposite attitude           |
+| #7       | Trickster            | same function as #3 but with opposite attitude           |
+| #8       | Demonic personality  | same function as #4 but with opposite attitude           |
 
 - **Positions #1–#4, the conscious quartet:** Beebe first presented these four archetypes in 1983, at a conference for Jungian analysts at Ghost Ranch, New Mexico.[^5]
   - *Puer aeternus* ("eternal boy") and *puella aeterna* ("eternal girl") come from Marie-Louise von Franz's study of the *puer*.[^5]
@@ -77,13 +72,6 @@ The eight positions and their archetypes (Figure 7.1):[^4]
 | Trickster | Ne | Se | Ne | Se | Fe | Te | Fe | Te |
 | Demonic/daimonic personality | Fi | Fi | Ti | Ti | Si | Si | Ni | Ni |
 
-> [!caution] Accuracy check
-> Typed by the agent from Figure 7.2 and Table 7.1 (both parts): check them against the pictures.
-
-![[Evolving the Eight-Function Model ve2eys 2.jpg]]
-![[Evolving the Eight-Function Model ve2eys 3.jpg]]
-![[Evolving the Eight-Function Model ve2eys 4.jpg]]
-
 ## How to Use It
 1. Notice which function-attitude is in use in an interaction.[^3]
 2. Find the position it holds in the person's type (Table 7.1).[^3]
@@ -94,9 +82,6 @@ The eight positions and their archetypes (Figure 7.1):[^4]
 - **The evidence is Beebe's own:** he built the model from his own dreams and analysis and says he verified it by observing clients and others he knew well and by analyzing films; from these he concludes it is "actually universal."[^2]
 - **Shadow work is tentative,** Beebe writes, "because we never fully see our own shadow."[^2]
 - **On Myers's reading of Jung:** Beebe argues that Jung never made clear that the two conscious functions alternate in attitude, despite [[Isabel Briggs Myers]]'s reading of a single sentence in Jung's book.[^8]
-
-> [!caution] Sources disagree
-> Beebe: Jung never made clear that the two conscious functions alternate in attitude, and Myers relied on a single sentence (Beebe).[^8] vs. Myers: three of Jung's sentences (*Psychological Types*, pp. 515, 489, 426) and observation of well-balanced types show the auxiliary takes the attitude opposite to the dominant (Myers).[^9] See [[Auxiliary Function]].
 
 ## Footnotes
 [^1]: [[SRC - Evolving the Eight-Function Model|Beebe, opening heading and introduction]]
