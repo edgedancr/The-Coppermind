@@ -88,3 +88,12 @@ Heidegger's questioning of technology and the ideas he built it from.
 - [[Martin Heidegger]]
 - [[Enframing]]
 - [[Standing Reserve]]
+
+## Jungian Typology
+Jung's psychological types, the function-attitudes, and models built on them, such as Beebe's eight-function, eight-archetype model.
+- [[Beebe Eight-Function Model]]
+- [[Function-Attitude]]
+- [[Carl Jung]]
+- [[John Beebe]]
+- [[Myers-Briggs Type Theory]]
+- [[Isabel Briggs Myers]]

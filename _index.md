@@ -2,15 +2,15 @@
 type: index
 cssclasses:
   - coppermind-index
-updated: 2026-11-30
+updated: 2026-12-04
 ---
 A map of every page in the Coppermind, grouped by type. The AI agent updates this after every operation; I check it during health checks. Within each type, pages are listed alphabetically, each with a one-line summary.
 
-**Total:** 441 pages
+**Total:** 496 pages
 
-**Jump to:** [[#Concepts (96)|Concepts]] [[#Glossary (187)|Glossary]] [[#Frameworks (38)|Frameworks]] [[#Case Studies (17)|Case Studies]] [[#People (10)|People]] [[#Summaries (37)|Summaries]] [[#Prompts (2)|Prompts]] [[#Workflows (2)|Workflows]] [[#Guides (3)|Guides]] [[#Analyses (1)|Analyses]] [[#Perspectives (1)|Perspectives]] [[#Source Cards (47)|Source Cards]]
+**Jump to:** [[#Concepts (136)|Concepts]] [[#Glossary (188)|Glossary]] [[#Frameworks (42)|Frameworks]] [[#Case Studies (18)|Case Studies]] [[#People (14)|People]] [[#Summaries (39)|Summaries]] [[#Prompts (2)|Prompts]] [[#Workflows (2)|Workflows]] [[#Guides (3)|Guides]] [[#Analyses (1)|Analyses]] [[#Perspectives (1)|Perspectives]] [[#Source Cards (50)|Source Cards]]
 
-## Concepts (96)
+## Concepts (136)
 
 ### A
 
@@ -30,6 +30,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Analytic Title]] — Titles that state a judgment, not just a topic
 - [[Artificial Intelligence]] — What "artificial" and "intelligent" mean, and AI's progression
 - [[Automation Bias]] — Over-trusting confident AI output
+- [[Auxiliary Function]] — The auxiliary process is a person's second-best process, developed "adequately (but by no means equal[ly])" to serve the dominant process as "a…
 
 ### B
 
@@ -42,12 +43,14 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Centaur Analyst]] — Five capabilities and the changing role of the analyst
 - [[China's AI Industrial Policy]] — RAND: Beijing's state support across the AI stack, and whether it will work
 - [[Cognitive Debt]] — The cost of letting AI think first
+- [[Combinations of Perception and Judgment]] — In Myers-Briggs Type Theory, the SN preference (Sensing and Intuition) and the TF preference (Thinking and Feeling) are independent, so either kind…
 - [[Congressional Oversight of Intelligence]] — The Commission's verdict that oversight was dysfunctional, and its proposed fixes
 - [[Consumer-Producer Relations]] — How close intelligence should be to policy: the distance and proximate schools
 - [[Continual Learning]] — Learning on the job, into the weights; Sutton's experiential paradigm
 - [[Counterintelligence]] — EO 12333's definition; collection, defensive, and offensive CI; its tools and problems
 - [[Covert Action Authorities Against Bin Ladin]] — The memoranda of notification, and whether the CIA was ever authorized to kill him
 - [[Critiques of Large Language Models]] — Hossenfelder and Sutton on why LLMs won't reach AGI, with Patel's rebuttals
+- [[Crossover]] — In Isabel Briggs Myers's account, a crossover is a brief, deliberate use of a process opposite to one's own preference, when it suits the situation…
 - [[Curiosity, Character, and Competence]] — CDR Blocker's three things every intelligence professional needs
 - [[Custom GPT]] — OpenAI's specialized ChatGPTs: instructions, knowledge files, capabilities, actions
 
@@ -58,21 +61,36 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Detailed Outline]] — Outlining to the paragraph level as part of the analysis
 - [[Director of National Intelligence]] — The DCI's three jobs, and the Commission's recommended National Intelligence Director
 - [[Domestic Intelligence and the FBI]] — Why the Commission rejected an American MI-5, and its FBI recommendations
+- [[Dominant Function]] — The dominant process is the one of a person's four processes (sensing, intuition, thinking, feeling) that ==has "clear sovereignty"== and unifies…
 
 ### E
 
 - [[Economizing on Words]] — Four ways to cut, and the 113-to-34-word example
+- [[Effects of Extraversion and Introversion]] — The traits that, in Isabel Briggs Myers's account, follow from the EI preference: ==the extravert starts with the outer situation, the introvert…
+- [[Effects of Judging and Perceiving]] — The traits that, in Isabel Briggs Myers's account, follow from the JP preference: judging types "believe that life should be willed and decided,"…
+- [[Effects of Sensing and Intuition]] — The traits that, in Isabel Briggs Myers's account, follow from the SN preference: ==anyone preferring sensing is interested primarily in actualities,…
+- [[Effects of Thinking and Feeling]] — The traits that, in Isabel Briggs Myers's account, follow from the TF preference. Myers calls thinking and feeling "rival instruments of decision,"…
 - [[Emergent Behavior]] — Behavior developers didn't design and can't fully predict
 - [[Enframing]] — Heidegger's account of modern technology, via the Then & Now video
 - [[Estimative Language]] — ICD 203's likelihood terms, and keeping confidence and likelihood apart
 - [[Ethical and Moral Issues in Intelligence]] — Lowenthal's seven ethical issues, from the costs of secrecy to the Helms dilemma
 - [[Excessive Agency]] — OWASP LLM03: too much functionality, permission, or autonomy
+- [[Extraversion and Introversion]] — Extraversion and introversion are the two complementary orientations to life that Carl Jung named: the introvert's main interests are in the inner…
+- [[Extraverted and Introverted Feeling]] — The extraverted and introverted forms of feeling, the personal, value-giving kind of judgment in Thinking and Feeling, as Katharine Briggs contrasted…
+- [[Extraverted and Introverted Intuition]] — The extraverted and introverted forms of intuition, perception by way of the unconscious in Sensing and Intuition, as Katharine Briggs contrasted…
+- [[Extraverted and Introverted Sensing]] — The extraverted and introverted forms of sensing, perception through the five senses in Sensing and Intuition, as Katharine Briggs contrasted them…
+- [[Extraverted and Introverted Thinking]] — The extraverted and introverted forms of thinking, the logical, impersonal kind of judgment in Thinking and Feeling, as Katharine Briggs contrasted…
+- [[Extraverted Feeling Types]] — ESFJ and ENFJ, the two types whose dominant process is extraverted feeling, as Isabel Briggs Myers describes them at their best. In her account, they…
+- [[Extraverted Intuitive Types]] — ENTP and ENFP, the two types whose dominant process is extraverted intuition, as Isabel Briggs Myers describes them at their best. In her account,…
+- [[Extraverted Sensing Types]] — ESTP and ESFP, the two types whose dominant process is extraverted sensing, as Isabel Briggs Myers describes them at their best. In her account,…
+- [[Extraverted Thinking Types]] — ESTJ and ENTJ, the two types whose dominant process is extraverted thinking, as Isabel Briggs Myers describes them at their best. In her account,…
 
 ### F
 
 - [[FBI Counterterrorism Before September 11]] — Field-office priorities, weak analysis, and the failed 1998 plan
 - [[Fine-Tuning]] — Further specialized training that adjusts a model's weights; strengths and costs
 - [[Foreign Intelligence Surveillance Act]] — The 1978 law, its "primary purpose" test, and how the wall grew from it
+- [[Function-Attitude]] — A function-attitude is one of the eight forms of consciousness Carl Jung described in Psychological Types (1921): one of four functions (thinking,…
 - [[Future of Intelligence Analysis]] — Gartin's five drivers of change and his 2030 scenario
 - [[Future Strategic Threats]] — Three massive challenges, and cognitive information threats
 
@@ -80,6 +98,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 
 - [[Generative AI]] — AI that generates new content; foundation models and deepfakes
 - [[Generative vs. Agentic AI]] — IBM: reactive generation vs. proactive, goal-pursuing agents
+- [[Good Type Development]] — Isabel Briggs Myers holds that good type development demands two conditions: adequate but unequal development of a judging and a perceptive process,…
 - [[Gradual Loss of Control]] — A slow AI catastrophe through local incentives, from "A Disneyland Without Children"
 
 ### H
@@ -91,6 +110,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 ### I
 
 - [[Imago Dei]] — Humans made in God's image, as the foundation for AI ethics
+- [[Inferior Function]] — The inferior function is the fourth and least developed of a person's conscious functions in Carl Jung's typology: it stays close to the unconscious…
 - [[Intelligence (National Security)]] — What intelligence is, why agencies exist, and why it's "proximate reality," not truth
 - [[Intelligence as Attentive Understanding]] — Why liberal arts matter in SI; the analyst as sub-creator
 - [[Intelligence Collection Disciplines]] — OSINT, HUMINT, SIGINT, MASINT, GEOINT, FININT, ABI/POL, and ADTECH
@@ -99,6 +119,14 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Intelligence vs. Consciousness]] — AI acts like a human but does not think or feel like one
 - [[Intelligence Writing Style]] — Clear, concise, informative, timely, tailored; lead with the point
 - [[Intelligence-Led Policing]] — Intelligence inside the police operational cycle; prosecution vs. prevention
+- [[Introverted Feeling Types]] — ISFP and INFP, the two types whose dominant process is introverted feeling, as Isabel Briggs Myers describes them at their best. In her account, they…
+- [[Introverted Intuitive Types]] — INTJ and INFJ, the two types whose dominant process is introverted intuition, as Isabel Briggs Myers describes them at their best. In her account,…
+- [[Introverted Sensing Types]] — ISTJ and ISFJ, the two types whose dominant process is introverted sensing, as Isabel Briggs Myers describes them at their best. In her account,…
+- [[Introverted Thinking Types]] — ISTP and INTP, the two types whose dominant process is introverted thinking, as Isabel Briggs Myers describes them at their best. In her account,…
+
+### J
+
+- [[Judging and Perceiving]] — The JP preference is the fourth preference in Myers-Briggs Type Theory: the choice between the judging attitude and the perceptive attitude as a way…
 
 ### L
 
@@ -109,6 +137,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 ### M
 
 - [[Machine Learning]] — Classification vs. regression, learning methods, and scaling
+- [[Motivation for Type Development]] — Isabel Briggs Myers argues that children's type development, and especially their judgment, progresses only if they cope with problems instead of…
 
 ### N
 
@@ -121,6 +150,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 
 ### O
 
+- [[Obstacles to Type Development]] — Isabel Briggs Myers's account of what thwarts type development. She names ==the opposing pressure of environment as "a main hazard"==: when…
 - [[Out-of-Distribution Generalization]] — "They interpolate, they don't extrapolate": Hossenfelder and Sutton
 
 ### P
@@ -141,8 +171,12 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Security Classification]] — Classification levels, control systems, releasability, and need to know
 - [[Self-Attention]] — The transformer's core mechanism: queries, keys, values, and heads
 - [[Self-Editing and Final Review]] — Reading the draft as the reader, and the final checks
+- [[Self-Selection Ratio]] — The self-selection ratio (SSR) measures how strongly one type is drawn to a field: ==a type's percentage frequency in a sample divided by its…
 - [[Semiconductor Export Controls]] — U.S. controls on AI chips for China: effects, workarounds, and limits
 - [[Semiconductors and National Security]] — Chip Wars: why chips are the oil of the 21st century
+- [[Sensing and Intuition]] — Sensing and intuition are the two contrasting ways of perceiving that Carl Jung identified: sensing becomes aware of things directly through the five…
+- [[Shadow Function]] — In the Beebe Eight-Function Model, the shadow functions are positions #5 to #8: the same four functions a person has developed, but in the opposite…
+- [[Shadow Side]] — In Isabel Briggs Myers's account, the shadow side is the product of the least-developed part of the personality, which a person "rejects and…
 - [[Speaking Truth to Power]] — Lowenthal's and Marrin's critiques of the slogan
 - [[Struggle of Ideas]] — Helping defeat an ideology, not just a group of people
 - [[System 1 and System 2 Thinking]] — Fast and slow thinking, and the "lazy controller"
@@ -151,18 +185,27 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 
 - [[Terrorist Sanctuary]] — Why a 9/11-scale plot needs a haven, and where havens form
 - [[Terrorist Travel]] — Travel documents as weapons, and the border recommendations
+- [[Thinking and Feeling]] — Thinking and feeling are the two contrasting ways of coming to conclusions in Myers-Briggs Type Theory: thinking is a logical process "aimed at an…
 - [[Time Compression Trap]] — Faster early stages create pressure to skip analysis
 - [[Tokenization]] — Tokens, and the "tokenization of everything"
 - [[Topic Sentence]] — Types, faults, and the four patterns that make causation explicit
 - [[Tradecraft vs. Science in Intelligence Analysis]] — Johnston's case that analysis is a scientific process, not a craft
 - [[Transformer]] — The architecture behind LLMs
 - [[Transhumanism]] — Lennox's account of Harari's drive to defeat death and make humans gods, and his reply
+- [[Type and Communication]] — Isabel Briggs Myers holds that ==people with opposite preferences "grow up side by side with practically no idea of how to communicate effectively…
+- [[Type and Early Learning]] — Isabel Briggs Myers's account of why intuitives seem to have an advantage in most academic fields, and what it suggests about how all children learn.…
+- [[Type and Intelligence Testing]] — Isabel Briggs Myers's argument that intelligence tests and early schooling favor intuitive types over sensing types. Sensing children score lower on…
+- [[Type and Learning Styles]] — Isabel Briggs Myers holds that type makes "a natural and predictable difference in learning styles" and in how students respond to teaching. She…
+- [[Type and Marriage]] — Isabel Briggs Myers's account of how type differences between spouses cause friction, and how understanding them reduces it. Against analysts who saw…
+- [[Type and Occupation]] — Isabel Briggs Myers holds that choice of occupation is "observably influenced by type," and that a job is easier to do and to enjoy when it uses a…
+- [[Type Development]] — In Isabel Briggs Myers's account, ==type development is "the development of perception and judgment and of appropriate ways to use them"==: the…
 
 ### U
 
 - [[United States Intelligence Community]] — The 18 IC organizations and how they're grouped
+- [[Use of the Opposites]] — Isabel Briggs Myers's argument that opposite types are not just weak where the other is strong but ==strong where the other is weak==, so friction…
 
-## Glossary (187)
+## Glossary (188)
 
 ### A
 
@@ -176,6 +219,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Analytic Confidence]] — How strongly a conclusion is supported
 - [[Analytic Mission Statement]] — A precise statement of a paper's analytic bottom line
 - [[Analytic Ombuds]] — The ODNI official who hears analysts' concerns about the standards
+- [[Anima and Animus]] — Anima and animus (Latin "soul" and "spirit"): in Jungian psychology, archetypes of soul that represent the otherness of the unconscious and act as a…
 - [[Anticipatory Socialization]] — What recruits learn before entering on duty, and why it matters
 - [[Article 3 of the Geneva Conventions]] — The Commission's proposed basis for detainee standards
 - [[Artificial General Intelligence]] — SAIL's and RAND's definitions of AGI, which disagree
@@ -423,12 +467,13 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Zero-Day Vulnerability]] — An exploitable fault not yet known, fixed, or exploited
 - [[Zone Defense and Man-to-Man]] — The CIA watched "where," the FBI followed "who"
 
-## Frameworks (38)
+## Frameworks (42)
 
 - [[Ages of U.S. Intelligence]] — Four ages since 1944, and a possible AI Age
 - [[Analysis of Competing Hypotheses]] — Disprove hypotheses instead of confirming one; rules for doing it with AI
 - [[Analytic Line of March]] — The five focal questions: what, why now, impact so far, outlook, implications
 - [[Architecture of Worldview]] — Eight layers of worldview, from theology to culture
+- [[Beebe Eight-Function Model]] — John Beebe's model of psychological type, in which ==eight archetypes guide how the eight function-attitudes are expressed in one person's psyche==,…
 - [[Cascade of Unintended Consequences]] — Four paths from AI side effects to catastrophe
 - [[Elements and Standards of Critical Thinking]] — Nosich's elements of reasoning and the standards for testing it
 - [[Essay Types]] — Six essay types by purpose; analytical is most common in SI
@@ -445,9 +490,11 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Just War Theory]] — Jus ad bellum and jus in bello
 - [[Levels of Intelligence]] — Strategic, operational, tactical, and technical, with their questions
 - [[MITRE ATLAS]] — 16 tactics and 111 techniques for attacking AI systems
+- [[Myers-Briggs Type Theory]] — Isabel Briggs Myers's theory of personality type, which holds that ==much seemingly chance variation in behavior is the logical result of a few…
 - [[ODNI AI Ethics Framework]] — The IC's AI ethics framework and the misconceptions it corrects (principles not yet recorded)
 - [[OWASP Top 10 for Large Language Model Applications]] — The ten top security risks for LLM applications, 2026 edition
 - [[Performance Improvement Infrastructure]] — Johnston's measure-compare-intervene cycle for analytic performance
+- [[Problem Solving with the Four Processes]] — An exercise Isabel Briggs Myers proposes for any problem, decision or situation: ==use sensing, intuition, thinking and feeling one at a time,…
 - [[Puzzles and Mysteries]] — Answerable questions vs. ones that must be inferred
 - [[Requirements for a Complex Terrorist Operation]] — The Commission's six capabilities al-Qaeda needed, and had by 2000
 - [[Retrieval-Augmented Generation vs. Fine-Tuning vs. Prompt Engineering]] — IBM's three ways to improve LLM answers, with trade-offs
@@ -463,8 +510,9 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Themes in U.S. Intelligence]] — Thirteen persistent themes: organization, people, process, technology
 - [[Think-Calculate-Verify Loop]] — Human thinks, AI calculates, human verifies
 - [[Three-Ps Risk Framework]] — Assess AI risk at the program, person, and population levels
+- [[Type Table]] — The Type Table is a four-by-four grid that arranges the sixteen types of Myers-Briggs Type Theory so that ==types in the same area of the table share…
 
-## Case Studies (17)
+## Case Studies (18)
 
 - [[Air Defense on September 11 (2001)]] — Improvised air defense, the shootdown order, and United 93
 - [[Alleged Atta-Ani Meeting in Prague (2001)]] — A single-source report the Commission weighed and rejected
@@ -475,6 +523,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Late Leads Before September 11 (2001)]] — Mihdhar and Hazmi, the Phoenix memo, Moussaoui, and KSM
 - [[Mata v. Avianca (2023)]] — A lawyer filed a brief citing a case ChatGPT invented
 - [[Millennium Alert (1999–2000)]] — The Jordan plot, Ressam's arrest, and the one time the government acted in concert
+- [[Myers Longitudinal Medical Study]] — A study of over 4,000 medical students who took the Type Indicator in the early 1950s and were followed into their careers twice: in the early 1960s…
 - [[Open Skies Treaty]] — The collapse of a transparency norm, and Operation Spiderweb
 - [[Pearl Harbor (1941)]] — U.S. intelligence assumed Japan couldn't adapt its torpedoes
 - [[PredPol]] — A predictive-policing feedback loop that amplified past bias
@@ -484,10 +533,14 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Tarnak Farms Capture Plan (1998)]] — The CIA's most detailed pre-9/11 plan to capture Bin Ladin, called off in May 1998
 - [[USS Cole Bombing (2000)]] — The October 2000 attack, and why attribution never became a response
 
-## People (10)
+## People (14)
 
 - [[C. S. Lewis]] — Author of "On Living in an Atomic Age" (1948)
+- [[Carl Jung]] — C. G. Jung introduced the language of psychological type still used today (function, attitude, and the names of the four functions and two attitudes)…
+- [[Isabel Briggs Myers]] — Isabel Briggs Myers wrote Gifts Differing (with Peter B. Myers; first published 1980), which sets out her theory of personality type, the…
+- [[John Beebe]] — John Beebe is a Jungian analyst, a past president of the C. G. Jung Institute of San Francisco, and the creator of the eight-function,…
 - [[John Lennox]] — Christian critic of AI idolatry and transhumanism; Bible Study Fellowship interview
+- [[Katharine Briggs]] — Katharine C. Briggs did unpublished personality research before Carl Jung's Psychological Types was published, then studied Jung's theory and added…
 - [[Khalid Sheikh Mohammed]] — Principal architect of the 9/11 attacks
 - [[Martin Heidegger]] — German philosopher; "The Question Concerning Technology" (1954)
 - [[Richard Sutton]] — Founder of reinforcement learning; "The Bitter Lesson"; 2024 Turing Award
@@ -497,7 +550,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Usama Bin Ladin]] — Founder and leader of al-Qaeda
 - [[Yoshua Bengio]] — Deep learning pioneer warning of AI agency and deception; Scientist AI
 
-## Summaries (37)
+## Summaries (39)
 
 - [[Summary - A Disneyland Without Children]] — Neutral summary of L Rudolf L's short story
 - [[Summary - About Us (Arena)]] — Neutral summary of Arena's About Us page
@@ -513,8 +566,10 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Summary - Attention Is All You Need]] — Neutral summary of the 2017 transformer paper
 - [[Summary - But What Is a Neural Network]] — Neutral summary of 3Blue1Brown's neural network video
 - [[Summary - Current AI Models Have 3 Unfixable Problems]] — Neutral summary of Sabine Hossenfelder's video
+- [[Summary - Evolving the Eight-Function Model]] — John Beebe's 2005 account of how he developed the eight-function, eight-archetype model of psychological type, in which each of Jung's eight…
 - [[Summary - Full Stack, China's Evolving Industrial Policy for AI]] — Neutral summary of Chan et al.'s RAND paper
 - [[Summary - Generative vs Agentic AI]] — Neutral summary of IBM Technology's generative vs. agentic video
+- [[Summary - Gifts Differing]] — Isabel Briggs Myers's 1980 book (revised 1995) setting out her theory of personality type: four preferences in how people perceive and judge, built…
 - [[Summary - Grammar Summaries, Weeks 2-7]] — Summary of the course's week-by-week glossary of Lowenthal and 9/11 Commission terms
 - [[Summary - How to Create Custom GPT]] — Neutral summary of Kevin Stratvert's custom GPT tutorial
 - [[Summary - How to Make a Music Video with AI]] — Neutral summary of Tao Prompts' AI music video tutorial
@@ -561,7 +616,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 
 - [[My Worldview]] — The foundational convictions behind my perspectives, by layer of worldview
 
-## Source Cards (48)
+## Source Cards (50)
 
 - [[SRC - A Disneyland Without Children]] — L Rudolf L, LessWrong, 2023; fiction (rating proposed F-6)
 - [[SRC - About Us (Arena)]] — Arena's About Us page, saved 2026-11-17 (rating proposed B-2)
@@ -579,8 +634,10 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[SRC - Collection Discipline Overview]] — Intro to Intelligence table of INT strengths and weaknesses (rating proposed B-2)
 - [[SRC - Current AI Models Have 3 Unfixable Problems]] — Sabine Hossenfelder video transcript (rating proposed C-3)
 - [[SRC - Developing Analytic Titles]] — Course handout on analytic titles (rating proposed B-3)
+- [[SRC - Evolving the Eight-Function Model]] — John Beebe's own account of how he built the eight-function, eight-archetype model of psychological type, which links each of Jung's eight…
 - [[SRC - Full Stack, China's Evolving Industrial Policy for AI]] — Chan et al., RAND, 2025 (rating proposed B-2)
 - [[SRC - Generative vs Agentic AI]] — IBM Technology video transcript (rating proposed B-2)
+- [[SRC - Gifts Differing]] — Isabel Briggs Myers's book-length account of the type theory behind the Myers-Briggs Type Indicator: four preferences in the use of perception and…
 - [[SRC - Grammar Summaries, Weeks 2-7]] — Intro to Intelligence glossary of Lowenthal and 9/11 Commission terms, weeks 2–7 (rating proposed B-3)
 - [[SRC - Guidelines for Competitive Boundary Hearings]] — A two-page Intro to Intelligence handout, given for team preparation for the course's final exam (debate-style "competitive boundary hearings"),…
 - [[SRC - How to Create Custom GPT]] — Kevin Stratvert tutorial transcript (rating proposed C-2)

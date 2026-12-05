@@ -1,6 +1,6 @@
 ---
 type: guide
-status: verified
+status: draft
 aliases:
   - Nicrosil
   - Nicrosil Guide
@@ -15,6 +15,9 @@ related:
 drafted_by: Claude (claude-sonnet-5-5, claude-opus-5-5)
 drafted_on: 2026-11-11
 verified_on: 2026-12-04
+changes_since_verified:
+  - "2026-12-04: added the review queue's By topic order (Nicrosil 4.17.0) [[#Review tools]]"
+  - "2026-12-04: added Recreate in CGS for pictures (Nicrosil 4.17.0) [[#Recreating a picture]]"
 ---
 > [!summary]
 > **Nicrosil** is the plugin that does the Coppermind's bookkeeping: the review loop for drafts, the [[_dashboard|Dashboard]], search, query mode, ingesting from Raw, keeping [[_index|index]] and log in step, the atlas and Connections, schema-change logging, and the Tinmind (my class notes). ==It does the bookkeeping, but the checking is still mine.==[^1]
@@ -27,6 +30,7 @@ Folder: `.obsidian/plugins/nicrosil/`. Version: `manifest.json` and [[Nicrosil C
 ## Review tools
 For pages with a `status` in `Wiki/`, `Perspectives/`, `Sources/Source Cards/`, `SCHEMAS/` and the vault root.
 - **Review queue** (`Alt+Q`): the open page's flags and **Verify / Skip / Reject**, then every draft with flag badges (**A** accuracy, **G** gap, **Q** whose view, **W** unsourced, **✓** none).
+- **Sort menu** (in the Review queue): **By topic** groups drafts under the [[_topics|topics]] in the order listed there, using each page's topic on the atlas; pages without one, source cards and rule files included, come last under **No topic yet**.
 - **Changed since verified** (**R**): verified pages the AI changed, with their `changes_since_verified` lines; a line ending in `[[#Heading]]` jumps there.
 - **Resolve** a flag: the button on the callout (Reading view), the sidebar card, or `Alt+F`.
 
@@ -36,6 +40,12 @@ For pages with a `status` in `Wiki/`, `Perspectives/`, `Sources/Source Cards/`, 
 3. Resolve each flag (fix the text first if needed) and note what I decided.
 4. **Verify** (`Alt+V`): sets `verified`, clears `changes_since_verified`,[^2] and logs it with resolved flags; open flags need a tick to override. **Skip** (`Alt+S`): end of the queue for this session. **Reject** (`Alt+R`, reason required): logs, removes from the index, deletes.[^1]
 5. Commit and push: "final" means verified **and** committed.
+
+## Recreating a picture
+Right-click a picture on a wiki page or source card (computer only) and pick **Recreate in CGS**. Claude Code redraws it as a diagram or table in CGS; compare it with the original, then **Use this drawing**, **Redo** (with a note if you like) or **Discard**. Nothing is written until you accept.
+- Accepting saves an SVG in `_attachments/CGS/`, puts it on the page with the original folded under **Original image**, and logs it. A verified page goes back to `draft` with a change note.
+- Works on PNG, JPEG, WebP and GIF files in `_attachments/` (not the Tinmind's) that sit on a line of their own. Photographs, artworks and logos are refused.
+- `Shift`+right-click gives Obsidian's own menu.
 
 ## The Dashboard
 `Alt+D` or **The Coppermind** button. Search box; cards for Index, Log, Atlas, Schema, Triage and Agents; review progress with **Open next draft**; the health check card (days since the last check); changed-since-verified, flagged and stale-draft lists; recent log entries.

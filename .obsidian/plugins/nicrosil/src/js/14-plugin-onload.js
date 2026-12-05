@@ -240,5 +240,6 @@ module.exports = class Nicrosil extends Plugin {
     this.registerEvent(this.app.vault.on("rename", (f, old) => { if ((f && forTriage(f.path)) || forTriage(old)) this.scheduleTriageRefresh(); }));
     this.app.workspace.onLayoutReady(() => { this.clearIngestStage(); this.loadSplits(); });
     this.registerExport(); // 4.13.0
+    this.registerImageRecreate(); // 4.17.0
   }
 

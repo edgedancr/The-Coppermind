@@ -128,5 +128,5 @@ function ratingOf(fm) {
   const cred = String((fm && fm.credibility) || "").trim();
   return { rel: /^[A-F]$/.test(rel) ? rel : "", cred: /^[1-6]$/.test(cred) ? cred : "" };
 }
-const SORTS = { clean: "Clean pages first", flagged: "Flagged pages first", type: "By page type", az: "A to Z" };
+const SORTS = { clean: "Clean pages first", flagged: "Flagged pages first", type: "By page type", topic: "By topic", az: "A to Z" };
 

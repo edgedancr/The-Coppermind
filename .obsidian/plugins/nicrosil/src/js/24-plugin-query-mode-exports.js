@@ -178,4 +178,5 @@ module.exports.__test = {
   PageLens, pageLensEditorExtension, FOOTNOTES_HEADING,
   exportable, exportDetails, exportDate, exportList, plainLink, stripForExport, slugify, exportFileName, groupForExport, ExportCites, transformExportPage, markUnsure, finishExportLinks,
   exportSourcesHtml, exportDocument, exportHeaderFooter, exportCss, inlineExportImages,
+  imgEligible, imgPageEligible, imgClaudeArgs, buildImagePrompt, parseImageReply, composeCgsSvg, planImageSwap, imageChangeNote, imageLogEntry, RecreateModal,
 };

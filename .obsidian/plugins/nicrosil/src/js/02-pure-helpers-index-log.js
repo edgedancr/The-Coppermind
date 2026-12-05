@@ -277,12 +277,19 @@ function drawChangeLine(el, plugin, path, change) {
   return true;
 }
 
+/** A page's topic on the atlas, for the queue's By topic order: the name and its place in _topics.md. A page that isn't on the atlas, or that no topic reaches, sorts last. */
+function queueTopic(atlas, path) {
+  const k = atlas.topic.get(path);
+  return k >= 0 ? { topic: atlas.topics[k].name, topicRank: k } : { topic: "No topic yet", topicRank: atlas.topics.length };
+}
+
 function sortQueue(drafts, mode, skipped) {
   const byType = (a, b) => groupRank(a.group) - groupRank(b.group) || a.name.localeCompare(b.name);
   const base = {
     clean: (a, b) => a.flags.length - b.flags.length || byType(a, b),
     flagged: (a, b) => b.flags.length - a.flags.length || byType(a, b),
     type: byType,
+    topic: (a, b) => a.topicRank - b.topicRank || byType(a, b),
     az: (a, b) => a.name.localeCompare(b.name),
   }[mode] || byType;
   // re-reviews (verified pages the AI changed) always come first

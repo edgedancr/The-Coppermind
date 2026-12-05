@@ -70,7 +70,7 @@ class ReviewSettings extends PluginSettingTab {
       .addDropdown((d) => {
         Object.entries(SORTS).forEach(([k, v]) => d.addOption(k, v));
         d.setValue(this.plugin.settings.sort).onChange(async (v) => {
-          this.plugin.settings.sort = v; await this.plugin.persist(); this.plugin.renderAll();
+          await this.plugin.setSort(v);
         });
       });
     new Setting(el).setName("Claude Code for query mode")

@@ -119,9 +119,20 @@
       const flags = fm.status === "draft" ? parseFlags(await this.app.vault.cachedRead(f)) : [];
       items.push({ path: f.path, name: f.basename, group: groupOf(f.path), status: fm.status, flags, draftedOn: fm.drafted_on ? String(fm.drafted_on) : "", changes: fm.status === "draft" ? changeLines(fm.changes_since_verified) : [] });
     }
+    if (this.settings.sort === "topic") {
+      const atlas = await this.atlas();
+      for (const i of items) Object.assign(i, queueTopic(atlas, i.path));
+    }
     this.items = items;
     this.skipped = this.skipped.filter((p) => items.some((i) => i.path === p && i.status === "draft"));
     this.renderAll();
+  }
+
+  /** Changes the queue order. Refreshes rather than only redrawing, because By topic has to look up each page's topic first. */
+  async setSort(sort) {
+    this.settings.sort = sort;
+    await this.persist();
+    await this.refresh();
   }
 
   queue() {

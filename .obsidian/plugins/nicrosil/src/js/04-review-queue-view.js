@@ -46,7 +46,7 @@ class QueueView extends ItemView {
       const o = pop.createEl("button", { cls: "cm-qmenu-opt" + (k === p.settings.sort ? " is-on" : ""), text: v });
       o.setAttr("role", "option");
       o.setAttr("aria-selected", k === p.settings.sort ? "true" : "false");
-      o.addEventListener("click", async () => { closeMenu(); p.settings.sort = k; await p.persist(); p.renderAll(); });
+      o.addEventListener("click", async () => { closeMenu(); await p.setSort(k); });
     });
     trig.addEventListener("click", () => {
       if (menu.hasClass("is-open")) { closeMenu(); return; }
@@ -114,25 +114,30 @@ class QueueView extends ItemView {
     const order = p.queue();
     const rechecks = order.filter((i) => i.changes.length);
     const fresh = order.filter((i) => !i.changes.length);
+    // By page type and By topic put the rows under headers; the other orders name the page type on each row
+    const byTopic = p.settings.sort === "topic";
+    const grouped = byTopic || p.settings.sort === "type";
+    const groupName = (i) => (byTopic ? i.topic : i.group);
     const drawRows = (title, rows) => {
       const list = root.createDiv({ cls: "cm-list" });
       list.createDiv({ cls: "cm-list-head", text: `${title} (${rows.length})` });
       let lastGroup = null;
       let hidden = false;
       const counts = {};
-      rows.forEach((i) => { counts[i.group] = (counts[i.group] || 0) + 1; });
+      rows.forEach((i) => { counts[groupName(i)] = (counts[groupName(i)] || 0) + 1; });
       rows.forEach((item) => {
-        if (p.settings.sort === "type" && item.group !== lastGroup) {
-          // page type headers fold their rows (4.13.2); the folded types are remembered per list
-          const key = `${title}|${item.group}`;
+        const name = groupName(item);
+        if (grouped && name !== lastGroup) {
+          // group headers fold their rows (4.13.2); the folded groups are remembered per list
+          const key = byTopic ? `${title}|topic|${name}` : `${title}|${name}`;
           const folded = (p.settings.foldedGroups || []).includes(key);
           const head = list.createDiv({ cls: "cm-group is-fold" + (folded ? " is-closed" : "") });
           head.setAttr("role", "button");
           head.setAttr("tabindex", "0");
           head.setAttr("aria-expanded", folded ? "false" : "true");
           head.createSpan({ cls: "cm-group-caret" });
-          head.createSpan({ cls: "cm-group-name", text: item.group });
-          head.createSpan({ cls: "cm-group-count", text: String(counts[item.group]) });
+          head.createSpan({ cls: "cm-group-name", text: name });
+          head.createSpan({ cls: "cm-group-count", text: String(counts[name]) });
           const toggle = async () => {
             const cur = new Set(p.settings.foldedGroups || []);
             if (cur.has(key)) cur.delete(key); else cur.add(key);
@@ -142,7 +147,7 @@ class QueueView extends ItemView {
           };
           head.addEventListener("click", toggle);
           head.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
-          lastGroup = item.group;
+          lastGroup = name;
           hidden = folded;
         }
         if (hidden) return;
