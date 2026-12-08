@@ -141,9 +141,13 @@
       stage("Claude is reading the contents and the chapter openings.", () => { job.cancelled = true; run.cancel(); });
       const res = await run.done;
       const plan = parseSplitReply(res.text);
-      if (!plan) throw new Error("Claude's reply had no batches Nicrosil could read. Try again, or another model.");
+      if (!plan) { console.error("Nicrosil: the split reply had no readable batches. Claude's reply was:", res.text); throw new Error("Claude's reply had no batches Nicrosil could read. Try again, or another model. Claude's reply is in the developer console."); }
       this.splitJob = null;
       this.refreshTriage();
+      if (plan.single) {
+        new Notice(`No split needed: ${plan.notes || "it is short enough to ingest whole."} Ingest it from Triage as one batch.`, 15000);
+        return;
+      }
       new SplitPlanModal(this.app, { name: entry.name, plan }, async (out) => {
         if (!out) { new Notice("Nothing was added to Triage. The text copy stays in Ingestion/Raw for next time."); return; }
         await this.updateSplits((sources) => {

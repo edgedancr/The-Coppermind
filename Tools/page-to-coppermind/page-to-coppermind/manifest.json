@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Page to Coppermind",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Check a web page's details, then save it as Markdown into the vault's Ingestion/Raw folder, with its images in _attachments. Points out a PDF of the article.",
   "permissions": ["activeTab", "scripting", "downloads"],
   "background": { "service_worker": "background.js" },

@@ -1,4 +1,4 @@
-Page to Coppermind (v2.0)
+Page to Coppermind (v2.0.1)
 
 Install
 1. Keep the folder somewhere permanent.

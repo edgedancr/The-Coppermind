@@ -328,11 +328,26 @@
     return td;
   };
 
+  // Readability throws out any element whose class or id looks like page chrome ("header", "footer", "sidebar", "menu"...).
+  // Some sites hang the whole article inside such a wrapper (the Constitution Center's full text sits in a
+  // "header-block__sibling" section), so only the sidebars survive. A wrapper holding at least 40% of the page's text
+  // is not chrome: take its class and id off the copy Readability reads, so it is judged by its content.
+  const CHROME_NAMES = /banner|breadcrumbs|combx|comment|community|cover-wrap|disqus|extra|footer|gdpr|header|legends|menu|related|remark|replies|rss|shoutbox|sidebar|skyscraper|social|sponsor|supplemental|ad-break|agegate|pagination|pager|popup|yom-remote/i;
+  function keepBigWrappers(clone) {
+    if (!clone.body) return;
+    const total = (clone.body.textContent || "").length;
+    clone.body.querySelectorAll("[class],[id]").forEach((el) => {
+      if (!CHROME_NAMES.test((el.getAttribute("class") || "") + " " + (el.id || ""))) return;
+      if ((el.textContent || "").length >= total * 0.4) { el.removeAttribute("class"); el.removeAttribute("id"); }
+    });
+  }
+
   // doc: the live document. Returns everything the popup shows and assemble() needs.
   // ok is false when there is no article; the PDF links are still returned.
   PM.extract = function (doc, url, now) {
     const host = new URL(url).hostname.replace(/^www\./, "");
     const clone = doc.cloneNode(true);
+    keepBigWrappers(clone);
     const info = markImages(doc, clone, url);
     const article = new Readability(clone, { keepClasses: false }).parse();
     const ld = jsonLd(doc);

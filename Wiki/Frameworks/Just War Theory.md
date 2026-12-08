@@ -13,7 +13,9 @@ sources:
   - "[[SRC - Grammar Summaries, Weeks 2-7]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-11
-verified_on: 2026-11-22
+verified_on: 2026-12-08
+supports:
+  - "[[Scoped Power]]"
 ---
 > [!summary]
 > Just war theory judges both whether going to war is justified (**jus ad bellum**, "the right to war") and whether a war is fought justly (**jus in bello**, "right in war").[^1] Intro to Intelligence taught it with criteria drawn from Aquinas and Augustine.[^1]

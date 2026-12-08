@@ -1,6 +1,6 @@
 ---
 type: guide
-status: draft
+status: verified
 aliases:
   - Nicrosil
   - Nicrosil Guide
@@ -14,10 +14,7 @@ related:
   - "[[SCHEMA]]"
 drafted_by: Claude (claude-sonnet-5-5, claude-opus-5-5)
 drafted_on: 2026-11-11
-verified_on: 2026-12-04
-changes_since_verified:
-  - "2026-12-04: added the review queue's By topic order (Nicrosil 4.17.0) [[#Review tools]]"
-  - "2026-12-04: added Recreate in CGS for pictures (Nicrosil 4.17.0) [[#Recreating a picture]]"
+verified_on: 2026-12-08
 ---
 > [!summary]
 > **Nicrosil** is the plugin that does the Coppermind's bookkeeping: the review loop for drafts, the [[_dashboard|Dashboard]], search, query mode, ingesting from Raw, keeping [[_index|index]] and log in step, the atlas and Connections, schema-change logging, and the Tinmind (my class notes). ==It does the bookkeeping, but the checking is still mine.==[^1]
@@ -68,7 +65,7 @@ Flip the Dashboard bar to **Query** (computer only) to ask the wiki a question t
 - **Typed links** in the report: each link Claude added (on verified pages too, which go back to draft), marked *stated* or *inferred*; hover for the reason. **Remove** asks why, takes the link off the page and logs it as rejected ([[SCHEMA - Ingest#4. Reconcile with what's there]]).
 - **What Claude can do:** read a copy of the chosen file (staged in hidden `Ingestion/.selected/`), make its text copy, and write drafts, the source card and the log entry. It can't write rules, the index, Perspectives, the Tinmind, Ingestion, Tools, templates or changelogs, and can't move files.
 - **The move:** once the drafts are written, Nicrosil moves and renames the original from Raw into the `Sources/` subfolder and name Claude chose (`Readings`, `Class Notes` or `My Work`), with its text copy. It never overwrites; if it can't move, it says why. A cancelled run leaves Raw alone.
-- **Split into batches:** pick one long source and press **Split into batches**. Nicrosil makes its text copy (kept beside it in Raw until it moves), Claude reads only that copy's contents and chapter openings and proposes batches at chapter breaks, and I edit them before they go to a **Split sources** section of `Ingestion/Triage.md`. The batches show under the Raw list and are picked like sources; each runs as its own ingest with its scope. The first batch moves the source into `Sources/`, so pick one batch at a time while a source is still in Raw. Once a batch's drafts are written, Nicrosil deletes its line.
+- **Split into batches:** pick one long source and press **Split into batches**. Nicrosil makes its text copy (kept beside it in Raw until it moves), Claude reads only that copy's contents and chapter openings and proposes batches at chapter breaks, and I edit them before they go to a **Split sources** section of `Ingestion/Triage.md`. The batches show under the Raw list and are picked like sources; each runs as its own ingest with its scope. The first batch moves the source into `Sources/`, so pick one batch at a time while a source is still in Raw. Once a batch's drafts are written, Nicrosil deletes its line. If the source is short enough to review in one sitting, Claude says so and Nicrosil tells me no split is needed; I then ingest it whole.
 
 ## The Tinmind
 My class notes in `The Tinmind/`, kept apart from the wiki. **The Tinmind** button (or `Alt+Shift+D`) switches mode; the review queue is off there.

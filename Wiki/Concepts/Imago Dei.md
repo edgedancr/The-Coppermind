@@ -9,11 +9,13 @@ courses:
 sources:
   - "[[SRC - SAIL Class Notes (Fall 2026)]]"
   - "[[SRC - AI and Biblical Thinking (Bible Study Fellowship)]]"
+  - "[[SRC - Connecting the Dots, Christian Worldview and US Constitutional Principles]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-11
-verified_on: 2026-11-21
+verified_on: 2026-12-08
 supports:
   - "[[Intelligence vs. Consciousness]]"
+  - "[[Scoped Power]]"
 ---
 > [!summary]
 > The *imago Dei* is the teaching that human beings are made in the image of God. SAIL taught it as a foundation for ethics in intelligence work and AI: ==it is what we are protecting, or potentially violating, in our line of work==, so we must understand it when weighing risks to humanity from AI.[^1]
@@ -34,6 +36,10 @@ SAIL described God, and humans made in His image, as:[^1]
 - He notes that "a concept of sin" is "very noticeably absent in the AI community," with "no spiritual dimension, very little moral dimension."[^3]
 - People who become Christians, he adds, realize they are valued "at the level that Christ died for us."[^4]
 
+**Rights and limits on government**
+- Col. Gordon Middleton's Intro to Intelligence talking points draw from the *imago Dei* to rights prior to the state, dignity, [[Equal Protection of the Laws|equal protection]], and viewpoint neutrality, listing Genesis 1:26–27 and 9:6 among the works for this connection.[^5]
+- The limit they set: a person cannot properly be reduced to a political label, religious identity, algorithmic risk score, or object of manipulation, and intrusive action requires more than disfavored beliefs.[^5] It is the first of seven connections on [[Scoped Power]].
+
 ## Why It Matters
 - It grounds SAIL's claim that AI cannot be conscious; see [[Intelligence vs. Consciousness]].[^2]
 - It frames the analyst as a "sub-creator"; see [[Intelligence as Attentive Understanding]].[^1]
@@ -43,3 +49,4 @@ SAIL described God, and humans made in His image, as:[^1]
 [^2]: [[SAIL Class Notes (Fall 2026)#9/3/26|SAIL notes, 9/3/26]]
 [^3]: [[Bible Study Fellowship - AI and Biblical Thinking (transcript)|Lennox interview, ch. 6]]
 [^4]: [[Bible Study Fellowship - AI and Biblical Thinking (transcript)|Lennox interview, ch. 9]]
+[^5]: [[SRC - Connecting the Dots, Christian Worldview and US Constitutional Principles|Connecting the Dots (12/6/26), pt. 1 and Sources list]]

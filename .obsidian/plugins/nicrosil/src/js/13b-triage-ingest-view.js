@@ -197,13 +197,14 @@ function writeSplitSection(text, sources) {
   return out.join("\n").replace(/\n{3,}/g, "\n\n").replace(/\s*$/, "\n").replace(/\n/g, eol);
 }
 
-/** Takes the ```nicrosil-batches block out of a split reply: { title, parts, skipped, notes }, or null. */
+/** Takes the ```nicrosil-batches block out of a split reply: { title, parts, skipped, notes, single }, or null. `single` is true when Claude says the source is short enough to ingest in one go. */
 function parseSplitReply(text) {
   const m = /```nicrosil-batches[^\n]*\n([\s\S]*?)```/.exec(String(text || ""));
   if (!m) return null;
   let p;
   try { p = JSON.parse(m[1]); } catch (e) { return null; }
   if (!p || typeof p !== "object") return null;
+  if (p.needs_split === false) return { title: splitClean(p.title).replace(/^#+\s*/, ""), parts: [], skipped: asList(p.skipped), notes: splitClean(p.notes), single: true };
   const parts = (Array.isArray(p.batches) ? p.batches : []).map((b) => ({ title: splitClean(b && b.title), scope: splitClean(b && b.scope) })).filter((b) => b.title && b.scope);
   if (!parts.length) return null;
   return { title: splitClean(p.title).replace(/^#+\s*/, ""), parts: parts.map((b, i) => ({ ...b, n: i + 1, mark: " " })), skipped: asList(p.skipped), notes: splitClean(p.notes) };
@@ -228,9 +229,15 @@ function buildSplitPrompt(name, copy, isPdf) {
     "- Give the source a short title for the Triage page, for example `Gifts Differing`.",
     "- If the text copy was made with OCR, say in `notes` whether tables or figures look garbled, so Harrison checks them against the original.",
     "",
+    "- First judge whether the source needs splitting at all. If it is short enough to review in one sitting (about 55 pages or fewer, or it has no chapter or section boundaries worth breaking at), don't split it: answer with `needs_split` set to false, an empty `batches` list, and `notes` saying in one sentence why it can be ingested whole.",
+    "",
     "Keep the prose short. End your reply with this block and nothing after it (valid JSON):",
     "```nicrosil-batches",
     '{"title": "Short title", "batches": [{"title": "Chapters 1–2: what they cover", "scope": "PDF pages 28–53 (chapters 1–2)"}], "skipped": ["Front matter, PDF pages 1–27"], "notes": "One line on anything Harrison should check"}',
+    "```",
+    "If no split is needed, the block is instead:",
+    "```nicrosil-batches",
+    '{"needs_split": false, "title": "Short title", "batches": [], "skipped": [], "notes": "One sentence on why it can be ingested whole"}',
     "```",
   ].join("\n");
 }

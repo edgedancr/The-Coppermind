@@ -54,6 +54,7 @@ How the US Intelligence Community is organized, led, funded, and overseen, and t
 - [[Director of National Intelligence]]
 - [[Executive Order 12333]]
 - [[Intelligence Oversight Committees]]
+- [[United States Constitution]]
 
 ## Collection & the Intelligence Cycle
 How intelligence is tasked, collected, processed, and turned into action.
@@ -75,6 +76,7 @@ Covert action, the authorities behind it, and the ethics of intelligence work.
 - [[Ethical and Moral Issues in Intelligence]]
 - [[Just War Theory]]
 - [[Reagan Doctrine]]
+- [[Scoped Power]]
 
 ## Counterintelligence & Secrecy
 Counterintelligence, classification, and the balance between protecting and sharing information.

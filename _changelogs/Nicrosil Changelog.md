@@ -1,9 +1,10 @@
 ---
 type: changelog
-updated: 2026-12-05
+updated: 2026-12-08
 ---
 The changelog of [[Nicrosil]], newest first. It lives here in `_changelogs/`, outside the guide, so an agent reading the guide doesn't also read all of this. Read it only to add a line for a new version or to look up when something changed. Past lines are never rewritten; a correction goes in a new line. How something looks belongs in these lines, in a few words, not in the guide's body. From 4.3.5 on, each line is at most two sentences and covers one session's changes; code details are in git ([[SCHEMA - Changes#Nicrosil and other tools]]).
 
+- **4.17.2:** Splitting into batches now tells me when a source is short enough to ingest whole, instead of failing with an unreadable-reply error. If a reply still can't be read, Claude's full reply is written to the developer console.
 - **4.17.1:** Fixed Connections appearing inside a table when I clicked a cell to edit it; it now shows only in its usual place on the page.
 - **4.17.0:** The Review Queue's sort menu has a new **By topic** order, with the atlas's topics as folding headers and **No topic yet** last. Right-clicking a picture on a wiki page or source card now offers **Recreate in CGS**: Claude Code redraws it, and once I accept it beside the original, the drawing goes on the page with the original folded under it.
 - **4.16.0:** Triage can now split a long source into batches: Claude proposes batches at chapter breaks from the source's text copy, I edit them, and they go to a Split sources section of `Ingestion/Triage.md`. Each batch then shows in Triage and runs as its own ingest with that scope, and Nicrosil takes it off the page once its drafts are written.

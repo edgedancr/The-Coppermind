@@ -2,15 +2,15 @@
 type: index
 cssclasses:
   - coppermind-index
-updated: 2026-12-04
+updated: 2026-12-08
 ---
 A map of every page in the Coppermind, grouped by type. The AI agent updates this after every operation; I check it during health checks. Within each type, pages are listed alphabetically, each with a one-line summary.
 
-**Total:** 496 pages
+**Total:** 511 pages
 
-**Jump to:** [[#Concepts (136)|Concepts]] [[#Glossary (188)|Glossary]] [[#Frameworks (42)|Frameworks]] [[#Case Studies (18)|Case Studies]] [[#People (14)|People]] [[#Summaries (39)|Summaries]] [[#Prompts (2)|Prompts]] [[#Workflows (2)|Workflows]] [[#Guides (3)|Guides]] [[#Analyses (1)|Analyses]] [[#Perspectives (1)|Perspectives]] [[#Source Cards (50)|Source Cards]]
+**Jump to:** [[#Concepts (138)|Concepts]] [[#Glossary (194)|Glossary]] [[#Frameworks (44)|Frameworks]] [[#Case Studies (18)|Case Studies]] [[#People (14)|People]] [[#Summaries (41)|Summaries]] [[#Prompts (2)|Prompts]] [[#Workflows (2)|Workflows]] [[#Guides (3)|Guides]] [[#Analyses (2)|Analyses]] [[#Perspectives (1)|Perspectives]] [[#Source Cards (52)|Source Cards]]
 
-## Concepts (136)
+## Concepts (138)
 
 ### A
 
@@ -36,6 +36,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 
 - [[Bitter Lesson]] — Sutton: methods built on human knowledge lose to experience and computation
 - [[Bottom Line Up Front]] — BLUF: lead every product and paragraph with the main point
+- [[Branches of the U.S. Government]] — The United States Constitution vests "All legislative Powers herein granted" in Congress, "The executive Power" in a President, and "The judicial…
 
 ### C
 
@@ -177,6 +178,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Sensing and Intuition]] — Sensing and intuition are the two contrasting ways of perceiving that Carl Jung identified: sensing becomes aware of things directly through the five…
 - [[Shadow Function]] — In the Beebe Eight-Function Model, the shadow functions are positions #5 to #8: the same four functions a person has developed, but in the opposite…
 - [[Shadow Side]] — In Isabel Briggs Myers's account, the shadow side is the product of the least-developed part of the personality, which a person "rejects and…
+- [[Socialism and Scriptural Christianity]] — An appendix to Col. Gordon Middleton's Intro to Intelligence talking points argues that ==socialism is not the same as scriptural Christianity==. It…
 - [[Speaking Truth to Power]] — Lowenthal's and Marrin's critiques of the slogan
 - [[Struggle of Ideas]] — Helping defeat an ideology, not just a group of people
 - [[System 1 and System 2 Thinking]] — Fast and slow thinking, and the "lazy controller"
@@ -205,7 +207,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[United States Intelligence Community]] — The 18 IC organizations and how they're grouped
 - [[Use of the Opposites]] — Isabel Briggs Myers's argument that opposite types are not just weak where the other is strong but ==strong where the other is weak==, so friction…
 
-## Glossary (188)
+## Glossary (194)
 
 ### A
 
@@ -265,12 +267,14 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Denial and Deception]] — Hiding what's there; conveying less than the whole truth
 - [[Diagnostic Evidence]] — Evidence whose ratings differ across hypotheses
 - [[Diplomatic, Information, Military, and Economic Options]] — DIME: the options for defeating an adversary
+- [[Due Process of Law]] — Due process of law: the guarantee in the United States Constitution that no person shall "be deprived of life, liberty, or property, without due…
 
 ### E
 
 - [[Economic Intelligence]] — IC support in the economic domain, including FININT
 - [[Embedding]] — Turning a token into a vector
 - [[Encoder-Decoder Architecture]] — Encode the input, then generate the output one symbol at a time
+- [[Equal Protection of the Laws]] — Equal protection of the laws: the 14th Amendment's rule that no state shall "deny to any person within its jurisdiction the equal protection of the…
 - [[Existential Risk]] — The x-risk scenario, and the real danger behind it
 - [[Explainable AI]] — XAI: explaining AI outputs so people can understand and trust them
 
@@ -279,10 +283,12 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Failed State]] — A state that can't keep order or control its territory
 - [[Far Enemy]] — The United States, as Bin Ladin's main target
 - [[Feed-Forward Neural Network]] — The transformer's second core operation, storing learned patterns
+- [[First Amendment]] — First Amendment: the amendment to the United States Constitution by which "Congress shall make no law respecting an establishment of religion, or…
 - [[Footnote Wars]] — Lowenthal's term, as the course summarizes it; definition flagged
 - [[Foreign Intelligence Surveillance Court]] — The FISA court of eleven judges that approves surveillance orders
 - [[Foundation Model]] — IBM's term for the models behind generative AI
 - [[Four Causes]] — Aristotle's material, form, end, and maker, applied to social media
+- [[Fourth Amendment]] — Fourth Amendment: the amendment to the United States Constitution that secures "the right of the people to be secure in their persons, houses,…
 
 ### G
 
@@ -294,6 +300,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 
 ### H
 
+- [[Habeas Corpus]] — Habeas corpus: a writ whose "Privilege" the United States Constitution protects among the limits on Congress: it "shall not be suspended, unless when…
 - [[Hamburg Cell]] — Atta, Binalshibh, Shehhi, and Jarrah
 - [[Hawala]] — Informal, trust-based money transfer used by al-Qaeda
 - [[Helms Dilemma]] — Secrecy about Chile vs. testifying honestly to Congress
@@ -438,6 +445,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[The Wall (FBI)]] — FBI rules that blocked sharing between law enforcement and counterterrorism
 - [[TIPOFF Watchlist]] — The State Department's terrorist watchlist
 - [[Traffic Analysis]] — Finding the sender from communication patterns, not content
+- [[Treason (U.S. Constitution)]] — Treason: the only crime the United States Constitution defines. It =="shall consist only in levying War against them, or in adhering to their…
 - [[Two-Degrees-of-Separation Rule]] — No more than one sentence of context per bullet
 - [[Tyranny of the Ad Hocs]] — Surprise issues displacing work already under way
 
@@ -467,7 +475,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Zero-Day Vulnerability]] — An exploitable fault not yet known, fixed, or exploited
 - [[Zone Defense and Man-to-Man]] — The CIA watched "where," the FBI followed "who"
 
-## Frameworks (42)
+## Frameworks (44)
 
 - [[Ages of U.S. Intelligence]] — Four ages since 1944, and a possible AI Age
 - [[Analysis of Competing Hypotheses]] — Disprove hypotheses instead of confirming one; rules for doing it with AI
@@ -498,6 +506,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Puzzles and Mysteries]] — Answerable questions vs. ones that must be inferred
 - [[Requirements for a Complex Terrorist Operation]] — The Commission's six capabilities al-Qaeda needed, and had by 2000
 - [[Retrieval-Augmented Generation vs. Fine-Tuning vs. Prompt Engineering]] — IBM's three ways to improve LLM answers, with trade-offs
+- [[Scoped Power]] — Scoped power is the bottom line of Col. Gordon Middleton's Intro to Intelligence talking points, which draw seven connections from Christian…
 - [[Seven Tribes of Intelligence]] — IC culture read from where each tribe locates power
 - [[Seven-Point Definition of Intelligence]] — The course's definition of intelligence in seven points
 - [[Six Qualities of an Analytic Topic Sentence]] — Precise, clear, accurate, consistent, complete, digestible
@@ -511,6 +520,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Think-Calculate-Verify Loop]] — Human thinks, AI calculates, human verifies
 - [[Three-Ps Risk Framework]] — Assess AI risk at the program, person, and population levels
 - [[Type Table]] — The Type Table is a four-by-four grid that arranges the sixteen types of Myers-Briggs Type Theory so that ==types in the same area of the table share…
+- [[United States Constitution]] — The Constitution of the United States sets up the federal government in seven articles and, by its own amendment process, now has 27 amendments. It…
 
 ## Case Studies (18)
 
@@ -550,7 +560,7 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Usama Bin Ladin]] — Founder and leader of al-Qaeda
 - [[Yoshua Bengio]] — Deep learning pioneer warning of AI agency and deception; Scientist AI
 
-## Summaries (39)
+## Summaries (41)
 
 - [[Summary - A Disneyland Without Children]] — Neutral summary of L Rudolf L's short story
 - [[Summary - About Us (Arena)]] — Neutral summary of Arena's About Us page
@@ -565,6 +575,8 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Summary - Artificial General Intelligence's Five Hard National Security Problems]] — Neutral summary of Mitre and Predd's RAND paper
 - [[Summary - Attention Is All You Need]] — Neutral summary of the 2017 transformer paper
 - [[Summary - But What Is a Neural Network]] — Neutral summary of 3Blue1Brown's neural network video
+- [[Summary - Connecting the Dots, Christian Worldview and US Constitutional Principles]] — A summary of Col. Gordon Middleton's Intro to Intelligence talking points "Connecting the Dots" (6 December 2026), which draw seven connections from…
+- [[Summary - Constitution of the United States]] — A summary of the full text of the United States Constitution (1787, with 27 amendments): three branches with separate powers and checks on each…
 - [[Summary - Current AI Models Have 3 Unfixable Problems]] — Neutral summary of Sabine Hossenfelder's video
 - [[Summary - Evolving the Eight-Function Model]] — John Beebe's 2005 account of how he developed the eight-function, eight-archetype model of psychological type, in which each of Jung's eight…
 - [[Summary - Full Stack, China's Evolving Industrial Policy for AI]] — Neutral summary of Chan et al.'s RAND paper
@@ -608,15 +620,16 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[Nicrosil]] — How to run a review session: the queue, the buttons, resolving flags, hotkeys, and the Dashboard
 - [[Setting Up Git for the Coppermind]] — How to put the vault under version control, sync two computers, and commit after each review
 
-## Analyses (1)
+## Analyses (2)
 
 - [[ACH - Did Atta Meet al Ani in Prague]] — A worked ACH example on the alleged 2001 Prague meeting between Mohamed Atta and Ahmad al Ani, built from the 9/11 Commission's evidence to test the…
+- [[Christian Worldview and Constitutional Principles in Intelligence]] — The Coppermind states one link between the two lists outright: the Intro to Intelligence handout says intelligence needs moral rules because power…
 
 ## Perspectives (1)
 
 - [[My Worldview]] — The foundational convictions behind my perspectives, by layer of worldview
 
-## Source Cards (50)
+## Source Cards (52)
 
 - [[SRC - A Disneyland Without Children]] — L Rudolf L, LessWrong, 2023; fiction (rating proposed F-6)
 - [[SRC - About Us (Arena)]] — Arena's About Us page, saved 2026-11-17 (rating proposed B-2)
@@ -632,6 +645,8 @@ A map of every page in the Coppermind, grouped by type. The AI agent updates thi
 - [[SRC - Attention Is All You Need]] — Vaswani et al., 2017 (rating proposed A-1)
 - [[SRC - But What Is a Neural Network]] — 3Blue1Brown video transcript (rating proposed B-2)
 - [[SRC - Collection Discipline Overview]] — Intro to Intelligence table of INT strengths and weaknesses (rating proposed B-2)
+- [[SRC - Connecting the Dots, Christian Worldview and US Constitutional Principles]] — Col. Gordon Middleton's Intro to Intelligence talking points, "Connecting the Dots: Christian Worldview & US Constitutional Principles" (dated 6…
+- [[SRC - Constitution of the United States]] — The full text of the U.S. Constitution (preamble, Articles I–VII, and Amendments 1–27), saved from the National Constitution Center's website on…
 - [[SRC - Current AI Models Have 3 Unfixable Problems]] — Sabine Hossenfelder video transcript (rating proposed C-3)
 - [[SRC - Developing Analytic Titles]] — Course handout on analytic titles (rating proposed B-3)
 - [[SRC - Evolving the Eight-Function Model]] — John Beebe's own account of how he built the eight-function, eight-archetype model of psychological type, which links each of Jung's eight…
