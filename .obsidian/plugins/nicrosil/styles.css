@@ -2187,6 +2187,9 @@ body.cm-quiet .cm-qstats .cm-qnext { height: 40px; padding: 0 20px; }
 /* Connections (4.9.0): a folding section on each page, above the Footnotes heading */
 .cm-plens { margin: 2em 0 1.2em; border-top: 1px solid rgba(184, 115, 51, .35); padding-top: 8px; font-family: var(--font-interface); }
 .cm-plens.is-hidden, .hover-popover .cm-plens, .markdown-embed .cm-plens { display: none; }
+/* no Connections in a table cell's own editor (4.17.1); outranks Obsidian's display: block on the editor's children */
+.markdown-source-view.mod-cm6 .cm-table-widget .cm-plens,
+.markdown-source-view.mod-cm6 .cm-editor .cm-editor .cm-plens { display: none !important; }
 .cm-plens-widget { padding: 0; }
 .cm-plens-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; cursor: pointer; padding: 4px 6px; border-radius: 2px; user-select: none; }
 .cm-plens-head:hover, .cm-plens-head:focus-visible { background: var(--background-modifier-hover); outline: none; }
@@ -2233,7 +2236,6 @@ body.cm-quiet .cm-qstats .cm-qnext { height: 40px; padding: 0 20px; }
 .cm-sm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
 .cm-mm-line { fill: none; stroke-linecap: round; transition: stroke-opacity .15s, stroke-width .15s; }
 .cm-sm-tile, .cm-mm-centre rect { fill: var(--background-primary); stroke: url(#cm-mm-og); stroke-width: 1.8; }
-.cm-sm-tile { stroke: url(#cm-sm-og); stroke-width: 1.8; }
 .cm-sm-name { font-size: 13px; font-weight: 500; fill: var(--text-normal); }
 .cm-sm-sub { font-size: 11px; fill: var(--text-muted); }
 .modal.cm-mmodal { width: 94vw; max-width: 94vw; height: 90vh; display: flex; flex-direction: column; }

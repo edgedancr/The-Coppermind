@@ -48,9 +48,6 @@ verified_on:
 - **By attitude:** in chapter 16 Myers traces what an inadequate auxiliary costs judging extraverts, perceptive extraverts and introverts, and notes that introverts, who use the auxiliary to deal with the world, are more likely to develop it; see [[Good Type Development]].[^19]
 - **What Myers says Jungian analysts assume:** that the dominant and auxiliary are both extraverted or both introverted. Myers calls the cases that seem to fit this "instances of insufficient use and development of the auxiliary," leaving a person "literally 'unbalanced.'"[^5][^7]
 
-> [!caution] Sources disagree
-> Myers holds that Jung's text, read through his sentences on pp. 515, 489 and 426 of *Psychological Types*, implies that the auxiliary takes the attitude opposite to the dominant, and that observation confirms it (Myers).[^4][^5] vs. Beebe argues that Jung never made clear that the two conscious functions alternate in attitude, despite Myers's reading of "a single sentence" in Jung's book (Beebe).[^8] Beebe's own Table 7.1 also gives positions #1 and #2 opposite attitudes (see [[Beebe Eight-Function Model]]), so the two disagree on how firmly Jung's text supports the rule, not on the rule itself.
-
 ## Why It Matters
 - **It makes sixteen types:** taking the auxiliary into account splits each of Jung's eight types in two.[^7]
 - **It explains Jung's introverts:** Myers argues that by describing introverts with no auxiliary, Jung described them with no extraversion, "unable to communicate, to use their insights, or to have any impact on the outer world."[^9]

@@ -1,67 +1,6 @@
 {
   "settings": {
-    "autoAdvance": true,
-    "sort": "topic",
-    "celebrate": true,
-    "hidePanels": true,
-    "closeTabsOnStart": true,
-    "readMode": "verified",
-    "healthDays": 14,
-    "autoIndex": true,
-    "liveUsage": true,
-    "pageLens": true,
-    "pageLensOpen": false,
-    "tinOpen": {
-      "The Tinmind/Fall 26/Chinese I/Vocab by Lesson": false,
-      "The Tinmind/Fall 26/Chinese I/Study Guides": true
-    },
-    "milestone": 25,
-    "tinBacklinksRemoved": true,
-    "tinHubsRenamed": true,
-    "tinCourseLinksRemoved": true,
-    "tinCodeNames": true,
-    "ingestModel": "opus",
-    "lastUsage": {
-      "pct": 70,
-      "kind": "five_hour",
-      "resetsAt": "2026-12-05T04:40:00.490907+00:00",
-      "windows": [
-        {
-          "kind": "five_hour",
-          "pct": 70,
-          "resetsAt": "2026-12-05T04:40:00.490907+00:00"
-        },
-        {
-          "kind": "seven_day",
-          "pct": 38,
-          "resetsAt": "2026-12-08T01:00:00.490933+00:00"
-        }
-      ],
-      "source": "live",
-      "at": 1796435633055
-    },
-    "lastRun": {
-      "tokens": 2780990,
-      "at": 1796432720732
-    },
-    "searchMode": "search",
-    "foldedGroups": [
-      "New drafts|topic|9/11 & al-Qaeda",
-      "New drafts|topic|Analysis & Analytic Culture",
-      "New drafts|topic|LLMs & AI Security",
-      "New drafts|topic|How AI Works",
-      "New drafts|topic|AI-Assisted Analysis",
-      "New drafts|topic|AGI, Risk & Faith",
-      "New drafts|topic|IC Structure & Law",
-      "New drafts|topic|Collection & the Intelligence Cycle",
-      "New drafts|topic|Intelligence Writing",
-      "New drafts|topic|Covert Action & Ethics",
-      "New drafts|topic|Counterintelligence & Secrecy",
-      "New drafts|topic|Heidegger & Technology",
-      "New drafts|topic|No topic yet"
-    ],
-    "tinmindMode": true,
-    "tinRightWasOpen": true
+    "tinmindMode": false
   },
   "resolved": {}
 }

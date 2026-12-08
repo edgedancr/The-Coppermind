@@ -3184,6 +3184,9 @@ class LinkMapModal extends Modal {
  * on one page does the same on every page, and the choice is kept (`settings.pageLensOpen`).
  */
 class PageLens extends MarkdownRenderChild {
+  /* numbers each summary card's gradient: with a shared id, a hidden copy's gradient would blank the visible outline */
+  static gradients = 0;
+
   constructor(el, plugin, path) {
     super(el);
     this.plugin = plugin;
@@ -3329,7 +3332,8 @@ class PageLens extends MarkdownRenderChild {
     btn.addEventListener("click", (e) => { e.stopPropagation(); open(); });
     const svg = svgEl(card, "svg", { class: "cm-sm-svg", role: "img", "aria-label": `Summary of the links of ${file.basename}` });
     const defs = svgEl(svg, "defs");
-    const og = svgEl(defs, "linearGradient", { id: "cm-sm-og", x1: 0, y1: 0, x2: 1, y2: 1 });
+    const gradient = `cm-sm-og-${++PageLens.gradients}`;
+    const og = svgEl(defs, "linearGradient", { id: gradient, x1: 0, y1: 0, x2: 1, y2: 1 });
     svgEl(og, "stop", { offset: "0%", style: "stop-color: #e89a5a" });
     svgEl(og, "stop", { offset: "100%", style: "stop-color: #86d2c1" });
     const layer = svgEl(svg, "g");
@@ -3348,7 +3352,7 @@ class PageLens extends MarkdownRenderChild {
           p.style.stroke = g.color;
         });
       }
-      svgEl(layer, "rect", { class: "cm-sm-tile", x: cx0, y: cy - 34, width: TW, height: 68, rx: 10 });
+      svgEl(layer, "rect", { class: "cm-sm-tile", x: cx0, y: cy - 34, width: TW, height: 68, rx: 10 }).style.stroke = `url(#${gradient})`;
       const shown = wrapTitle(file.basename, Math.floor((TW - 20) / 7.4), 2);
       const top = cy - 8 - (shown.length - 1) * 8;
       shown.forEach((ln, i) => svgEl(layer, "text", { class: "cm-sm-name", x: W / 2, y: top + i * 16, "text-anchor": "middle" }, ln));

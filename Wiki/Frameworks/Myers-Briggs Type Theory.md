@@ -1,6 +1,6 @@
 ---
 type: framework
-status: draft
+status: verified
 aliases:
   - Four Preferences
   - Sixteen Types
@@ -23,7 +23,7 @@ developed_by:
 related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-12-04
-verified_on:
+verified_on: 2026-12-05
 ---
 > [!summary]
 > [[Isabel Briggs Myers]]'s theory of personality type, which holds that ==much seemingly chance variation in behavior is the logical result of a few basic, observable differences in how people prefer to perceive and to judge==.[^1] It describes personality as structured by four preferences, each "a fork in the road of human development," and names a person's type by four letters, such as [[Extraverted Intuitive Types|ENTP]].[^2][^3] Myers and [[Katharine Briggs]] took the four pairs of opposites from [[Carl Jung]]'s theory and extended it.[^4]
@@ -32,15 +32,12 @@ verified_on:
 - **Perception and judgment:** **perceiving** covers becoming aware of things, people, occurrences and ideas; **judging** covers coming to conclusions about what has been perceived. Together they govern much of outer behavior.[^1]
 - **The four preferences** (Myers's table):[^3]
 
-| Preference for | Affects a person's choice |
-| --- | --- |
+| Preference for                        | Affects a person's choice                                                            |
+| ------------------------------------- | ------------------------------------------------------------------------------------ |
 | EI: [[Extraversion and Introversion]] | To focus the dominant (favorite) process on the outer world or on the world of ideas |
-| SN: [[Sensing and Intuition]] | To use one kind of perception instead of the other when either could be used |
-| TF: [[Thinking and Feeling]] | To use one kind of judgment instead of the other when either could be used |
-| JP: [[Judging and Perceiving]] | To use the judging or the perceptive attitude for dealing with the outer world |
-
-> [!caution] Accuracy check
-> Typed by the agent from the table on p. 9 (PDF p. 36), from the OCR text; the page image could not be viewed: check it against the picture.
+| SN: [[Sensing and Intuition]]         | To use one kind of perception instead of the other when either could be used         |
+| TF: [[Thinking and Feeling]]          | To use one kind of judgment instead of the other when either could be used           |
+| JP: [[Judging and Perceiving]]        | To use the judging or the perceptive attitude for dealing with the outer world       |
 
 - **Type is created by exercising the preferences:** the interests, values, needs and habits of mind that follow from a set of preferences produce a recognizable set of traits.[^3]
 - **Preferences interact:** the traits that result from each preference "do not combine to influence an individual's personality by simple addition of characteristics; instead, the traits result from the interaction of the preferences." Myers shows this by comparing the extraverted and introverted forms of each process, for example [[Extraverted and Introverted Thinking]].[^14] Each preference's own effects are traced in [[Effects of Extraversion and Introversion]], [[Effects of Sensing and Intuition]], [[Effects of Thinking and Feeling]] and [[Effects of Judging and Perceiving]].
@@ -50,17 +47,14 @@ verified_on:
 - **The sixteen types described:** Myers describes the types in eight pairs that share a dominant process, extraverted or introverted, and differ only in the auxiliary; each description shows the type "at its best," assuming good development of both processes.[^15][^16] The pairs: [[Extraverted Thinking Types]], [[Introverted Thinking Types]], [[Extraverted Feeling Types]], [[Introverted Feeling Types]], [[Extraverted Sensing Types]], [[Introverted Sensing Types]], [[Extraverted Intuitive Types]], [[Introverted Intuitive Types]]. Everyone also has a [[Shadow Side|shadow side]].[^16]
 - **The dominant process of each type** (Figure 1):[^8]
 
-| | ST | SF | NF | NT |
-| --- | --- | --- | --- | --- |
+|     | ST       | SF       | NF       | NT       |
+| --- | -------- | -------- | -------- | -------- |
 | I–J | I**S**TJ | I**S**FJ | I**N**FJ | I**N**TJ |
 | I–P | IS**T**P | IS**F**P | IN**F**P | IN**T**P |
 | E–P | E**S**TP | E**S**FP | E**N**FP | E**N**TP |
 | E–J | ES**T**J | ES**F**J | EN**F**J | EN**T**J |
 
 The dominant letter is in bold (underlined in the original).
-
-> [!caution] Accuracy check
-> Typed by the agent from Figure 1 (p. 15, PDF p. 42). The OCR text drops the figure's underlines and the page image could not be viewed, so the underlined (dominant) letter in each type was worked out from Myers's rule on p. 14, not read from the picture: check it against the picture.
 
 ## How to Use It
 1. Settle any preference that seems reasonably certain: each one halves the possibilities (an introvert is one of eight types, an intuitive introvert one of four IN types, and so on).[^7]
