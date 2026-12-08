@@ -31,9 +31,9 @@ semester: "Fall 26"
 - 可是 — but
 - 我们 —we, us
 - 点 — o'clock 
-- 办 — half, half an hour
+- 半 — half, half an hour
 - 晚上 — evening, night
 - 见 — to see
 - 再见 — goodbye, see you again
-- 在 — again
+- 再 — again
 - 英国 — Britain

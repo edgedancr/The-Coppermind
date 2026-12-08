@@ -6,7 +6,7 @@ semester: "Fall 26"
 - 周末 — weekend
 - 打球 — to play ball
 	- 打 — to hit
-	- 求 — ball
+	- 球 — ball
 - 看 — to watch, to look, to read
 - 电视 — television
 	- 电 — electricity

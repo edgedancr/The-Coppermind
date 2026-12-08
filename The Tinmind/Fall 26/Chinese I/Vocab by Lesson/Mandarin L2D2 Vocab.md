@@ -20,4 +20,4 @@ semester: "Fall 26"
 - 大学生 — College student
 - 大学/学院 — university, college
 - 医生— doctor, physician
-- 白营地 — (a personal name)
+- 白英爱 — (a personal name)

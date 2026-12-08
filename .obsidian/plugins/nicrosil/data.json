@@ -11,7 +11,10 @@
     "liveUsage": true,
     "pageLens": true,
     "pageLensOpen": false,
-    "tinOpen": {},
+    "tinOpen": {
+      "The Tinmind/Fall 26/Chinese I/Vocab by Lesson": false,
+      "The Tinmind/Fall 26/Chinese I/Study Guides": true
+    },
     "milestone": 25,
     "tinBacklinksRemoved": true,
     "tinHubsRenamed": true,
@@ -56,7 +59,9 @@
       "New drafts|topic|Counterintelligence & Secrecy",
       "New drafts|topic|Heidegger & Technology",
       "New drafts|topic|No topic yet"
-    ]
+    ],
+    "tinmindMode": true,
+    "tinRightWasOpen": true
   },
   "resolved": {}
 }

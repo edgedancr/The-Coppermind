@@ -12,12 +12,9 @@ semester: "Fall 26"
 - 想 - to want to; would like to
 - 觉得 - to feel; to think
 - 有意思 - interesting
-- 意思
-- 只
-- 睡觉
-- 睡
-- 觉
-- 算了
-- 找
-- 别人
-- 别(的)
+- 意思 - meaning
+- 只 - only
+- 睡觉 - to sleep 
+- 算了 - never mind
+- 找 - to look for
+- 别人 - other people
