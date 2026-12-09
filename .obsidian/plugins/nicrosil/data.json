@@ -4,8 +4,10 @@
     "tinOpen": {
       "The Tinmind/Fall 26/Chinese I/Vocab by Lesson": false,
       "The Tinmind/Fall 26/Chinese I/Study Guides": true,
-      "The Tinmind/Fall 26/Intro to Intelligence.md": true,
-      "The Tinmind/Fall 26/Intro to Intelligence": true
+      "The Tinmind/Fall 26/Intro to Intelligence.md": false,
+      "The Tinmind/Fall 26/Intro to Intelligence": true,
+      "The Tinmind/Notebook.md": false,
+      "The Tinmind/Notebook": true
     },
     "pageLensOpen": false,
     "milestone": 25,
@@ -14,23 +16,23 @@
     "tinCourseLinksRemoved": true,
     "tinCodeNames": true,
     "lastUsage": {
-      "pct": 48,
-      "kind": "five_hour",
-      "resetsAt": "2026-12-08T20:49:59.700216+00:00",
+      "pct": 8,
+      "kind": "seven_day",
+      "resetsAt": "2026-12-15T00:59:59.940062+00:00",
       "windows": [
         {
           "kind": "five_hour",
-          "pct": 48,
-          "resetsAt": "2026-12-08T20:49:59.700216+00:00"
+          "pct": 0,
+          "resetsAt": null
         },
         {
           "kind": "seven_day",
-          "pct": 6,
-          "resetsAt": "2026-12-15T00:59:59.700236+00:00"
+          "pct": 8,
+          "resetsAt": "2026-12-15T00:59:59.940062+00:00"
         }
       ],
       "source": "live",
-      "at": 1796752566660
+      "at": 1796763869644
     },
     "lastRun": {
       "tokens": 1010575,
