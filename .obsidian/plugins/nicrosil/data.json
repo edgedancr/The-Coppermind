@@ -7,7 +7,9 @@
       "The Tinmind/Fall 26/Intro to Intelligence.md": false,
       "The Tinmind/Fall 26/Intro to Intelligence": true,
       "The Tinmind/Notebook.md": false,
-      "The Tinmind/Notebook": true
+      "The Tinmind/Notebook": true,
+      "The Tinmind/Fall 26/Freedom's Foundations 1.md": false,
+      "The Tinmind/Fall 26/Philosophy.md": true
     },
     "pageLensOpen": false,
     "milestone": 25,
@@ -16,27 +18,27 @@
     "tinCourseLinksRemoved": true,
     "tinCodeNames": true,
     "lastUsage": {
-      "pct": 8,
+      "pct": 11,
       "kind": "seven_day",
-      "resetsAt": "2026-12-15T00:59:59.940062+00:00",
+      "resetsAt": "2026-12-15T00:59:59.586349+00:00",
       "windows": [
         {
           "kind": "five_hour",
-          "pct": 0,
-          "resetsAt": null
+          "pct": 5,
+          "resetsAt": "2026-12-10T01:59:59.586328+00:00"
         },
         {
           "kind": "seven_day",
-          "pct": 8,
-          "resetsAt": "2026-12-15T00:59:59.940062+00:00"
+          "pct": 11,
+          "resetsAt": "2026-12-15T00:59:59.586349+00:00"
         }
       ],
       "source": "live",
-      "at": 1796763869644
+      "at": 1796851154297
     },
     "lastRun": {
-      "tokens": 1010575,
-      "at": 1796752218055
+      "tokens": 31399,
+      "at": 1796851152163
     },
     "ingestEffort": "high",
     "ingestModel": "sonnet",
@@ -54,7 +56,8 @@
       "Drafts|topic|Covert Action & Ethics",
       "Drafts|topic|Counterintelligence & Secrecy",
       "Drafts|topic|No topic yet"
-    ]
+    ],
+    "photosDir": "C:\\Users\\Harrison\\Downloads"
   },
   "resolved": {}
 }
