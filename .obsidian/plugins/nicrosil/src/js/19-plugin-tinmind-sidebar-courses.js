@@ -642,6 +642,44 @@
     pill.createSpan({ text: this.courseCtx(hub).course });
   }
 
+  /**
+   * The notes just before and after this one in its folder, in date order (4.18.0). The date is the "mm-dd-yy" at the end of a note's name
+   * ("PHI 10-28-26", or "PHI 10-28-26 2" for a second note that day). A note with no date, and a folder with only one dated note, get nothing.
+   */
+  noteSteps(file) {
+    const when = (f) => {
+      const m = /(\d{2})-(\d{2})-(\d{2})(?: (\d+))?$/.exec(f.basename);
+      return m ? [Number(m[3]), Number(m[1]), Number(m[2]), m[4] ? Number(m[4]) : 1] : null;
+    };
+    if (!file.parent || !when(file)) return { prev: null, next: null };
+    const list = file.parent.children.filter((f) => f instanceof TFile && f.extension === "md" && when(f)).sort((a, b) => {
+      const x = when(a), y = when(b);
+      for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] - y[i];
+      return 0;
+    });
+    const i = list.indexOf(file);
+    return { prev: i > 0 ? list[i - 1] : null, next: i >= 0 && i < list.length - 1 ? list[i + 1] : null };
+  }
+
+  /** The pills to the note before and after, at the right end of the row (4.18.0). Each shows the date, and opens that note (Ctrl+click for a new tab). */
+  drawStepPills(row, { prev, next }) {
+    row.querySelectorAll(":scope > .cm-steppill").forEach((e) => e.remove());
+    const make = (target, dir) => {
+      const el = row.createDiv({ cls: `cm-steppill cm-steppill-${dir}` });
+      el.setAttribute("role", "button");
+      el.tabIndex = 0;
+      el.setAttribute("aria-label", `${dir === "prev" ? "Go to the note before" : "Go to the next note"}: ${target.basename} (Ctrl+click for a new tab)`);
+      const icon = () => setIcon(el.createSpan({ cls: "cm-backpill-icon" }), dir === "prev" ? "chevron-left" : "chevron-right");
+      if (dir === "prev") icon();
+      el.createSpan({ text: (/\d{2}-\d{2}-\d{2}(?: \d+)?$/.exec(target.basename) || [target.basename])[0] });
+      if (dir === "next") icon();
+      el.addEventListener("click", (e) => this.openTinFile(target, e.ctrlKey || e.metaKey));
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.openTinFile(target, e.ctrlKey || e.metaKey); } });
+    };
+    if (prev) make(prev, "prev");
+    if (next) make(next, "next");
+  }
+
   /** The panel at the top of a course page: New note and New folder buttons, the course's notes, and the page's headings. Drawn on screen; the page file is not changed. */
   drawHub(panel, file) {
     panel.empty();

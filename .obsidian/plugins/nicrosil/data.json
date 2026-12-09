@@ -1,6 +1,6 @@
 {
   "settings": {
-    "tinmindMode": false,
+    "tinmindMode": true,
     "tinOpen": {
       "The Tinmind/Fall 26/Chinese I/Vocab by Lesson": false,
       "The Tinmind/Fall 26/Chinese I/Study Guides": true,
@@ -9,7 +9,7 @@
       "The Tinmind/Notebook.md": false,
       "The Tinmind/Notebook": true,
       "The Tinmind/Fall 26/Freedom's Foundations 1.md": false,
-      "The Tinmind/Fall 26/Philosophy.md": true
+      "The Tinmind/Fall 26/Philosophy.md": false
     },
     "pageLensOpen": false,
     "milestone": 25,
@@ -18,23 +18,23 @@
     "tinCourseLinksRemoved": true,
     "tinCodeNames": true,
     "lastUsage": {
-      "pct": 11,
+      "pct": 13,
       "kind": "seven_day",
-      "resetsAt": "2026-12-15T00:59:59.586349+00:00",
+      "resetsAt": "2026-12-15T01:00:01.001908+00:00",
       "windows": [
         {
           "kind": "five_hour",
-          "pct": 5,
-          "resetsAt": "2026-12-10T01:59:59.586328+00:00"
+          "pct": 12,
+          "resetsAt": "2026-12-10T02:00:01.001890+00:00"
         },
         {
           "kind": "seven_day",
-          "pct": 11,
-          "resetsAt": "2026-12-15T00:59:59.586349+00:00"
+          "pct": 13,
+          "resetsAt": "2026-12-15T01:00:01.001908+00:00"
         }
       ],
       "source": "live",
-      "at": 1796851154297
+      "at": 1796858944619
     },
     "lastRun": {
       "tokens": 31399,
@@ -57,7 +57,9 @@
       "Drafts|topic|Counterintelligence & Secrecy",
       "Drafts|topic|No topic yet"
     ],
-    "photosDir": "C:\\Users\\Harrison\\Downloads"
+    "photosDir": "C:\\Users\\Harrison\\Downloads",
+    "searchMode": "search",
+    "tinRightWasOpen": true
   },
   "resolved": {}
 }

@@ -1263,11 +1263,16 @@ body.cm-tin-mode .workspace-leaf-content[data-type="file-explorer"] .nav-files-c
 
 /* ---------- The pill that goes back to the course page (3.6.0) ---------- */
 /* Above the title of a note inside a course: the course's name with an arrow, outlined in the Tinmind's lilac. */
-.cm-backpill { display: flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; margin: 0 0 12px; padding: 4px 12px 4px 9px; border: 0.5px solid #8f86b8; border-radius: 999px; font-size: var(--font-ui-small); line-height: 1.4; color: #d9d3f3; cursor: pointer; user-select: none; transition: background 0.15s, border-color 0.15s; }
-.cm-backpill:hover, .cm-backpill:focus-visible { background: #2e2a45; border-color: #b8a3f2; outline: none; }
+.cm-pillrow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.cm-pillrow .cm-backpill { margin: 0; }
+.cm-pillrow .cm-backpill + .cm-steppill { margin-left: auto; } /* the note before and after sit at the right end of the row (4.18.0) */
+.cm-backpill, .cm-steppill { display: flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; margin: 0 0 12px; padding: 4px 12px 4px 9px; border: 0.5px solid #8f86b8; border-radius: 999px; font-size: var(--font-ui-small); line-height: 1.4; color: #d9d3f3; cursor: pointer; user-select: none; transition: background 0.15s, border-color 0.15s; }
+.cm-steppill { margin: 0; padding: 4px 9px 4px 12px; }
+.cm-steppill-prev { padding: 4px 12px 4px 9px; }
+.cm-backpill:hover, .cm-backpill:focus-visible, .cm-steppill:hover, .cm-steppill:focus-visible { background: #2e2a45; border-color: #b8a3f2; outline: none; }
 .cm-backpill-icon { display: inline-flex; color: #b8a3f2; }
 .cm-backpill-icon svg { width: 15px; height: 15px; }
-@media (prefers-reduced-motion: reduce) { .cm-backpill { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cm-backpill, .cm-steppill { transition: none; } }
 
 /* ---------- Dashboard cards: the spine (3.7.0) ---------- */
 /* Every card on the Coppermind Dashboard and the Tinmind Dashboard: a flat, square card with a gradient bar on its left edge. On hover the bar widens and the title takes the page's gradient (copper to teal on the Coppermind, grey to lilac on the Tinmind). */

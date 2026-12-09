@@ -9631,7 +9631,7 @@ module.exports = class Nicrosil extends Plugin {
   ensureStripsIn(root, file) {
     if (!file) return;
     // The Dashboard, index and logs never get a strip. A strip step queued by the note a pane showed before can run after the pane switches, so take any strip away here too.
-    if (this.isDashboard(file) || this.isTinDashboard(file) || file.path === INDEX_PATH || isLogPath(file.path)) { root.querySelectorAll(".cm-propstrip, .cm-hub, .cm-backpill").forEach((s) => s.remove()); return; }
+    if (this.isDashboard(file) || this.isTinDashboard(file) || file.path === INDEX_PATH || isLogPath(file.path)) { root.querySelectorAll(".cm-propstrip, .cm-hub, .cm-pillrow, .cm-backpill").forEach((s) => s.remove()); return; }
     const info = this.stripInfo(file);
     // When Obsidian re-renders a note (for example on switching between editing and reading),
     // it can re-create the Properties block or move the title, leaving an old strip stranded
@@ -9660,9 +9660,10 @@ module.exports = class Nicrosil extends Plugin {
       const prev = h.previousElementSibling;
       if (!isHub || !prev || !prev.classList.contains("metadata-container") || h.__cmFile !== file) h.remove();
     });
-    // A note inside a course gets a pill above its title that goes back to the course page (3.6.0), drawn on screen only.
+    // A note inside a course gets a row of pills above its title (3.6.0), drawn on screen only: one back to the course page, and (4.18.0) one to the note before and one to the note after.
     const back = inPreview || isHub ? null : this.backTarget(file);
-    root.querySelectorAll(".cm-backpill").forEach((p) => {
+    root.querySelectorAll(".cm-backpill").forEach((p) => { if (!p.parentElement || !p.parentElement.classList.contains("cm-pillrow")) p.remove(); }); // a lone pill from before 4.18.0
+    root.querySelectorAll(".cm-pillrow").forEach((p) => {
       const nx = p.nextElementSibling;
       if (!back || p.__cmFile !== file || !nx || !(nx.classList.contains("inline-title") || nx.classList.contains("cm-propstrip") || nx.classList.contains("metadata-container"))) p.remove();
     });
@@ -9677,21 +9678,24 @@ module.exports = class Nicrosil extends Plugin {
       }
       if (back) {
         const anchor = meta.parentElement.querySelector(":scope > .inline-title") || (meta.previousElementSibling && meta.previousElementSibling.classList.contains("cm-propstrip") ? meta.previousElementSibling : meta);
-        let pill = anchor.previousElementSibling;
-        if (pill && !pill.classList.contains("cm-backpill")) pill = null;
-        if (!pill) {
-          pill = document.createElement("div");
-          pill.className = "cm-backpill";
+        let row = anchor.previousElementSibling;
+        if (row && !row.classList.contains("cm-pillrow")) row = null;
+        if (!row) {
+          row = document.createElement("div");
+          row.className = "cm-pillrow";
+          const pill = row.createDiv({ cls: "cm-backpill" });
           pill.setAttribute("role", "button");
           pill.tabIndex = 0;
           pill.addEventListener("click", (e) => { if (pill.__cmHub) this.openTinFile(pill.__cmHub, e.ctrlKey || e.metaKey); });
           pill.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && pill.__cmHub) { e.preventDefault(); this.openTinFile(pill.__cmHub, e.ctrlKey || e.metaKey); } });
-          anchor.parentElement.insertBefore(pill, anchor);
+          anchor.parentElement.insertBefore(row, anchor);
         }
-        pill.__cmFile = file;
+        const pill = row.querySelector(":scope > .cm-backpill");
+        row.__cmFile = file;
         pill.__cmHub = back;
-        const psig = [file.path, back.path, this.courseCtx(back).course].join("|");
-        if (pill.dataset.sig !== psig) { pill.dataset.sig = psig; this.drawBackPill(pill, back); }
+        const steps = this.noteSteps(file);
+        const psig = [file.path, back.path, this.courseCtx(back).course, steps.prev ? steps.prev.path : "", steps.next ? steps.next.path : ""].join("|");
+        if (row.dataset.sig !== psig) { row.dataset.sig = psig; this.drawBackPill(pill, back); this.drawStepPills(row, steps); }
       }
       if (isHub) {
         let hub = meta.nextElementSibling;
@@ -10574,6 +10578,44 @@ module.exports = class Nicrosil extends Plugin {
     pill.setAttribute("aria-label", this.isNotebook(hub) ? "Go to the Notebook page (Ctrl+click for a new tab)" : "Go to the course page (Ctrl+click for a new tab)");
     setIcon(pill.createSpan({ cls: "cm-backpill-icon" }), "arrow-left");
     pill.createSpan({ text: this.courseCtx(hub).course });
+  }
+
+  /**
+   * The notes just before and after this one in its folder, in date order (4.18.0). The date is the "mm-dd-yy" at the end of a note's name
+   * ("PHI 10-28-26", or "PHI 10-28-26 2" for a second note that day). A note with no date, and a folder with only one dated note, get nothing.
+   */
+  noteSteps(file) {
+    const when = (f) => {
+      const m = /(\d{2})-(\d{2})-(\d{2})(?: (\d+))?$/.exec(f.basename);
+      return m ? [Number(m[3]), Number(m[1]), Number(m[2]), m[4] ? Number(m[4]) : 1] : null;
+    };
+    if (!file.parent || !when(file)) return { prev: null, next: null };
+    const list = file.parent.children.filter((f) => f instanceof TFile && f.extension === "md" && when(f)).sort((a, b) => {
+      const x = when(a), y = when(b);
+      for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] - y[i];
+      return 0;
+    });
+    const i = list.indexOf(file);
+    return { prev: i > 0 ? list[i - 1] : null, next: i >= 0 && i < list.length - 1 ? list[i + 1] : null };
+  }
+
+  /** The pills to the note before and after, at the right end of the row (4.18.0). Each shows the date, and opens that note (Ctrl+click for a new tab). */
+  drawStepPills(row, { prev, next }) {
+    row.querySelectorAll(":scope > .cm-steppill").forEach((e) => e.remove());
+    const make = (target, dir) => {
+      const el = row.createDiv({ cls: `cm-steppill cm-steppill-${dir}` });
+      el.setAttribute("role", "button");
+      el.tabIndex = 0;
+      el.setAttribute("aria-label", `${dir === "prev" ? "Go to the note before" : "Go to the next note"}: ${target.basename} (Ctrl+click for a new tab)`);
+      const icon = () => setIcon(el.createSpan({ cls: "cm-backpill-icon" }), dir === "prev" ? "chevron-left" : "chevron-right");
+      if (dir === "prev") icon();
+      el.createSpan({ text: (/\d{2}-\d{2}-\d{2}(?: \d+)?$/.exec(target.basename) || [target.basename])[0] });
+      if (dir === "next") icon();
+      el.addEventListener("click", (e) => this.openTinFile(target, e.ctrlKey || e.metaKey));
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.openTinFile(target, e.ctrlKey || e.metaKey); } });
+    };
+    if (prev) make(prev, "prev");
+    if (next) make(next, "next");
   }
 
   /** The panel at the top of a course page: New note and New folder buttons, the course's notes, and the page's headings. Drawn on screen; the page file is not changed. */
