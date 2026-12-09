@@ -39,7 +39,22 @@
       "at": 1796752218055
     },
     "ingestEffort": "high",
-    "ingestModel": "sonnet"
+    "ingestModel": "sonnet",
+    "sort": "topic",
+    "foldedGroups": [
+      "Drafts|topic|9/11 & al-Qaeda",
+      "Drafts|topic|Analysis & Analytic Culture",
+      "Drafts|topic|LLMs & AI Security",
+      "Drafts|topic|How AI Works",
+      "Drafts|topic|AI-Assisted Analysis",
+      "Drafts|topic|AGI, Risk & Faith",
+      "Drafts|topic|IC Structure & Law",
+      "Drafts|topic|Collection & the Intelligence Cycle",
+      "Drafts|topic|Intelligence Writing",
+      "Drafts|topic|Covert Action & Ethics",
+      "Drafts|topic|Counterintelligence & Secrecy",
+      "Drafts|topic|No topic yet"
+    ]
   },
   "resolved": {}
 }

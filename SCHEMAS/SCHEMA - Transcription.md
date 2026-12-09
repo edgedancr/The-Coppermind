@@ -2,14 +2,14 @@
 type: schema
 status: verified
 owner: Harrison Nickles
-updated: 2026-11-22
-verified_on: 2026-11-23
+updated: 2026-12-08
+verified_on: 2026-12-08
 ---
-How scans of my handwritten notes become class notes in the Tinmind, and how I check them. Read this file for any task I say is about the Tinmind. The permissions are in `_AGENTS.md`; the review tool is [[Nicrosil]]'s **Transcription queue**.
+How scans of my handwritten notes become Tinmind notes, and how I check them in [[Nicrosil]]'s **Transcription queue**. Permissions are in `_AGENTS.md`.
 
 ## The idea
 
-A scan is only a way to get my handwriting into a note. Once I have checked the transcription against the scan and verified it, the scan has done its job and is deleted. The note is what stays. **I design, the AI drafts, I verify** applies here the same as everywhere: a transcription is a draft until I verify it.
+A scan only gets my handwriting into a note: once I verify the transcription against it, the scan is deleted. Until then the transcription is a draft.
 
 ## Where things live
 
@@ -22,7 +22,7 @@ A scan is only a way to get my handwriting into a note. Once I have checked the 
 
 ## Shrinking scans
 
-Photos are 4–6 MB each, so they are shrunk before they go in the vault: turned upright (a page written sideways is turned a quarter turn so the writing reads normally), grayscale, long edge 2200 px, JPEG quality 78. That is about 0.4–0.6 MB a page, and handwriting stays easy to read. The tool for this is `Tools/shrink-scans/shrink_scans.py`. The agent runs it or an equivalent when I ask; it never replaces or deletes my originals.
+Shrink photos (4–6 MB) before they go in the vault: upright (turn sideways pages), grayscale, long edge 2200 px, JPEG quality 78, about 0.5 MB a page. Use `Tools/shrink-scans/shrink_scans.py` or an equivalent, when I ask; never replace or delete my originals.
 
 ## Transcribing (the agent's part)
 
@@ -35,7 +35,7 @@ Only when I tell the agent to transcribe, and only the pages I name.
 5. **Add two properties** to the note: `transcription: draft` and `scan_pages:` (a list of the scan file names it came from, such as `IMG_0805.jpg`).
 6. **Log it:** one `transcribe` entry per batch, with the format in `_AGENTS.md`. Think: what I asked for. Calculate: scans read, notes made, how many drawings and unsure words are flagged. Leave Verify empty; the queue logs each verification as its own `verify` entry.
 
-The agent never verifies a transcription, never deletes a scan, and never edits a note after I verify it unless I ask.
+The agent never verifies a transcription or deletes a scan, and edits a verified note only if I ask.
 
 ## Drawing flags
 
@@ -55,13 +55,13 @@ In the queue I choose one of three things for each drawing flag:
 
 ## Review (the queue)
 
-The **Transcription queue** (Alt+T, or the Tinmind's scan button, or the Transcriptions card on the Tinmind Dashboard) lists every note with `transcription: draft`. For each, it shows the scan pages on the left and the transcription, which I can edit, on the right.
+The **Transcription queue** (Alt+T) lists notes with `transcription: draft`, scan on the left, editable text on the right.
 
 - **Verify** is blocked while any drawing flag is open or waiting to be recreated or checked. If unsure words remain, I confirm that I want to verify anyway.
-- **Verifying** removes `transcription` and `scan_pages` from the note, moves the scan files to Obsidian's trash (unless another unverified note still lists the same page), and adds a `verify` entry to the log. The trash setting decides whether it is Obsidian's `.trash` or the system's, so a scan can be recovered from there.
+- **Verifying** removes `transcription` and `scan_pages`, moves the scans to the trash (kept if another unverified note lists the page), and logs a `verify` entry.
 - **Discard transcription** deletes the draft note, keeps the scans so the agent can try again, and logs my reason, as for any rejected draft ([[SCHEMA - Review#Draft vs. verified]]).
 - **Skip** leaves the note as it is.
 
 ## What stays the same
 
-The Tinmind is still outside queries, ingests, health checks and the index. A transcribed note is not a source or a wiki page. If I later want it in the wiki, it goes through Ingest like any other source ([[SCHEMA - Ingest]]).
+The Tinmind stays outside queries, ingests, health checks and the index; its notes are not sources or wiki pages. To get one into the wiki, ingest it ([[SCHEMA - Ingest]]).

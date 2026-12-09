@@ -1,30 +1,20 @@
 ---
 type: schema
-<<<<<<< HEAD
-version: 15.0
-status: draft
-owner: Harrison Nickles
-updated: 2026-12-01
-verified_on: 2026-11-28
-changes_since_verified:
-  - "2026-12-01: version 15.0 (ACH question type in SCHEMA - Query)"
-=======
-version: 15
+version: 15.1
 status: verified
 owner: Harrison Nickles
-updated: 2026-12-01
-verified_on: 2026-12-01
->>>>>>> origin/master
+updated: 2026-12-08
+verified_on: 2026-12-08
 ---
-This is the overview of the Coppermind's rules: what the wiki is for, how it is laid out, and which rule file covers what. It is the rulebook for my personal LLM wiki. The Coppermind follows the SAIL version of the LLM-wiki pattern, not Karpathy's original: **I design, the AI drafts, I verify.** Nothing becomes part of the wiki as final until I have reviewed and approved it.
+Overview of the Coppermind's rules: purpose, layout, and which rule file covers what. The Coppermind follows the SAIL version of the LLM-wiki pattern, not Karpathy's original: **I design, the AI drafts, I verify.** Nothing is final until I approve it.
 
-An agent starts at `_AGENTS.md`, which holds the rules for every task and points to the rule files below. Where a rule file and an instruction in chat disagree, the agent asks me before acting.
+Agents start at `_AGENTS.md`. Where a rule file and chat disagree, the agent asks me.
 
 ## The rule files
 
 | File | What it covers |
 |---|---|
-| `_AGENTS.md` (vault root) | Read by every agent, every time: scope, drafts only, permissions, voices, no unsourced claims, the index rule and log entry formats, and which rule files to read |
+| `_AGENTS.md` (vault root) | Rules for every task, and which rule file to read |
 | [[SCHEMA - Writing Pages]] | Naming, page properties, typed links, citations, attribution, source reliability, and page style |
 | [[SCHEMA - Review]] | Draft vs. verified, change notes on verified pages, and review size |
 | [[SCHEMA - Transcription]] | Turning scans of my handwritten notes into Tinmind notes, drawing flags, and the transcription review queue |
@@ -100,7 +90,7 @@ The Coppermind/
 
 ## Files that are not wiki pages
 
-`_index.md`, `_topics.md`, the log, `Ingestion/Triage.md`, the reports in `Health Checks/`, everything in `Tools/`, everything in `The Tinmind/`, and the files in `_changelogs/` are not wiki pages: they have no `status`, are not in `_index.md`, and I don't verify them. Like every file here, they also carry no `# Title` line that repeats the file name, because Obsidian already shows the name at the top. The rule files in `SCHEMAS/` do have a `status`, and I verify them like pages, but they are not listed in the index either.
+`_index.md`, `_topics.md`, the log, `Ingestion/Triage.md`, the reports in `Health Checks/`, everything in `Tools/` and `The Tinmind/`, and the files in `_changelogs/` are not wiki pages: no `status`, not in `_index.md`, not verified by me. The rule files in `SCHEMAS/` have a `status` and I verify them, but they aren't in the index.
 
 ### Guides: about the Coppermind itself
 
@@ -108,14 +98,13 @@ A **guide** explains how to set up, run, review, or get the most out of the Copp
 
 - **A how-to about anything else is not a guide.** A process taken from a course, a guest lecture, or a reading (for example, getting a law enforcement intelligence internship) is a **workflow** if it is a sequence of steps, and otherwise a concept, framework, or summary.
 - **Test:** if the page would still be useful with the Coppermind deleted, it is not a guide.
-- **The Dashboard's "Guides" card** opens this section of the index, and its description is "How the vault works."
 
 ### The other files
 
-- **Topics:** `_topics.md` lists the wiki's major topics, each with a one-line description and its anchor pages (the pages at its center). The atlas in [[Nicrosil]] draws a circle for each and places every other page from its links, so pages carry no topic property. I own the list; the agent checks it at each ingest, may add a topic or an anchor, and proposes any other change ([[SCHEMA - Ingest#6. Check the topic list]]).
+- **Topics:** `_topics.md` lists the major topics and anchor pages for [[Nicrosil]]'s atlas. I own the list. See [[SCHEMA - Ingest#6. Check the topic list]].
 - **Triage:** sources waiting to be ingested, in batches. See [[SCHEMA - Ingest#Triage]].
-- **Raw sources:** `Ingestion/Raw/` holds sources I haven't ingested yet. It isn't part of the wiki, and agents never look in it. See [[SCHEMA - Ingest#Raw sources]].
+- **Raw sources:** `Ingestion/Raw/` is not part of the wiki, and agents never look in it. See [[SCHEMA - Ingest#Raw sources]].
 - **Health Checks:** one report per health check. See [[SCHEMA - Health Check#The report archive]].
 - **Tools:** my working equipment, not sources or knowledge. See [[SCHEMA - Changes#Tools]].
-- **Changelogs:** `_changelogs/` holds the [[Schema Changelog]] and one file per tool (for now, [[Nicrosil Changelog]]), so the guides and rule files stay short. See [[SCHEMA - Changes#Nicrosil and other tools]].
+- **Changelogs:** [[Schema Changelog]] and [[Nicrosil Changelog]]. See [[SCHEMA - Changes#Nicrosil and other tools]].
 - **The log:** see [[SCHEMA - Index and Log#The log]].

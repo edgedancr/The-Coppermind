@@ -2,8 +2,8 @@
 type: schema
 status: verified
 owner: Harrison Nickles
-updated: 2026-12-01
-verified_on: 2026-12-03
+updated: 2026-12-08
+verified_on: 2026-12-08
 ---
 How I ask the wiki a question, and how an answer gets filed back.
 
@@ -23,15 +23,15 @@ How I ask the wiki a question, and how an answer gets filed back.
 
 ## Depth
 
-I name the depth when I ask ("quick: what is X?", "deep: how do X and Y relate?"). The page counts are a guide to effort, not a quota. If the agent reaches the cap with more it should have read, it says so in the answer.
+I name the depth when I ask ("deep: how do X and Y relate?"). Page counts guide effort; they aren't a quota. If the agent hits the cap with more it should have read, it says so.
 
 | Depth | How far the agent goes | What I get |
 |---|---|---|
-| **Quick** | Aliases, Glossary, and the one or two most likely pages. About 3 pages at most. | A few sentences, citations, and the confidence line. No counter-evidence or Perspectives part. Not filed back unless I ask. |
-| **Standard** (default) | Searches names, aliases, and page text; reads what the answer needs, about 8 pages at most. | A concise answer in the shape of its type, with the parts of [[#Every answer]] kept brief (see Length below). No counter-evidence or Perspectives part. |
+| **Quick** | Aliases, Glossary, and the one or two most likely pages. About 3 pages at most. | A few sentences, citations, and the confidence line. Not filed back unless I ask. |
+| **Standard** (default) | Searches names, aliases, and page text; reads what the answer needs, about 8 pages at most. | Concise, in the shape of its type (see Length below). |
 | **Deep** | Standard, plus one hop along the typed links ([[SCHEMA - Writing Pages#Typed links]]) from the pages it found, in both directions: the page's own link properties, and pages whose properties name it. It follows `contradicts` and `counters` on purpose, so the answer has the opposing view. About 15 pages at most. | The full shape at full length, with counter-evidence that was looked for and, if one bears on the question, a part for my Perspectives. The agent suggests filing it back. |
 
-**Length.** Depth sets how long the answer is as well as how far the agent looks. A standard answer is concise: the bottom line, then only what the question needs, with each part of [[#Every answer]] kept to a line or two, and tables and themes limited to the points that matter most. A deep answer is the one that runs long, with every part written out and all the counter-evidence. If a standard answer leaves out something that deserved more room, the agent says so in one line and offers to go deep instead of expanding it.
+**Length** follows depth. Standard: the bottom line, then only what the question needs, each part of [[#Every answer]] in a line or two, tables and themes cut to what matters most; if something deserved more room, say so in one line and offer to go deep instead of expanding. Deep: every part written out, with all the counter-evidence.
 
 ## Question types
 
@@ -48,12 +48,12 @@ The type sets the shape of the answer. If a question fits more than one type, th
 
 ## Every answer
 
-Every part below applies at every depth, except the two marked *deep only*, which quick and standard answers leave out.
+All parts apply at every depth except the two marked *deep only*.
 
 - **Bottom line first**, in two or three sentences.
 - **A confidence line:** how many verified and how many draft pages the answer rests on, plus whether any of it is outside knowledge. Example: "Rests on 3 verified and 2 draft pages; one point is outside knowledge."
 - **Counter-evidence** *(deep only)*. Say what contradicts, counters, or complicates the answer, with citations. If the agent looked and found none, it says "none found in the pages read."
-- **Sources and my views stay apart.** What the wiki's sources say goes in the body, and my views are never presented as fact, at any depth.
+- **Never present my views as fact;** what sources say goes in the body.
 - **My Perspectives** *(deep only)*. If one of my Perspectives bears on the question, it gets its own short labeled part, quoted as my view.
 - **Outside knowledge in a labeled block,** in the `> [!warning] Unsourced background — verify or remove` form from `_AGENTS.md`, never mixed into the cited text.
 - **Gaps:** what the wiki couldn't answer, and a suggestion of what source would help. The agent doesn't add to `Ingestion/Triage.md` unless I ask.
@@ -61,9 +61,9 @@ Every part below applies at every depth, except the two marked *deep only*, whic
 
 ## Filing an answer back
 
-The agent suggests filing an answer back when it **synthesizes three or more pages**, is **likely to be asked again**, or **exposes a gap or a disagreement** worth keeping. A lookup that one page already answers isn't worth filing. The agent suggests; I decide, and a quick answer is filed only if I ask.
+Suggest filing when an answer **synthesizes three or more pages**, is **likely to be asked again**, or **exposes a gap or disagreement**; not a lookup one page answers. I decide, and a quick answer is filed only if I ask.
 
 - **Search first.** Before drafting, the agent searches `Wiki/Analyses/` by file name, the `question:` property, and page text. If a page already answers the question, the agent updates it as a draft instead of making a second one; if the question is close but different, it asks me which I want. Changing a verified analysis follows [[SCHEMA - Review#Changing a verified page]].
 - **Draft it** from the `Analysis` template, following [[SCHEMA - Writing Pages]]. The page keeps the type and depth of the question, lists the pages it used, and says in `re_ask_if` what would make the answer worth asking again.
 - **My Perspectives are linked, not quoted,** in a filed analysis: put them in `related`. Quoting my view as mine is for chat answers.
-- **Stale analyses.** An analysis may be out of date when a page it cites changed, or when a later ingest added pages on its topic, after its `asked_on` date. When the agent opens an analysis for any reason and sees this, or `re_ask_if` applies, it says so and offers to re-ask the question. It doesn't update the analysis on its own.
+- **Stale analyses.** One may be stale if, after its `asked_on` date, a cited page changed or an ingest added pages on its topic. If you open one and see this, or `re_ask_if` applies, say so and offer to re-ask; don't update it unprompted.

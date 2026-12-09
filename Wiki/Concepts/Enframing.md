@@ -1,6 +1,6 @@
 ---
 type: concept
-status: draft
+status: verified
 aliases:
   - Gestell
   - The Question Concerning Technology
@@ -12,7 +12,7 @@ developed_by:
   - "[[Martin Heidegger]]"
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-11-17
-verified_on:
+verified_on: 2026-12-08
 ---
 > [!summary]
 > Enframing is [[Martin Heidegger]]'s name for the way modern technology reveals the world: as [[Standing Reserve|standing reserve]], resources gathered, stockpiled, and ready to be used. A Then & Now video explains the idea from Heidegger's 1954 essay "The Question Concerning Technology," and applies it to social media,[^1].[^2] In the video's words, Heidegger held that ==the essence of technology "is by no means anything technical"==: it is a way of revealing.[^3]
@@ -39,9 +39,6 @@ All points are the video's explanation of Heidegger, unless marked as the narrat
 
 ## Why It Matters
 - The video's response is to keep questioning: do we need to stockpile, who makes the decisions that frame us, and who controls the algorithm? It concludes that it's up to us "to think before we use".[^7]
-
-> [!warning] Unsourced background — verify or remove
-> The transcript's auto-captions render Heidegger's German term for enframing as "cash toe." It is most likely *Gestell*, which is why that appears as an alias.
 
 ## Footnotes
 [^1]: [[Then and Now - The Question Concerning Technology (transcript)|Then & Now, ch. 1]]

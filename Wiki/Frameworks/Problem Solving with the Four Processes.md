@@ -1,6 +1,6 @@
 ---
 type: framework
-status: draft
+status: verified
 aliases: []
 courses: []
 sources:
@@ -20,7 +20,7 @@ developed_by:
 related: []
 drafted_by: Claude (claude-opus-5-5)
 drafted_on: 2026-12-04
-verified_on:
+verified_on: 2026-12-08
 ---
 > [!summary]
 > An exercise [[Isabel Briggs Myers]] proposes for any problem, decision or situation: ==use sensing, intuition, thinking and feeling one at a time, "consciously and purposefully," each in its own field and in that order==, so the decision rests on facts, possibilities, consequences and human values.[^1] She offers it as practice in the appropriate use of all four processes, including the two a person likes least, which she calls the last step of [[Good Type Development|full type development]].[^1][^2]
