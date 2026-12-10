@@ -201,7 +201,7 @@
         pill.__cmHub = back;
         const steps = this.noteSteps(file);
         const psig = [file.path, back.path, this.courseCtx(back).course, steps.prev ? steps.prev.path : "", steps.next ? steps.next.path : ""].join("|");
-        if (row.dataset.sig !== psig) { row.dataset.sig = psig; this.drawBackPill(pill, back); this.drawStepPills(row, steps); }
+        if (row.dataset.sig !== psig) { row.dataset.sig = psig; this.drawBackPill(pill, back); this.drawStepPills(row, steps, back); }
       }
       if (isHub) {
         let hub = meta.nextElementSibling;

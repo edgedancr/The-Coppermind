@@ -1,0 +1,167 @@
+﻿METAPHYSICS ESSAY OUTLINE
+
+★ Add quotes
+
+I Christian philosophers (L, B, D) have diff philosophies on metaphysics.
+II on the nature of ultimate reality
+	A. Material reality
+		1. Descartes: physical matter exists independently of the mind. Substance dualism: reality is composed of mind and matter
+			- the mind and body are distinct substances, but they interact
+		2. Berkeley: rejects physical substance all together, Believes reality is composed of:
+			1) spirits
+			2) ideas
+			- objects exist because they are perceived by minds
+			- objects continue to exist bc God perceives them
+		3. Leibniz: reality = monads
+			monads= indivisible minds, immaterial and have no extension
+			- different levels of monad, human souls possess higher levels of perception and harmony
+	B. Similarities
+		1) all three believe God is essential in explaining reality
+		2) mind is not reducible to ordinary matter (physical)
+		3) reality cannot be explained by simply looking at physical objects. Reality exceeds immediate perceptions
+III On free will
+	A. Descartes: God gave us ability to will. It is our capacity to will that makes us similar to God
+	B. Berkeley: we have free will bc the mind is an active being not limited by a physical being
+	C. Preestablished harmony of monads, but still have free will Human actions are contingent rather than absolutely necessary.
+		1) absolute necessity: something must happen and cannot happen otherwise
+			contingency: something could have happened otherwise.
+		- even though God foreknows our choices, Leibniz argues that this doesn't make them logically necessary
+		- Even though God forknow our decisions, it doesn't make them logically necessary
+			↳ God knows your choice, but you still make the choice: Human choices are predetermined by God's knowledge and monads but are still voluntary
+IV conclusion
+
+
+==============================
+
+
+EPISTEMOLOGY OUTLINE
+
+I British empiricism v. German leibniz
+II source of knowledge
+(margin) both british empirical
+	A. John locke: tabula rasa, no innate ideas. source of ideas:
+		1) source of ideas
+			a) sensation
+			b) reflection (inner sensation): ideas we gain by observing operations of our own minds
+		2) kinds of ideas
+			a) simple (yellow, circle, fruit)
+			b) complex: composed from simple ideas (lemon)
+		3) what is knowledge: From these ideas, Locke defines knowledge as the perception of the agreament between 2 ideas.
+			a) knowledge occurs when we recognize relationship between ideas
+	B. David hume: knowledge from sensation, experiences
+		1) types of mental perceptions
+			a) impressions
+			b) ideas: fainter copies of impressions when you remember
+		2) types of knowledge
+			a) relations of ideas: truths that are logically certain
+				1) 2+2=4. K
+				2) known through reasoning rather than observation
+			b) matters of fact: claims about the world through experience
+		3) problem with induction
+			a) cause and effect can't be perceived. we see a domino push over another domino trains your mind to expect this to happen
+			b) we cant prove induction bc assuming the future will match the past relies on past experience
+		4) impact of Hume's empiricism
+			1) no objective morality
+			2) faith is irrational
+			3) anti realist science
+			4) beauty is subjective
+	C. Leibniz: we have reason and innat ideas.
+		a. Truths of reason: necessary, eternal truths.
+		b. Truths of fact: contingent truths about the world, contradictions can be possible.
+	2. Knowledge
+		a) our ideas are innat, but many of them are not present in the mind or are present in a confusing manner
+		b) innate ideas can be uncovered through reason
+		c) sensation also triggers innate ideas
+			1) Marble w/ veins example
+	3. What grounds his epistemology
+		1) Principle of Noncontradiction
+		2) principle of sufficient reason: everything must have sufficient reason to exist
+III conclusion
+	A) Locke: empiricist
+	B) Hume: empiricist + skeptic
+	C) Leibniz: rationalism: experience does not create knowledge. shaped by innate ideas
+
+
+==============================
+
+
+PHILOSOPHY OF RELIGION
+
+I Although they all affirm God's existence, they differ on how to justify that belief
+II Leibniz argues for God as a necessary being from sufficient reason. A
+(margin) approach of reasoning
+	A. Argument from sufficient reason
+		1) everything has sufficient reason for its existence
+		2. Universe exists but cant explain its own existence
+		3. There must be sufficient reason outside universe for why it exists
+		4. this ultimate explanation must be a necessary being
+		5. necessary being = God
+	B. Nature of God
+		1) necessary being. Doesn't depend on anything else
+		2) omniscient, omnipotent, and perfectly good
+		3) Best possible world based on his perfect Rationality
+III Pascal: argues that we must decide how to live in relation to God even when his existence cannot be estimated through reason alone.
+	Reason alone cannot bring us to complete knowledge of God
+(margin) practical
+	A. wager: if God exists → infinite gain/loss
+		if God doesn't exist → limited gain/loss
+	B. nature of God
+		1. God is personal
+		2. God is known through faith [?+ heart?], not simply philosophical reasoning. REASON IS LIMITED
+IV Berkeley: God as ultimate perceiver
+(margin) idealist
+	A) Argument for God's existence
+		1. ideas are passive and cannot cause themselves
+		2. Human beings do not control all ideas they experience
+		3. These ideas must be controlled by an active spirit > humans
+		4. Infinite spirit = God
+	B. nature of God
+		1). God is an infinite, omniscient, and omnipotent spirit
+		2. He causes sensory ideas
+		3. He perceives everything, ensuring the world remains consistent.
+V Kant: God's existence cannot be proven through theoretical reason, but we have practical reason to believe in God.
+	A. Critiques of trad arguments for God.
+		1) ontological argument (responds to leibniz): existence is not a real property that makes [?someone?] greater
+		2) cosmological: an infinite chain of succession could be possible.
+		3) argument from design: argument can establish intelligent designer but not perfect creator
+	B. Morality requires us to pursue the highest good which
+		1) freedom
+		2) immortality of the soul
+		3) God: a perfectly moral being who ensures happiness corresponds with virtue
+	C. God cannot be theoretically proven, but is a postulate of practice and reason
+VI Conclusion
+
+
+==============================
+
+
+ETHICS OUTLINE: THE NATURE OF A GOOD LIFE
+
+I
+II Kant (Deontology)
+	A. Morality from duty
+		1) A person's moral worth comes from their intention and motive, not simply the consequences of your actions
+		2) Action = morally good when it is one's duty. Doesn't necessarily produce desireable outcome
+	B. Morality based on categorical imperative
+		1. universal law: act as though what you will becomes universal law
+		2. treat humanity as ends rather than means
+	C. Happiness is not foundation of morality.
+		1. Happiness is subjective.
+		2. Happiness to one person may harm another
+		3. happiness is not bad but it cant be basis of morality
+II Mill: Utilitarianism
+	A. Greatest Happiness
+		1) General happiness = ultimate good
+		2) Happiness consist of pleasure, bad is pain
+	B. Argument for Utilitarianism
+		1. Happiness is desireable
+		2. General happiness is good
+		3. Happiness is the sole good
+	C. High and low pleasures
+		1. intellectual, moral, spiritual
+		2. physical bodily pleasures
+			"It is better to be a human being dissatisfied than a pig satisfied."
+	D. Promote common happiness.
+		1) everyone's happiness matters equally
+		2. we should not prioritize our own happiness over another person's
+		3. Morality requires overall consequence of our actions

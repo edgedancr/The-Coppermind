@@ -1269,6 +1269,7 @@ body.cm-tin-mode .workspace-leaf-content[data-type="file-explorer"] .nav-files-c
 .cm-backpill, .cm-steppill { display: flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; margin: 0 0 12px; padding: 4px 12px 4px 9px; border: 0.5px solid #8f86b8; border-radius: 999px; font-size: var(--font-ui-small); line-height: 1.4; color: #d9d3f3; cursor: pointer; user-select: none; transition: background 0.15s, border-color 0.15s; }
 .cm-steppill { margin: 0; padding: 4px 9px 4px 12px; }
 .cm-steppill-prev { padding: 4px 12px 4px 9px; }
+.cm-steppill-text { max-width: 16em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* a long name is cut short; hovering shows it whole */
 .cm-backpill:hover, .cm-backpill:focus-visible, .cm-steppill:hover, .cm-steppill:focus-visible { background: #2e2a45; border-color: #b8a3f2; outline: none; }
 .cm-backpill-icon { display: inline-flex; color: #b8a3f2; }
 .cm-backpill-icon svg { width: 15px; height: 15px; }

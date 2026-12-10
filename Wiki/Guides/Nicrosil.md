@@ -17,6 +17,7 @@ drafted_on: 2026-11-11
 verified_on: 2026-12-08
 changes_since_verified:
   - "2026-12-09: a dated class note shows buttons to the note before and after it (Nicrosil 4.18.0) [[#The Tinmind]]"
+  - "2026-12-10: those buttons now appear on every class note and follow the course's file list, not the dates (Nicrosil 4.19.0) [[#The Tinmind]]"
 ---
 > [!summary]
 > **Nicrosil** is the plugin that does the Coppermind's bookkeeping: the review loop for drafts, the [[_dashboard|Dashboard]], search, query mode, ingesting from Raw, keeping [[_index|index]] and log in step, the atlas and Connections, schema-change logging, and the Tinmind (my class notes). ==It does the bookkeeping, but the checking is still mine.==[^1]
@@ -73,7 +74,7 @@ Flip the Dashboard bar to **Query** (computer only) to ask the wiki a question t
 My class notes in `The Tinmind/`, kept apart from the wiki. **The Tinmind** button (or `Alt+Shift+D`) switches mode; the review queue is off there.
 - **Dashboard:** the semester's courses as cards. A course is a notes file (`type: class-notes`, `course`, `semester`, `current`, `order`, `code`) plus a same-named folder. Pick the semester from the title.
 - **Course codes:** a course's note names start with its `code` property, as in `PHI 08-24-26`. Making a course, note or transcription asks for a missing code. Right-click a course → **Course code…** to set or change it; Nicrosil asks before renaming that course's notes, and the **Rename notes to course codes** command offers it again. The Notebook has no code.
-- **Before and after:** a class note with a date at the end of its name (`PHI 10-28-26`) shows, above its title next to the course's back button, a button to the note before it and one to the note after it in the same folder, by date. Ctrl+click opens in a new tab. A note with no date has none.
+- **Up and down the list:** every class note shows, above its title next to the course's back button, a button to the note above it and one to the note below it in the course's file list, counting the notes in folders. Each shows the note's name without the course code. Ctrl+click opens in a new tab. A course's first note has no button up, and its last none down.
 - **Course tree** (file list in Tinmind mode): new note (named by code and date), a preview when hovering a note's name, rename, delete (to trash), new course, delete course, new semester, and **All Class Notes**.
 - **Notebook:** for non-class notes; works like a course. **Quick note** makes one without asking for a name.
 - **Search:** searches every Tinmind note by title, text and heading.

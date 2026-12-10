@@ -4,6 +4,7 @@ updated: 2026-12-08
 ---
 The changelog of [[Nicrosil]], newest first. It lives here in `_changelogs/`, outside the guide, so an agent reading the guide doesn't also read all of this. Read it only to add a line for a new version or to look up when something changed. Past lines are never rewritten; a correction goes in a new line. How something looks belongs in these lines, in a few words, not in the guide's body. From 4.3.5 on, each line is at most two sentences and covers one session's changes; code details are in git ([[SCHEMA - Changes#Nicrosil and other tools]]).
 
+- **4.19.0:** The buttons above a class note's title now appear on every class note, not only dated ones, and go to the note above and below it in the course's file list. A long note name is cut short on the button.
 - **4.18.0:** A class note whose name ends in a date now has buttons above its title, beside the one back to the course, that go to the note before it and the note after it. They match the back button's look.
 - **4.17.2:** Splitting into batches now tells me when a source is short enough to ingest whole, instead of failing with an unreadable-reply error. If a reply still can't be read, Claude's full reply is written to the developer console.
 - **4.17.1:** Fixed Connections appearing inside a table when I clicked a cell to edit it; it now shows only in its usual place on the page.

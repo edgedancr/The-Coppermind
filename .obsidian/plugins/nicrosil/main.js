@@ -9695,7 +9695,7 @@ module.exports = class Nicrosil extends Plugin {
         pill.__cmHub = back;
         const steps = this.noteSteps(file);
         const psig = [file.path, back.path, this.courseCtx(back).course, steps.prev ? steps.prev.path : "", steps.next ? steps.next.path : ""].join("|");
-        if (row.dataset.sig !== psig) { row.dataset.sig = psig; this.drawBackPill(pill, back); this.drawStepPills(row, steps); }
+        if (row.dataset.sig !== psig) { row.dataset.sig = psig; this.drawBackPill(pill, back); this.drawStepPills(row, steps, back); }
       }
       if (isHub) {
         let hub = meta.nextElementSibling;
@@ -10144,9 +10144,14 @@ module.exports = class Nicrosil extends Plugin {
     }
   }
 
-  drawTinFolder(parentEl, folder, depth, ctx) {
+  /** A folder's notes and folders as the Tinmind's file list shows them: folders first, then notes, each in natural order (4.19.0: the one place that order is decided). */
+  tinKids(folder) {
     const kids = [...folder.children].filter((k) => k instanceof TFolder || (k instanceof TFile && k.extension === "md"));
-    kids.sort((a, b) => ((a instanceof TFolder) === (b instanceof TFolder) ? naturalCompare(a.name, b.name) : a instanceof TFolder ? -1 : 1));
+    return kids.sort((a, b) => ((a instanceof TFolder) === (b instanceof TFolder) ? naturalCompare(a.name, b.name) : a instanceof TFolder ? -1 : 1));
+  }
+
+  drawTinFolder(parentEl, folder, depth, ctx) {
+    const kids = this.tinKids(folder);
     const active = this.app.workspace.getActiveFile();
     const open = this.settings.tinOpen || (this.settings.tinOpen = {});
     for (const k of kids) {
@@ -10581,35 +10586,42 @@ module.exports = class Nicrosil extends Plugin {
   }
 
   /**
-   * The notes just before and after this one in its folder, in date order (4.18.0). The date is the "mm-dd-yy" at the end of a note's name
-   * ("PHI 10-28-26", or "PHI 10-28-26 2" for a second note that day). A note with no date, and a folder with only one dated note, get nothing.
+   * The note above and the note below this one in its course's file list (4.19.0), counting the notes in folders whether the folder is open or not.
+   * The list's order, not the dates in the names, decides. Neither goes past the course: its first note has no "above", its last no "below".
    */
   noteSteps(file) {
-    const when = (f) => {
-      const m = /(\d{2})-(\d{2})-(\d{2})(?: (\d+))?$/.exec(f.basename);
-      return m ? [Number(m[3]), Number(m[1]), Number(m[2]), m[4] ? Number(m[4]) : 1] : null;
-    };
-    if (!file.parent || !when(file)) return { prev: null, next: null };
-    const list = file.parent.children.filter((f) => f instanceof TFile && f.extension === "md" && when(f)).sort((a, b) => {
-      const x = when(a), y = when(b);
-      for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] - y[i];
-      return 0;
-    });
+    const none = { prev: null, next: null };
+    const hub = this.backTarget(file);
+    const root = hub ? this.app.vault.getAbstractFileByPath(this.courseCtx(hub).folder) : null;
+    if (!(root instanceof TFolder)) return none;
+    const list = [];
+    const walk = (dir) => { for (const k of this.tinKids(dir)) { if (k instanceof TFolder) walk(k); else list.push(k); } };
+    walk(root);
     const i = list.indexOf(file);
-    return { prev: i > 0 ? list[i - 1] : null, next: i >= 0 && i < list.length - 1 ? list[i + 1] : null };
+    if (i < 0) return none;
+    return { prev: i > 0 ? list[i - 1] : null, next: i < list.length - 1 ? list[i + 1] : null };
   }
 
-  /** The pills to the note before and after, at the right end of the row (4.18.0). Each shows the date, and opens that note (Ctrl+click for a new tab). */
-  drawStepPills(row, { prev, next }) {
+  /** What a step button says: the note's name without the course's code or name in front, "10-26-26" for "PHI 10-26-26". */
+  stepLabel(target, hub) {
+    const c = this.courseCtx(hub);
+    for (const p of [c.code, c.course]) {
+      if (p && target.basename.startsWith(p + " ") && target.basename.length > p.length + 1) return target.basename.slice(p.length + 1);
+    }
+    return target.basename;
+  }
+
+  /** The buttons to the note above and below, at the right end of the row (4.18.0; by the file list's order since 4.19.0). Each opens that note (Ctrl+click for a new tab). */
+  drawStepPills(row, { prev, next }, hub) {
     row.querySelectorAll(":scope > .cm-steppill").forEach((e) => e.remove());
     const make = (target, dir) => {
       const el = row.createDiv({ cls: `cm-steppill cm-steppill-${dir}` });
       el.setAttribute("role", "button");
       el.tabIndex = 0;
-      el.setAttribute("aria-label", `${dir === "prev" ? "Go to the note before" : "Go to the next note"}: ${target.basename} (Ctrl+click for a new tab)`);
+      el.setAttribute("aria-label", `${dir === "prev" ? "Go to the note above in the list" : "Go to the next note in the list"}: ${target.basename} (Ctrl+click for a new tab)`);
       const icon = () => setIcon(el.createSpan({ cls: "cm-backpill-icon" }), dir === "prev" ? "chevron-left" : "chevron-right");
       if (dir === "prev") icon();
-      el.createSpan({ text: (/\d{2}-\d{2}-\d{2}(?: \d+)?$/.exec(target.basename) || [target.basename])[0] });
+      el.createSpan({ cls: "cm-steppill-text", text: this.stepLabel(target, hub) });
       if (dir === "next") icon();
       el.addEventListener("click", (e) => this.openTinFile(target, e.ctrlKey || e.metaKey));
       el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.openTinFile(target, e.ctrlKey || e.metaKey); } });
